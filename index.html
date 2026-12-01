@@ -84,6 +84,12 @@ section h2{font-size:30px;margin:8px 0 22px}
 .contact p{margin:0;opacity:.9}
 .contact .btn{background:var(--brand-ink);color:var(--brand);border-color:var(--brand-ink)}
 
+/* novels */
+.book{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center}
+.book img{width:100%;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.25);display:block}
+.book .card{gap:10px}
+@media (max-width:560px){.book{grid-template-columns:110px minmax(0,1fr);gap:14px}.book .card{padding:16px}}
+
 footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 </style>
 </head>
@@ -94,6 +100,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
   <ul>
     <li class="hide-sm"><a href="#about">About</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#novels">Novels</a></li>
     <li><a href="#stories">Stories</a></li>
     <li class="hide-sm"><a href="#services">Services</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -155,6 +162,23 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
       <p>Type a book's details once and print ready-made 3×5 catalog cards for the card catalog, with no manual layout.</p>
       <a class="go" href="https://lupin012266.github.io/Catalog-cards/" target="_blank" rel="noopener">Open the generator →</a>
     </article>
+  </div>
+</div></section>
+
+<section id="novels"><div class="wrap">
+  <span class="eyebrow">Novels</span>
+  <h2>My novels</h2>
+  <p style="margin:-8px 0 22px;color:var(--muted)">Longer stories I have written, free to read here, chapter by chapter, as Goldie Briones.</p>
+  <div class="grid">
+    <div class="book">
+      <a href="novel.html"><img src="playboy-playgirl-cover.jpg" alt="Cover of The Playboy Meets the Playgirl" loading="lazy"></a>
+      <article class="card">
+        <span class="tag">Romance · 25 chapters</span>
+        <h3>The Playboy Meets the Playgirl</h3>
+        <p>A contractor from Tubod and Butuan's most sought-after event stylist each accept a secret dare: make the other fall in love in thirty days, then walk away. Two players. One game. Nobody was supposed to fall.</p>
+        <a class="go" href="novel.html">Read the novel →</a>
+      </article>
+    </div>
   </div>
 </div></section>
 
