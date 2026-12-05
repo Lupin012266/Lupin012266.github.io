@@ -92,6 +92,7 @@ section h2{font-size:30px;margin:8px 0 22px}
 
 footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 </style>
+<style>.reads{display:inline-block;font-size:14px;opacity:.8;margin-left:10px;font-weight:600}</style>
 </head>
 <body>
 
@@ -176,7 +177,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
         <span class="tag">Romance · 25 chapters</span>
         <h3>The Playboy Meets the Playgirl</h3>
         <p>A contractor from Tubod and Butuan's most sought-after event stylist each accept a secret dare: make the other fall in love in thirty days, then walk away. Two players. One game. Nobody was supposed to fall.</p>
-        <a class="go" href="novel.html">Read the novel →</a>
+        <a class="go" href="novel.html">Read the novel →</a><span class="reads" data-reads="/novel.html" hidden></span>
       </article>
     </div>
     <div class="book">
@@ -185,7 +186,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
         <span class="tag">Horror · 20 chapters</span>
         <h3>One More Is Missing</h3>
         <p>Fourteen months without work. Then a permanent job at the old division office: interview at 5:00 PM only. Her new officemates are the kindest people she has ever met. Only one of them keeps warning her: go home at five.</p>
-        <a class="go" href="one-more-is-missing.html">Read the novel →</a>
+        <a class="go" href="one-more-is-missing.html">Read the novel →</a><span class="reads" data-reads="/one-more-is-missing.html" hidden></span>
       </article>
     </div>
   </div>
@@ -246,5 +247,16 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 </div></footer>
 
 <script data-goatcounter="https://goldiebriones.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+document.querySelectorAll('[data-reads]').forEach(function(el){
+  var p=el.getAttribute('data-reads');
+  fetch('https://goldiebriones.goatcounter.com/counter/'+encodeURIComponent(p)+'.json')
+  .then(function(r){return r.ok?r.json():{count:'0'}})
+  .then(function(d){var n=String(d.count||'0').trim();el.textContent='\u{1F441} '+n+(n==='1'?' read':' reads');el.hidden=false})
+  .catch(function(){});
+});
+})();
+</script>
 </body>
 </html>

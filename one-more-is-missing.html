@@ -78,6 +78,7 @@ footer{padding:24px max(5vw,16px);text-align:center;color:var(--mute);font-size:
 #cmt .msg{font-size:14px}
 #cmt .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 </style>
+<style>.reads{display:inline-block;font-size:14px;opacity:.8;margin-left:10px;font-weight:600}</style>
 </head><body>
 <nav class="nav"><a href="index.html">&larr; Home</a><a href="index.html#novels">More novels</a></nav>
 <div id="home">
@@ -85,7 +86,7 @@ footer{padding:24px max(5vw,16px);text-align:center;color:var(--mute);font-size:
 <img class="cov" src="one-more-is-missing-cover.jpg" alt="Book cover: an old green office building at night, one window lit orange with a woman's silhouette">
 <div>
 <h1>One More Is Missing</h1>
-<p class="by">A horror novel by Goldie Briones · 20 chapters</p>
+<p class="by">A horror novel by Goldie Briones · 20 chapters<span class="reads" data-reads="/one-more-is-missing.html" hidden></span></p>
 <p class="tag">The interview is at 5:00 PM. Only.</p>
 <div class="syn"><p>Fourteen months without work. A mother who needs dialysis twice a week. So when Ria Mae Tampus finds a job post that says “Apply in person. Old Building, Second Floor. Interview at 5:00 PM only,” she doesn't ask questions.</p>
 <p>She gets the job on the spot. Permanent.</p>
@@ -184,6 +185,17 @@ form.addEventListener('submit',function(e){e.preventDefault();
  .catch(function(err){msg.textContent=/wait/i.test(err.message)?'Please wait a few seconds before posting again.':'Sorry, your comment could not be posted. Please try again.'})
  .finally(function(){btn.disabled=false})});
 window.addEventListener('hashchange',function(){msg.textContent='';load()});load();
+})();
+</script>
+<script>
+(function(){
+document.querySelectorAll('[data-reads]').forEach(function(el){
+  var p=el.getAttribute('data-reads');
+  fetch('https://goldiebriones.goatcounter.com/counter/'+encodeURIComponent(p)+'.json')
+  .then(function(r){return r.ok?r.json():{count:'0'}})
+  .then(function(d){var n=String(d.count||'0').trim();el.textContent='\u{1F441} '+n+(n==='1'?' read':' reads');el.hidden=false})
+  .catch(function(){});
+});
 })();
 </script>
 </body></html>
