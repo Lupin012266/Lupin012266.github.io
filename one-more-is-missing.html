@@ -52,7 +52,33 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e8a
 footer{padding:24px max(5vw,16px);text-align:center;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:640px){.hin{grid-template-columns:minmax(0,1fr)}.cov{max-width:220px;margin:auto}.hero{text-align:center}.syn{margin-inline:auto;text-align:left}.btn.alt{margin:10px 0 0}}
 #wm{position:fixed;inset:0;pointer-events:none;z-index:5;background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27340%27%20height%3D%27220%27%3E%3Ctext%20x%3D%27170%27%20y%3D%27120%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-30%20170%20110%29%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2722%27%20fill%3D%27%23ffffff%27%20fill-opacity%3D%270.10%27%3E%C2%A9%20Goldie%20Briones%3C/text%3E%3C/svg%3E") repeat;display:none}body.reading #wm{display:block}
-</style></head><body>
+</style><style>
+.sharewrap{position:relative;display:inline-block;margin-left:8px;vertical-align:top}
+.sharebtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 18px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font:700 16px system-ui,sans-serif;cursor:pointer}
+.sharemenu{position:absolute;left:0;top:52px;z-index:20;background:#fff;color:#222;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:6px;min-width:220px;text-align:left}
+.sharemenu a,.sharemenu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:#222;font:600 15px system-ui,sans-serif;text-decoration:none;border-radius:6px;cursor:pointer}
+.sharemenu a:hover,.sharemenu button:hover{background:#f1ece8}
+.endshare{text-align:center;margin:14px 0}
+@media(max-width:640px){.sharewrap{margin:10px 0 0}}
+</style>
+<style>
+#cmt{margin:30px 0 10px;padding-top:20px;border-top:1px solid rgba(128,128,128,.35)}
+#cmt h3{font-size:22px;margin:0 0 4px}
+#cmt .sub{opacity:.75;font-size:14px;margin:0 0 14px}
+#cmt .list{display:grid;gap:10px;margin:0 0 18px}
+#cmt .c{padding:12px 14px;border-radius:8px;background:rgba(128,128,128,.12)}
+#cmt .c b{font-size:15px}#cmt .c time{font-size:12px;opacity:.65;margin-left:8px}
+#cmt .c p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.55;text-align:left}
+#cmt form{display:grid;gap:8px}
+#cmt input,#cmt textarea{font:16px system-ui,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid rgba(128,128,128,.5);background:rgba(255,255,255,.95);color:#222;width:100%;box-sizing:border-box}
+#cmt textarea{min-height:90px;resize:vertical}
+#cmt .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#cmt button{min-height:44px;padding:0 18px;border-radius:6px;border:0;background:#b3262c;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+#cmt button[disabled]{opacity:.5}
+#cmt .msg{font-size:14px}
+#cmt .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+</style>
+</head><body>
 <nav class="nav"><a href="index.html">&larr; Home</a><a href="index.html#novels">More novels</a></nav>
 <div id="home">
 <header class="hero"><div class="hin">
@@ -66,7 +92,7 @@ footer{padding:24px max(5vw,16px);text-align:center;color:var(--mute);font-size:
 <p>Her new officemates are the kindest people she has ever met. They make her coffee. They save her a seat at lunch. Every morning, there is warm pandesal waiting on her desk.</p>
 <p>Only one of them never smiles. And she keeps leaving the same note on Ria's desk: <i style="color:#e0575c">Go home at five.</i></p>
 <p><b>Ria should have listened.</b></p></div>
-<a class="btn" id="start" href="#chapter-1">Start reading</a><a class="btn alt" id="cont" href="#chapter-1" hidden>Continue</a>
+<a class="btn" id="start" href="#chapter-1">Start reading</a><a class="btn alt" id="cont" href="#chapter-1" hidden>Continue</a><span class="sharewrap"><button class="sharebtn" id="sharebtn" type="button" aria-haspopup="true">&#x1F517; Share</button></span>
 </div></div></header>
 <section class="band" id="chapters"><div class="wrap"><h2>Chapters</h2><ol class="toc" id="toc"></ol></div></section>
 </div>
@@ -74,6 +100,16 @@ footer{padding:24px max(5vw,16px);text-align:center;color:var(--mute);font-size:
 <p class="lab" id="lab"></p><h2 class="ct" id="ct"></h2><p class="orn">†</p>
 <article class="txt" id="txt"></article>
 <div class="pn"><button id="prev">← Previous</button><select id="jump" aria-label="Go to chapter"></select><button id="next">Next →</button></div>
+<section id="cmt" aria-label="Comments">
+<h3>Comments</h3><p class="sub">What did you think of this chapter? Leave a comment. Please be kind, and no spoilers.</p>
+<div class="list" id="cmtlist"><p class="sub">Loading comments…</p></div>
+<form id="cmtform" autocomplete="off">
+<input id="cmtname" maxlength="40" placeholder="Your name" required aria-label="Your name">
+<textarea id="cmtbody" maxlength="1000" placeholder="Write your comment…" required aria-label="Your comment"></textarea>
+<input class="hp" id="cmtweb" tabindex="-1" aria-hidden="true" placeholder="Website">
+<div class="row"><button type="submit" id="cmtbtn">Post comment</button><span class="msg" id="cmtmsg" role="status"></span></div>
+</form></section>
+<p class="endshare"><span class="sharewrap"><button class="sharebtn" type="button" data-share="1">&#x1F517; Share this novel</button></span></p>
 <p style="text-align:center"><a href="#chapters">All chapters</a></p>
 </div></main>
 <div id="wm" aria-hidden="true"></div>
@@ -103,4 +139,51 @@ jump.addEventListener('change',()=>location.hash='chapter-'+jump.value);
 document.addEventListener('keydown',e=>{if(reader.style.display!=='block')return;if(e.key==='ArrowLeft')document.getElementById('prev').click();if(e.key==='ArrowRight')document.getElementById('next').click()});
 window.addEventListener('hashchange',show);show();
 }
-</script></body></html>
+</script><script>
+(function(){
+var URL0='https://lupin012266.github.io/one-more-is-missing.html', TITLE='One More Is Missing', TEXT='A horror novel by Goldie Briones. The interview is at 5:00 PM. Only.';
+function close(){document.querySelectorAll('.sharemenu').forEach(function(m){m.remove()})}
+function open(btn){
+  if(navigator.share){navigator.share({title:TITLE,text:TEXT,url:URL0}).catch(function(){});return}
+  close();var m=document.createElement('div');m.className='sharemenu';
+  m.innerHTML='<a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(URL0)+'">Share on Facebook</a>'+
+  '<a target="_blank" rel="noopener" href="https://www.messenger.com/new">Send in Messenger</a>'+
+  '<button type="button" class="cp">Copy link</button>';
+  btn.parentNode.appendChild(m);
+  m.querySelector('.cp').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(URL0):Promise.reject()).then(function(){b.textContent='Link copied!'}).catch(function(){prompt('Copy this link:',URL0)})};
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.sharebtn');if(b){e.stopPropagation();open(b);return}if(!e.target.closest('.sharemenu'))close()});
+})();
+</script>
+<script data-goatcounter="https://goldiebriones.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+window.addEventListener('hashchange',function(){if(window.goatcounter&&window.goatcounter.count&&/^#chapter-/.test(location.hash)){window.goatcounter.count({path:location.pathname+location.hash,title:document.title})}});
+</script>
+<script>
+(function(){
+var U='https://muvvvljnuzjjjwcwehsm.supabase.co'+'/rest/v1/novel_comments', K='sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm', SLUG='one-more-is-missing';
+var H={apikey:K,'Content-Type':'application/json'};
+function ch(){var m=location.hash.match(/^#chapter-(\d+)/);return m?+m[1]:0}
+function fmt(d){try{return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch(e){return ''}}
+var list=document.getElementById('cmtlist'),form=document.getElementById('cmtform'),msg=document.getElementById('cmtmsg'),btn=document.getElementById('cmtbtn');
+try{var nm=localStorage.getItem('cmt-name');if(nm)document.getElementById('cmtname').value=nm}catch(e){}
+function load(){var n=ch();if(!n)return;list.innerHTML='<p class="sub">Loading comments…</p>';
+ fetch(U+'?select=name,body,created_at&novel=eq.'+SLUG+'&chapter=eq.'+n+'&order=created_at.asc&limit=300',{headers:H})
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){list.innerHTML='';
+  if(!rows.length){var p=document.createElement('p');p.className='sub';p.textContent='No comments yet. Be the first!';list.appendChild(p);return}
+  rows.forEach(function(c){var d=document.createElement('div');d.className='c';var b=document.createElement('b');b.textContent=c.name;var t=document.createElement('time');t.textContent=fmt(c.created_at);var p=document.createElement('p');p.textContent=c.body;d.appendChild(b);d.appendChild(t);d.appendChild(p);list.appendChild(d)})})
+ .catch(function(){list.innerHTML='<p class="sub">Comments could not load right now.</p>'})}
+form.addEventListener('submit',function(e){e.preventDefault();
+ if(document.getElementById('cmtweb').value)return;
+ var name=document.getElementById('cmtname').value.trim(),body=document.getElementById('cmtbody').value.trim(),n=ch();
+ if(!name||!body||!n)return;btn.disabled=true;msg.textContent='Posting…';
+ fetch(U,{method:'POST',headers:Object.assign({Prefer:'return=minimal'},H),body:JSON.stringify({novel:SLUG,chapter:n,name:name,body:body})})
+ .then(function(r){if(!r.ok)return r.json().then(function(j){throw new Error((j&&j.message)||'Error')});
+   try{localStorage.setItem('cmt-name',name)}catch(e){}
+   document.getElementById('cmtbody').value='';msg.textContent='Thank you! Your comment is posted.';load()})
+ .catch(function(err){msg.textContent=/wait/i.test(err.message)?'Please wait a few seconds before posting again.':'Sorry, your comment could not be posted. Please try again.'})
+ .finally(function(){btn.disabled=false})});
+window.addEventListener('hashchange',function(){msg.textContent='';load()});load();
+})();
+</script>
+</body></html>
