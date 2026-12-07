@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spt 06 Examination · Indigenous Knowledge and Multiculturalism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2a2118;--muted:#6f6253;--bg:#f6f1e8;--card:#fffdf8;--line:#e3d8c6;--accent:#8a3b12;--accent2:#c9772b;--ok:#2f6b3a;--warn:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+  header.top{background:var(--accent);color:#fff;padding:26px 16px 22px;text-align:center}
+  header.top small{letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-size:13px}
+  header.top h1{font-family:Lora,serif;margin:6px 0 4px;font-size:26px;line-height:1.25}
+  header.top p{margin:0;opacity:.9}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;font-size:17px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit}
+  input[type=text]:focus{outline:2px solid var(--accent2);border-color:transparent}
+  button{font-family:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;padding:13px 22px;cursor:pointer;background:var(--accent);color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .rules li{margin:6px 0}
+  .err{color:var(--warn);font-weight:600;margin-top:12px;min-height:1.5em}
+  .bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;gap:10px}
+  .bar .who{font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;background:#ffffff1a;padding:4px 12px;border-radius:8px}
+  .timer.low{background:var(--warn);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.7}}
+  .prog{font-size:14px;opacity:.9}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px;margin:14px 0}
+  .q.answered{border-left:5px solid var(--ok)}
+  .q h3{margin:0 0 12px;font-size:17px;font-weight:600}
+  .q h3 b{color:var(--accent);margin-right:6px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:#fff}
+  .opt:hover{border-color:var(--accent2)}
+  .opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+  .opt.sel{border-color:var(--accent);background:#fbefe4}
+  .opt .l{font-weight:700;color:var(--muted);min-width:18px}
+  .done{text-align:center}
+  .score{font-family:Lora,serif;font-size:56px;color:var(--accent);margin:8px 0}
+  .modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{max-width:420px;width:100%}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .hidden{display:none}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<header class="top" id="hdr">
+  <small>Spt 06 · Online examination · 50 items</small>
+  <h1>Indigenous Knowledge and Multiculturalism</h1>
+  <p>Instructor: Goldie Briones Alaan, RL</p>
+</header>
+
+<div class="bar hidden" id="bar">
+  <div><div class="who" id="who"></div><div class="prog" id="prog">0 of 50 answered</div></div>
+  <div class="timer" id="timer">45:00</div>
+</div>
+
+<main class="wrap">
+  <section id="startView">
+    <div class="card">
+      <h2 style="font-family:Lora,serif;margin-top:0">Before you begin</h2>
+      <ul class="rules">
+        <li>You have <b>45 minutes</b>. The timer starts the moment you click <b>Start the exam</b> and <b>cannot be paused</b>.</li>
+        <li>When the time is up, the exam <b>closes and submits automatically</b>.</li>
+        <li>If your page closes or refreshes, open this link again and type the <b>same name</b>. Your timer continues; it does not restart.</li>
+        <li>You can take the exam <b>only once</b>.</li>
+        <li>Choose the <b>best answer</b> for each question.</li>
+      </ul>
+      <label for="nm">Complete name (Surname, First name, Middle initial)</label>
+      <input type="text" id="nm" autocomplete="name" placeholder="e.g. Dela Cruz, Juan A.">
+      <label for="sec">Year and section</label>
+      <input type="text" id="sec" placeholder="e.g. BLIS 3">
+      <label for="code">Access code (from your instructor)</label>
+      <input type="text" id="code" autocomplete="off">
+      <div class="err" id="startErr"></div>
+      <button id="startBtn">Start the exam</button>
+    </div>
+  </section>
+
+  <section id="examView" class="hidden">
+    <div id="qs"></div>
+    <div class="card" style="text-align:center">
+      <p id="leftMsg" style="margin-top:0"></p>
+      <button id="submitBtn">Submit my answers</button>
+      <div class="err" id="subErr"></div>
+    </div>
+  </section>
+
+  <section id="doneView" class="hidden">
+    <div class="card done">
+      <h2 style="font-family:Lora,serif;margin:0" id="doneTitle">Your answers were submitted</h2>
+      <div class="score" id="scoreTxt"></div>
+      <p id="doneMsg">Thank you. You may now close this page.</p>
+    </div>
+  </section>
+  <footer>Spt 06 · Indigenous Knowledge and Multiculturalism · BLIS 3rd year · MMACI, Butuan City</footer>
+</main>
+
+<div class="modal" id="confirm">
+  <div class="card">
+    <h3 style="margin-top:0">Submit your answers now?</h3>
+    <p id="confirmMsg"></p>
+    <div class="row"><button class="ghost" id="noBtn">Go back</button><button id="yesBtn">Yes, submit</button></div>
+  </div>
+</div>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const EXAM = "spt06-exam-1";
+const ITEMS = [{"q": "In the Pasa-pasa (Pass the Wisdom) game, what did we learn about indigenous knowledge?", "c": ["Games are the best way to store knowledge", "Elders usually forget the main idea of a message", "Written knowledge is always more correct than oral knowledge", "Knowledge passed by word of mouth can change or be lost"]}, {"q": "The Mamanwa–Manobo rule \"take only what is needed, at the right place, time and method\" is an example of:", "c": ["Local knowledge that is brand new", "A municipal ordinance", "Indigenous knowledge", "A modern scientific law"]}, {"q": "Which key question goes with indigenous knowledge?", "c": ["WHERE it developed", "WHO holds the knowledge", "HOW LONG it has existed", "WHY it is useful"]}, {"q": "Which key question goes with traditional knowledge?", "c": ["HOW LONG it has been passed down", "WHAT language it uses", "WHERE it developed", "WHO holds the knowledge"]}, {"q": "Which key question goes with local knowledge?", "c": ["WHEN it was written down", "HOW LONG it has existed", "WHO holds the knowledge", "WHERE it developed"]}, {"q": "The word \"tradition\" comes from the Latin word \"tradere,\" which means:", "c": ["To trade or sell", "To protect", "To hand over or to pass on", "To write down"]}, {"q": "Which Philippine law protects the knowledge systems and practices of indigenous peoples?", "c": ["Republic Act 10173, the Data Privacy Act of 2012", "Republic Act 9155, the Governance of Basic Education Act", "Republic Act 7356, the law creating the National Commission for Culture and the Arts", "Republic Act 8371, the Indigenous Peoples' Rights Act of 1997"]}, {"q": "Which international organization often uses the term \"traditional knowledge\" when discussing how to protect it?", "c": ["World Health Organization", "Association of Southeast Asian Nations", "World Intellectual Property Organization", "International Monetary Fund"]}, {"q": "In the three circles, which kind of knowledge is the WIDEST (the biggest circle)?", "c": ["Traditional knowledge", "All three are the same size", "Local knowledge", "Indigenous knowledge"]}, {"q": "In the three circles, which kind of knowledge is the NARROWEST (the smallest circle)?", "c": ["Indigenous knowledge", "Local knowledge", "Traditional knowledge", "Scientific knowledge"]}, {"q": "Why is indigenous knowledge the narrowest of the three?", "c": ["Several conditions are usually true at once: the holder is indigenous, it is inherited, and it is tied to the ancestral domain", "It is always written down in books", "Only a few people in the world have it", "It is the oldest kind of knowledge"]}, {"q": "Hilot, practiced in many barangays by people who are not an indigenous group, is:", "c": ["Indigenous knowledge", "New local knowledge only", "Not knowledge at all", "Traditional, but not indigenous knowledge"]}, {"q": "A tricycle driver knows the fastest route to the market during rush hour. This is:", "c": ["Indigenous knowledge", "Traditional knowledge", "Local knowledge only", "Indigenous, traditional and local knowledge at once"]}, {"q": "Which statement about the three circles is correct?", "c": ["The three terms mean exactly the same thing", "All local knowledge is indigenous knowledge", "All indigenous knowledge is usually traditional and local, but not all local knowledge is traditional or indigenous", "All traditional knowledge is indigenous knowledge"]}, {"q": "T'boli t'nalak weaving, whose designs are said to come in dreams, is an example of:", "c": ["New knowledge from school", "Local knowledge only", "Foreign knowledge", "Indigenous knowledge"]}, {"q": "Why is \"Indigenous knowledge is frozen in the past\" a common mistake?", "c": ["Indigenous knowledge cannot be passed down", "Indigenous knowledge is all new", "Indigenous knowledge is alive: it changes and adopts new methods, and still belongs to its people", "Indigenous knowledge is only found in museums"]}, {"q": "Before recording indigenous knowledge, a librarian must first get:", "c": ["Approval from the school librarian only", "A permit from the city mayor only", "Free and prior informed consent from the community", "A copyright from a publisher"]}, {"q": "Indigenous knowledge is described as \"holistic.\" This means:", "c": ["It is learned only in school", "Science, religion, medicine and law are joined as one, like healing that combines ritual, prayer and plants", "It belongs to one person", "It is only about health"]}, {"q": "The proverb \"When a knowledgeable person dies, a whole library disappears\" is quoted in:", "c": ["The World Bank report of 1998", "The Indigenous Peoples' Rights Act", "The Meyer and Rhoades article", "The Nagoya Protocol"]}, {"q": "According to the lesson, where is most indigenous knowledge stored?", "c": ["In public libraries", "In government offices", "In university theses", "In people's memories and activities"]}, {"q": "Which of these is NOT a reason given for why indigenous knowledge is disappearing?", "c": ["Young people learn different values", "Elders die without passing it on", "People move from the barangay to the city", "Libraries collect too many oral recordings"]}, {"q": "A bamboo irrigation system looks less impressive than a cement canal, even if it works well. This shows that indigenous knowledge is:", "c": ["Hard to find", "Owned by one person", "Protected by law", "Easily overlooked"]}, {"q": "\"What has been collected is often not indexed or abstracted, so people cannot use it.\" Which challenge is this?", "c": ["Outside content is stronger", "It is hard to find", "It is easily overlooked", "Holders do not want to share"]}, {"q": "What is preservation of indigenous knowledge?", "c": ["Selling indigenous knowledge to companies", "Keeping indigenous knowledge safe from misuse by outsiders", "Keeping indigenous knowledge secret from everyone", "Keeping indigenous knowledge alive and available, so it is not lost"]}, {"q": "Which question does PROTECTION of indigenous knowledge ask?", "c": ["Who controls the knowledge?", "Where did the knowledge develop?", "How old is the knowledge?", "Will the knowledge survive?"]}, {"q": "In the family photo album example, not letting a stranger print your family photos on T-shirts and sell them is like:", "c": ["Documentation", "Protection", "Repatriation", "Preservation"]}, {"q": "Video-recording an elder chanting an epic is mainly:", "c": ["Benefit sharing", "Bio-piracy", "Protection", "Preservation"]}, {"q": "An agreement so that money from a herbal product goes back to the tribe is mainly:", "c": ["Protection", "Documentation", "Preservation", "Shallow display"]}, {"q": "Cataloging and indexing a collection of recorded stories is mainly:", "c": ["Bio-piracy", "Protection", "Preservation", "Customary law"]}, {"q": "What can happen if there is preservation WITHOUT protection?", "c": ["The knowledge disappears when the elders are gone", "Nothing is ever recorded", "The community earns from its knowledge", "A healer's cure is recorded and published freely, then outsiders take it and profit from it"]}, {"q": "What is a community indigenous knowledge databank or library?", "c": ["A collection of knowledge that community members recorded and documented themselves", "A government office that buys indigenous knowledge", "A list of books written by foreigners about a tribe", "A museum of old tools only"]}, {"q": "Why should a specialist check a practice before it is circulated?", "c": ["So that it can be sold", "So that harmful practices are not spread", "So that it is translated into English", "So that only the specialist owns it"]}, {"q": "In planning with the community, which step is a MUST before anything is recorded?", "c": ["Meet the leaders, explain the plan, and get permission", "Buy recording equipment", "Write the final report", "Publish the results online"]}, {"q": "\"Do not raise false expectations\" when entering a community means:", "c": ["Do not promise money, projects or help you cannot deliver", "Do not learn their language", "Do not introduce yourself", "Do not expect the community to help you"]}, {"q": "Which recording tool asks the community to draw where resources, medicinal plants or ritual sites are?", "c": ["Matrix", "Mapping", "Historical comparison", "Venn diagram"]}, {"q": "Which recording tool involves walking across the land with local people to learn its zones?", "c": ["Seasonal chart", "Interviewing", "Matrix", "Transect walk"]}, {"q": "Which recording tool is a picture of village activities across the year?", "c": ["Transect walk", "Mapping", "Venn diagram", "Seasonal chart"]}, {"q": "Meyer and Rhoades warn against showing a culture only through the \"four Fs.\" What are they?", "c": ["Food, festival, folklore and fashion", "Folklore, film, fashion and feasts", "Food, family, fishing and forests", "Family, faith, friends and farming"]}, {"q": "Why has indigenous knowledge become valuable to outsiders?", "c": ["Schools now require it", "It is now written in English", "Indigenous peoples began selling their knowledge online", "New science, especially biotechnology, made plants, seeds and healing knowledge very valuable"]}, {"q": "Communities worry their knowledge is being \"stolen.\" This means it is used without:", "c": ["A library card", "A translator", "A government permit", "Their awareness, recognition, and a share in the money"]}, {"q": "Why is indigenous knowledge hard to protect with copyright and patents?", "c": ["It is always written down", "It is too new", "It has only one owner", "It belongs to a whole community and has no single known author"]}, {"q": "Which is one challenge in protecting indigenous knowledge?", "c": ["There are no international agreements at all", "Indigenous peoples have no rules of their own", "Indigenous knowledge has too few uses", "A country's law usually stops at its border, so a company abroad may not be covered"]}, {"q": "What are the three key principles of protection?", "c": ["Free, prior and informed consent; fair and equitable benefit sharing; and respect for customary law", "Copyright, patents and trademarks", "Recording, publishing and selling", "Reading, writing and counting"]}, {"q": "In free, prior and informed consent, what does \"prior\" mean?", "c": ["Ask AFTER you publish", "Ask BEFORE you record, research or use the knowledge", "Ask only the barangay captain", "Ask only if money will be made"]}, {"q": "In benefit sharing, which can count as a benefit for the community?", "c": ["Money only", "Credit only", "All of these: money, jobs, training, schools, health care, or credit", "Nothing; benefits are only for companies"]}, {"q": "What is customary law?", "c": ["An international treaty", "The community's own traditional rules about its knowledge", "A rule made by a company", "A law passed by Congress"]}, {"q": "Article 8(j) on respecting indigenous knowledge is part of the:", "c": ["Data Privacy Act (2012)", "Indigenous Peoples' Rights Act (1997)", "Convention on Biological Diversity (1992)", "Nagoya Protocol (2010)"]}, {"q": "When a library returns copies of records to the community they came from, this is called:", "c": ["Repatriation", "Bio-piracy", "Weeding", "Cataloging"]}, {"q": "A company patents a cream based on a tribe's cure for wounds and gives the tribe nothing. This abuse is called:", "c": ["Shallow display", "Repatriation", "Benefit sharing", "Bio-piracy"]}, {"q": "A school's culture day dresses students in tribal costumes for a party, with no lesson about the tribe. This abuse is:", "c": ["Shallow display", "Free, prior and informed consent", "Bio-piracy", "Repatriation"]}];
+const L = "ABCD";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(EXAM + ":" + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(EXAM + ":" + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(EXAM + ":" + k); } catch(e){} }
+};
+let S = null, answers = new Array(ITEMS.length).fill(null), deadline = 0, offset = 0, tick = null, submitting = false;
+
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && (j.message || j.hint)) || "Connection problem. Please try again.");
+  return j;
+}
+function seeded(seed){ let h = 0; for(const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }; }
+function shuffle(arr, rnd){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function render(){
+  const rnd = seeded(S.attempt);
+  const order = shuffle(ITEMS.map((_, i) => i), rnd);
+  $("qs").innerHTML = order.map((qi, n) => {
+    const opts = shuffle([0,1,2,3], rnd);
+    return `<div class="q" id="q${qi}"><h3><b>${n+1}.</b>${esc(ITEMS[qi].q)}</h3>` +
+      opts.map((ci, m) => `<label class="opt"><input type="radio" name="r${qi}" value="${ci}"><span class="l">${L[m]}.</span><span>${esc(ITEMS[qi].c[ci])}</span></label>`).join("") + `</div>`;
+  }).join("");
+  $("qs").querySelectorAll("input[type=radio]").forEach(inp => {
+    const qi = +inp.name.slice(1);
+    if(answers[qi] === +inp.value){ inp.checked = true; }
+    inp.addEventListener("change", () => { answers[qi] = +inp.value; store.set("answers", answers); paint(); });
+  });
+  paint();
+}
+function paint(){
+  let n = 0;
+  ITEMS.forEach((_, qi) => {
+    const box = $("q" + qi); const has = answers[qi] !== null; if(has) n++;
+    box.classList.toggle("answered", has);
+    box.querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o.querySelector("input").checked));
+  });
+  $("prog").textContent = `${n} of ${ITEMS.length} answered`;
+  $("leftMsg").textContent = n === ITEMS.length ? "You answered all 50 items." : `You still have ${ITEMS.length - n} unanswered item(s).`;
+}
+function fmt(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function run(){
+  const left = deadline - (Date.now() + offset);
+  $("timer").textContent = fmt(left);
+  $("timer").classList.toggle("low", left <= 5 * 60 * 1000);
+  if(left <= 0){ clearInterval(tick); finish(true); }
+}
+function lock(){ $("qs").querySelectorAll("input").forEach(i => i.disabled = true); $("submitBtn").disabled = true; }
+async function finish(auto){
+  if(submitting) return; submitting = true; lock();
+  $("subErr").textContent = auto ? "Time is up. Submitting your answers..." : "Submitting...";
+  for(let tries = 0; ; tries++){
+    try {
+      const r = await rpc("submit_exam", {p_attempt:S.attempt, p_answers:answers});
+      store.set("done", {score:r.score, total:r.total, name:S.name});
+      store.del("answers"); store.del("session");
+      showDone(r.score, r.total, auto);
+      return;
+    } catch(e){
+      $("subErr").textContent = "No connection yet. Retrying... Please keep this page open. (" + e.message + ")";
+      await new Promise(res => setTimeout(res, Math.min(15000, 2000 * (tries + 1))));
+    }
+  }
+}
+function showDone(score, total, auto){
+  clearInterval(tick);
+  $("bar").classList.add("hidden"); $("examView").classList.add("hidden"); $("startView").classList.add("hidden");
+  $("doneView").classList.remove("hidden");
+  $("doneTitle").textContent = auto ? "Time is up. Your answers were submitted." : "Your answers were submitted";
+  $("scoreTxt").textContent = `${score} / ${total}`;
+  window.scrollTo(0, 0);
+}
+async function begin(name, section, code){
+  const r = await rpc("start_exam", {p_exam:EXAM, p_name:name, p_section:section, p_code:code});
+  offset = new Date(r.server_now).getTime() - Date.now();
+  deadline = new Date(r.started_at).getTime() + r.minutes * 60000;
+  const prev = store.get("session");
+  if(!prev || prev.attempt !== r.attempt){ answers = new Array(ITEMS.length).fill(null); store.set("answers", answers); }
+  else { answers = store.get("answers") || answers; }
+  S = {attempt:r.attempt, name, section, code};
+  store.set("session", S);
+  $("who").textContent = name;
+  $("startView").classList.add("hidden"); $("hdr").classList.add("hidden");
+  $("bar").classList.remove("hidden"); $("examView").classList.remove("hidden");
+  render(); run(); tick = setInterval(run, 500);
+  window.scrollTo(0, 0);
+}
+
+$("startBtn").onclick = async () => {
+  const name = $("nm").value.trim(), section = $("sec").value.trim(), code = $("code").value.trim();
+  $("startErr").textContent = "";
+  if(name.length < 5){ $("startErr").textContent = "Please type your complete name."; return; }
+  if(!code){ $("startErr").textContent = "Please type the access code."; return; }
+  $("startBtn").disabled = true;
+  try { await begin(name, section, code); }
+  catch(e){ $("startErr").textContent = e.message; $("startBtn").disabled = false; }
+};
+$("submitBtn").onclick = () => {
+  const n = answers.filter(a => a === null).length;
+  $("confirmMsg").textContent = n ? `You still have ${n} unanswered item(s). Once submitted, you cannot change your answers.` : "Once submitted, you cannot change your answers.";
+  $("confirm").style.display = "flex";
+};
+$("noBtn").onclick = () => $("confirm").style.display = "none";
+$("yesBtn").onclick = () => { $("confirm").style.display = "none"; finish(false); };
+
+(function resume(){
+  const done = store.get("done");
+  const s = store.get("session");
+  if(s && s.attempt){
+    $("nm").value = s.name; $("sec").value = s.section || ""; $("code").value = s.code || "";
+    begin(s.name, s.section, s.code).catch(e => { $("startErr").textContent = e.message; store.del("session"); });
+  } else if(done){
+    $("startErr").textContent = `This device already submitted the exam for ${done.name} (score ${done.score} / ${done.total}).`;
+  }
+})();
+</script>
+</body>
+</html>
