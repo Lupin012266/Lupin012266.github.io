@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spt 01 Pre-Midterm Examination · School and Academic Librarianship</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2a2118;--muted:#6f6253;--bg:#f6f1e8;--card:#fffdf8;--line:#e3d8c6;--accent:#8a3b12;--accent2:#c9772b;--ok:#2f6b3a;--warn:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+  header.top{background:var(--accent);color:#fff;padding:26px 16px 22px;text-align:center}
+  header.top small{letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-size:13px}
+  header.top h1{font-family:Lora,serif;margin:6px 0 4px;font-size:26px;line-height:1.25}
+  header.top p{margin:0;opacity:.9}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;font-size:17px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit}
+  input[type=text]:focus{outline:2px solid var(--accent2);border-color:transparent}
+  button{font-family:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;padding:13px 22px;cursor:pointer;background:var(--accent);color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .rules li{margin:6px 0}
+  .err{color:var(--warn);font-weight:600;margin-top:12px;min-height:1.5em}
+  .bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;gap:10px}
+  .bar .who{font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;background:#ffffff1a;padding:4px 12px;border-radius:8px}
+  .timer.low{background:var(--warn);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.7}}
+  .prog{font-size:14px;opacity:.9}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px;margin:14px 0}
+  .q.answered{border-left:5px solid var(--ok)}
+  .q h3{margin:0 0 12px;font-size:17px;font-weight:600}
+  .q h3 b{color:var(--accent);margin-right:6px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:#fff}
+  .opt:hover{border-color:var(--accent2)}
+  .opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+  .opt.sel{border-color:var(--accent);background:#fbefe4}
+  .opt .l{font-weight:700;color:var(--muted);min-width:18px}
+  .done{text-align:center}
+  .score{font-family:Lora,serif;font-size:56px;color:var(--accent);margin:8px 0}
+  .modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{max-width:420px;width:100%}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .hidden{display:none}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<header class="top" id="hdr">
+  <small>Spt 01 · Pre-Midterm Examination · 50 items</small>
+  <h1>School and Academic Librarianship</h1>
+  <p>Instructor: Goldie Briones Alaan, RL</p>
+</header>
+
+<div class="bar hidden" id="bar">
+  <div><div class="who" id="who"></div><div class="prog" id="prog">0 of 50 answered</div></div>
+  <div class="timer" id="timer">45:00</div>
+</div>
+
+<main class="wrap">
+  <section id="startView">
+    <div class="card">
+      <h2 style="font-family:Lora,serif;margin-top:0">Before you begin</h2>
+      <ul class="rules">
+        <li>You have <b>45 minutes</b>. The timer starts the moment you click <b>Start the exam</b> and <b>cannot be paused</b>.</li>
+        <li>When the time is up, the exam <b>closes and submits automatically</b>.</li>
+        <li>If your page closes or refreshes, open this link again and type the <b>same name</b>. Your timer continues; it does not restart.</li>
+        <li>You can take the exam <b>only once</b>.</li>
+        <li>Choose the <b>best answer</b> for each question.</li>
+      </ul>
+      <label for="nm">Complete name (Surname, First name, Middle initial)</label>
+      <input type="text" id="nm" autocomplete="name" placeholder="e.g. Dela Cruz, Juan A.">
+      <label for="sec">Year and section</label>
+      <input type="text" id="sec" placeholder="e.g. BLIS 1">
+      <label for="code">Access code (from your instructor)</label>
+      <input type="text" id="code" autocomplete="off">
+      <div class="err" id="startErr"></div>
+      <button id="startBtn">Start the exam</button>
+    </div>
+  </section>
+
+  <section id="examView" class="hidden">
+    <div id="qs"></div>
+    <div class="card" style="text-align:center">
+      <p id="leftMsg" style="margin-top:0"></p>
+      <button id="submitBtn">Submit my answers</button>
+      <div class="err" id="subErr"></div>
+    </div>
+  </section>
+
+  <section id="doneView" class="hidden">
+    <div class="card done">
+      <h2 style="font-family:Lora,serif;margin:0" id="doneTitle">Your answers were submitted</h2>
+      <div class="score" id="scoreTxt"></div>
+      <p id="doneMsg">Thank you. You may now close this page.</p>
+    </div>
+  </section>
+  <footer>Spt 01 · School and Academic Librarianship · BLIS 1st year · MMACI, Butuan City</footer>
+</main>
+
+<div class="modal" id="confirm">
+  <div class="card">
+    <h3 style="margin-top:0">Submit your answers now?</h3>
+    <p id="confirmMsg"></p>
+    <div class="row"><button class="ghost" id="noBtn">Go back</button><button id="yesBtn">Yes, submit</button></div>
+  </div>
+</div>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const EXAM = "spt01-exam-1";
+const ITEMS = [{"q": "According to Farmer (2014), today's world is called the:", "c": ["Information Society or Knowledge Society", "Reading Society", "Digital Library Age", "Industrial Society"]}, {"q": "Farmer says, \"Even if libraries didn't exist, they would need to be invented.\" Why?", "c": ["Because old books need a place to be stored", "Because students need a quiet place to sleep", "Because people still need a way to fulfill their information needs efficiently", "Because the internet will soon disappear"]}, {"q": "A student types random words into a search engine and never uses AND, OR or NOT. Which struggle described by Farmer is this?", "c": ["Search: seldom using good keywords or Boolean searching", "Judge: checking if information is valid", "Ask: asking a person first", "Access: not knowing where information is kept"]}, {"q": "According to Farmer, whom do students usually ask first when they need information?", "c": ["A person", "An encyclopedia", "The library catalog", "A search engine"]}, {"q": "The mission of school libraries wants students to be critical thinkers, enthusiastic readers, skillful researchers, and:", "c": ["Book collectors", "Silent readers", "Fast typists", "Ethical users of information"]}, {"q": "Farmer calls school librarians \"mediators.\" What does this mean?", "c": ["They decide the grades of students", "They sell books to the school", "They stand between the school community and its information needs, helping bridge the gap", "They settle fights between students"]}, {"q": "Raw facts such as symbols, signs and signals, like \"0\" or an arrow, are called:", "c": ["Reference", "Information", "Data", "Knowledge"]}, {"q": "A list of test scores (78, 85, 92) is data. The class average of 85 computed from them is:", "c": ["A reference resource", "Data", "Information", "Knowledge"]}, {"q": "Which statement best describes knowledge, according to Farmer?", "c": ["Raw facts without meaning", "Data arranged in a table", "Information connected over time, giving the ability to explain, calculate and apply", "Any printed book"]}, {"q": "Farmer says recorded information is kept in words, numbers, images, videos, games and audio files. She calls these:", "c": ["Containers", "Shelves", "Databases", "Catalogs"]}, {"q": "An encyclopedia, a gazetteer and a timeline used to look up specific facts quickly are examples of:", "c": ["Textbooks for continuous reading", "Periodicals", "Ready reference materials", "Fiction books"]}, {"q": "Farmer says the underlying function of reference services is intellectual access. This means:", "c": ["Helping users understand and use the information they find", "Keeping the library quiet", "Opening the library door every morning", "Buying more books for the shelves"]}, {"q": "Organizing the shelves, putting up signs and providing a library catalog give users:", "c": ["Reader's advisory", "Physical access", "Information literacy", "Intellectual access"]}, {"q": "What is the difference between reference services and information services?", "c": ["Reference service answers a person's question; information service makes information available to everyone, even before they ask", "They mean exactly the same thing", "Reference services are online only", "Information services are only for teachers"]}, {"q": "The IFLA-UNESCO School Library Manifesto 2025 describes a school library as a physical and digital learning space in a public or private:", "c": ["Vocational training center", "Graduate school", "College or university", "Elementary or secondary school"]}, {"q": "According to DECS Order No. 6, s. 1998, what is the MOST important center that the school library serves as?", "c": ["Guidance center", "Material production center", "Service center", "Teaching-learning center"]}, {"q": "Why does DECS Order No. 6, s. 1998 call the teaching-learning center the most important role of the school library?", "c": ["Because the library exists to support learning, not just to store books", "Because teachers want a place to rest", "Because it is the biggest room in the school", "Because books are expensive"]}, {"q": "According to Farmer (2014), from where should school library services start?", "c": ["From the library budget", "From the size of the building", "From the shelves and furniture", "From the needs of the school community"]}, {"q": "You are assigned as the librarian of a new school. Following Farmer, what should you do FIRST?", "c": ["Rearrange the shelves", "Write the annual report", "Buy as many new books as possible", "Study the community: the learners, teachers, curriculum and families"]}, {"q": "A school library opens during recess and lunch and lends books overnight so that all learners can use it. Which principle is this?", "c": ["Intellectual freedom and privacy", "Qualified staff and sound management", "Equitable, free access for all", "Evaluation and continuous renewal"]}, {"q": "The librarian keeps borrowing records confidential and never embarrasses students over the books they borrow. Which principle is this?", "c": ["Intellectual freedom and privacy", "Reading for knowledge and enjoyment", "Collaboration with teachers and community", "Serves the school's mission and curriculum"]}, {"q": "Read-alouds, storytelling, shared reading and free voluntary reading time apply which principle?", "c": ["Equitable, free access for all", "Information and digital literacy", "Reading for knowledge and enjoyment", "Evaluation and continuous renewal"]}, {"q": "The librarian teaches students how to search, evaluate sources and cite them to avoid plagiarism. Which principle is this?", "c": ["Reading for knowledge and enjoyment", "Qualified staff and sound management", "Information and digital literacy", "Intellectual freedom and privacy"]}, {"q": "A school library partners with the city public library and barangay reading centers. Which principle is this?", "c": ["Equitable, free access for all", "Evaluation and continuous renewal", "Serves the school's mission and curriculum", "Collaboration with teachers and community"]}, {"q": "Which law regulates the practice of librarianship in the Philippines?", "c": ["Republic Act 9246, the Philippine Librarianship Act", "Republic Act 10533, the Enhanced Basic Education Act", "Republic Act 8371, the Indigenous Peoples' Rights Act", "Republic Act 10173, the Data Privacy Act"]}, {"q": "Which DepEd issuance adopted the Standards for Philippine Libraries?", "c": ["DepEd Order No. 24, s. 2023", "DepEd Order No. 75, s. 2008", "DECS Order No. 6, s. 1998", "DepEd Order No. 56, s. 2011"]}, {"q": "A parent complains about a novel in the school library. Why is it better to use a written collection development policy and a fair review, instead of quietly removing the book?", "c": ["It saves money on new books", "It protects intellectual freedom while giving the complaint a fair process", "It makes the library look bigger", "It lets the librarian ignore the parent"]}, {"q": "Every month, the librarian counts visitors, books borrowed and questions answered, then reports them to the principal. Which principle is this?", "c": ["Evaluation and continuous renewal", "Reading for knowledge and enjoyment", "Equitable, free access for all", "Collaboration with teachers and community"]}, {"q": "Among the many roles of the librarian, which role handles the library budget?", "c": ["Advocate and promoter", "Collection developer", "Fiscal agent", "Facilities designer"]}, {"q": "What are the four ways to classify school libraries discussed in class?", "c": ["By level, ownership, setup, and support system", "By budget, region, language, and religion", "By size, color, age, and location", "By number of books, staff, rooms, and computers"]}, {"q": "Which grade levels does a junior high school library serve?", "c": ["Grades 11 to 12", "Kindergarten to Grade 6", "Grades 4 to 6", "Grades 7 to 10"]}, {"q": "Under the strengthened senior high school curriculum starting SY 2026-2027, what are the two tracks?", "c": ["Science and Humanities", "Sports and Arts", "Academic and Technical-Professional (TechPro)", "Business and Engineering"]}, {"q": "A library has a story corner, low shelves, big books, and daily read-alouds. Which learners does it most likely serve?", "c": ["Elementary learners", "Junior high school learners", "College students", "Senior high school learners"]}, {"q": "Why does a junior high school library focus on research skills and guided inquiry?", "c": ["Junior high schools have no teachers", "Research is required only in junior high", "Junior high learners can no longer read stories", "Learners are moving from learning to read to reading to learn, and they do subject projects"]}, {"q": "Why is the senior high school library called a bridge to the academic library?", "c": ["It lends only college textbooks", "It prepares learners for college through research consultations and citation help", "It is located near a college", "It is run by college students"]}, {"q": "An office in a schools division keeps supplementary reading materials and supplies them to schools. What type of library is this?", "c": ["Joint-use library", "Classroom library", "Division library hub", "Private school library"]}, {"q": "Which DepEd issuance institutionalized the Library Hub Project in all regions and schools divisions?", "c": ["DECS Order No. 6, s. 1998", "Republic Act 10533", "DepEd Order No. 64, s. 2009", "DepEd Order No. 56, s. 2011"]}, {"q": "A high school library shares its facilities with the city public library. What type of library is this?", "c": ["Classroom library", "Division library hub", "Joint-use library", "Integrated school library"]}, {"q": "What international name is used for a flexible school library space for reading, inquiry, collaboration and making?", "c": ["Library learning commons", "Reading corner", "Division library hub", "Book depository"]}, {"q": "What stays the same across elementary, junior high and senior high school libraries?", "c": ["The furniture and the space", "The reading level of the books", "The collection, which is exactly the same", "The eight principles of school libraries; only the way they are carried out changes"]}, {"q": "Why were school libraries before the 1800s mostly small and informal?", "c": ["Every school already had a trained librarian", "They depended on individual schools or teachers, with no laws or public funding yet", "Books were not yet invented", "Students were not allowed to read"]}, {"q": "In 1835, New York allowed school districts to use tax money to buy library books. Which lesson from history does this show?", "c": ["Reading should be silent", "Laws and funding matter", "The librarian is the key", "Standards guide growth"]}, {"q": "Who became the first professionally trained school librarian, at Erasmus Hall High School in Brooklyn, in 1900?", "c": ["Mary Kingsbury", "Benjamin Franklin", "C. C. Certain", "Mary E. Hall"]}, {"q": "Why was Mary Kingsbury's appointment in 1900 important in the history of school libraries?", "c": ["It started school librarianship as a profession with trained librarians", "It created the first law on libraries", "It was the first library ever built", "It ended the use of school libraries"]}, {"q": "The first school library standards, published by the American Library Association in 1920, are known as the:", "c": ["Kingsbury Standards", "IFLA Guidelines", "Franklin Rules", "Certain Standards"]}, {"q": "When was the IFLA/UNESCO School Library Manifesto first endorsed?", "c": ["2002", "2015", "2025", "1999"]}, {"q": "Who were the American teachers who arrived in 1901 and helped build the English-language public school system in the Philippines?", "c": ["The Sociedad Economica", "The Jesuits", "The Peace Corps", "The Thomasites"]}, {"q": "In 1958, Roman Costes called this the most important single item in establishing a school library:", "c": ["The budget", "The books", "The building", "The librarian"]}, {"q": "Why does Costes's 1958 call to make school libraries functional still matter today?", "c": ["All school libraries are now fully functional", "The same problem is still being addressed by policy, such as DECS Order No. 6 and later DepEd orders", "School libraries no longer exist", "It was about academic libraries only"]}, {"q": "A school library improves after the division adopts standards with clear targets for collections, space and staff. Which lesson from history does this show?", "c": ["Laws and funding matter", "Standards guide growth", "Libraries need to be silent", "The librarian is the key"]}];
+const L = "ABCD";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(EXAM + ":" + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(EXAM + ":" + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(EXAM + ":" + k); } catch(e){} }
+};
+let S = null, answers = new Array(ITEMS.length).fill(null), deadline = 0, offset = 0, tick = null, submitting = false;
+
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && (j.message || j.hint)) || "Connection problem. Please try again.");
+  return j;
+}
+function seeded(seed){ let h = 0; for(const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }; }
+function shuffle(arr, rnd){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function render(){
+  const rnd = seeded(S.attempt);
+  const order = shuffle(ITEMS.map((_, i) => i), rnd);
+  $("qs").innerHTML = order.map((qi, n) => {
+    const opts = shuffle([0,1,2,3], rnd);
+    return `<div class="q" id="q${qi}"><h3><b>${n+1}.</b>${esc(ITEMS[qi].q)}</h3>` +
+      opts.map((ci, m) => `<label class="opt"><input type="radio" name="r${qi}" value="${ci}"><span class="l">${L[m]}.</span><span>${esc(ITEMS[qi].c[ci])}</span></label>`).join("") + `</div>`;
+  }).join("");
+  $("qs").querySelectorAll("input[type=radio]").forEach(inp => {
+    const qi = +inp.name.slice(1);
+    if(answers[qi] === +inp.value){ inp.checked = true; }
+    inp.addEventListener("change", () => { answers[qi] = +inp.value; store.set("answers", answers); paint(); });
+  });
+  paint();
+}
+function paint(){
+  let n = 0;
+  ITEMS.forEach((_, qi) => {
+    const box = $("q" + qi); const has = answers[qi] !== null; if(has) n++;
+    box.classList.toggle("answered", has);
+    box.querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o.querySelector("input").checked));
+  });
+  $("prog").textContent = `${n} of ${ITEMS.length} answered`;
+  $("leftMsg").textContent = n === ITEMS.length ? "You answered all 50 items." : `You still have ${ITEMS.length - n} unanswered item(s).`;
+}
+function fmt(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function run(){
+  const left = deadline - (Date.now() + offset);
+  $("timer").textContent = fmt(left);
+  $("timer").classList.toggle("low", left <= 5 * 60 * 1000);
+  if(left <= 0){ clearInterval(tick); finish(true); }
+}
+function lock(){ $("qs").querySelectorAll("input").forEach(i => i.disabled = true); $("submitBtn").disabled = true; }
+async function finish(auto){
+  if(submitting) return; submitting = true; lock();
+  $("subErr").textContent = auto ? "Time is up. Submitting your answers..." : "Submitting...";
+  for(let tries = 0; ; tries++){
+    try {
+      const r = await rpc("submit_exam", {p_attempt:S.attempt, p_answers:answers});
+      store.set("done", {score:r.score, total:r.total, name:S.name});
+      store.del("answers"); store.del("session");
+      showDone(r.score, r.total, auto);
+      return;
+    } catch(e){
+      $("subErr").textContent = "No connection yet. Retrying... Please keep this page open. (" + e.message + ")";
+      await new Promise(res => setTimeout(res, Math.min(15000, 2000 * (tries + 1))));
+    }
+  }
+}
+function showDone(score, total, auto){
+  clearInterval(tick);
+  $("bar").classList.add("hidden"); $("examView").classList.add("hidden"); $("startView").classList.add("hidden");
+  $("doneView").classList.remove("hidden");
+  $("doneTitle").textContent = auto ? "Time is up. Your answers were submitted." : "Your answers were submitted";
+  $("scoreTxt").textContent = `${score} / ${total}`;
+  window.scrollTo(0, 0);
+}
+async function begin(name, section, code){
+  const r = await rpc("start_exam", {p_exam:EXAM, p_name:name, p_section:section, p_code:code});
+  offset = new Date(r.server_now).getTime() - Date.now();
+  deadline = new Date(r.started_at).getTime() + r.minutes * 60000;
+  const prev = store.get("session");
+  if(!prev || prev.attempt !== r.attempt){ answers = new Array(ITEMS.length).fill(null); store.set("answers", answers); }
+  else { answers = store.get("answers") || answers; }
+  S = {attempt:r.attempt, name, section, code};
+  store.set("session", S);
+  $("who").textContent = name;
+  $("startView").classList.add("hidden"); $("hdr").classList.add("hidden");
+  $("bar").classList.remove("hidden"); $("examView").classList.remove("hidden");
+  render(); run(); tick = setInterval(run, 500);
+  window.scrollTo(0, 0);
+}
+
+$("startBtn").onclick = async () => {
+  const name = $("nm").value.trim(), section = $("sec").value.trim(), code = $("code").value.trim();
+  $("startErr").textContent = "";
+  if(name.length < 5){ $("startErr").textContent = "Please type your complete name."; return; }
+  if(!code){ $("startErr").textContent = "Please type the access code."; return; }
+  $("startBtn").disabled = true;
+  try { await begin(name, section, code); }
+  catch(e){ $("startErr").textContent = e.message; $("startBtn").disabled = false; }
+};
+$("submitBtn").onclick = () => {
+  const n = answers.filter(a => a === null).length;
+  $("confirmMsg").textContent = n ? `You still have ${n} unanswered item(s). Once submitted, you cannot change your answers.` : "Once submitted, you cannot change your answers.";
+  $("confirm").style.display = "flex";
+};
+$("noBtn").onclick = () => $("confirm").style.display = "none";
+$("yesBtn").onclick = () => { $("confirm").style.display = "none"; finish(false); };
+
+(function resume(){
+  const done = store.get("done");
+  const s = store.get("session");
+  if(s && s.attempt){
+    $("nm").value = s.name; $("sec").value = s.section || ""; $("code").value = s.code || "";
+    begin(s.name, s.section, s.code).catch(e => { $("startErr").textContent = e.message; store.del("session"); });
+  } else if(done){
+    $("startErr").textContent = `This device already submitted the exam for ${done.name} (score ${done.score} / ${done.total}).`;
+  }
+})();
+</script>
+</body>
+</html>

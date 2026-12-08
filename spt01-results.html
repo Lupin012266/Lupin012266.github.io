@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spt 01 Pre-Midterm Examination Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#2a2118;--muted:#6f6253;--bg:#f6f1e8;--card:#fffdf8;--line:#e3d8c6;--accent:#8a3b12;--accent2:#c9772b;--ok:#2f6b3a;--okbg:#e6f1e6;--bad:#b3261e;--badbg:#fbe7e5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:16px;line-height:1.45}
+  header{background:var(--accent);color:#fff;padding:20px 16px;text-align:center}
+  header h1{font-family:Lora,serif;margin:4px 0 0;font-size:24px}
+  header small{letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-size:12px}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  h2{font-family:Lora,serif;margin:0 0 10px;font-size:20px}
+  input[type=password]{width:100%;max-width:320px;padding:11px 13px;font-size:16px;border:1px solid var(--line);border-radius:10px;font-family:inherit}
+  button{font-family:inherit;font-size:15px;font-weight:700;border:0;border-radius:9px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button.small{padding:5px 10px;font-size:13px}
+  button.del{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+  .err{color:var(--bad);font-weight:600;margin-top:10px;min-height:1.4em}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-family:Lora,serif;font-size:30px;color:var(--accent)}
+  .stat span{color:var(--muted);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tr.stu{cursor:pointer}
+  tr.stu:hover{background:#fbf3ea}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .tag.late{background:var(--badbg);color:var(--bad)}
+  .tag.prog{background:#fff3d6;color:#8a5a00}
+  .detail{background:#fff;padding:10px 14px}
+  .it{padding:8px 10px;border-radius:9px;margin:6px 0}
+  .it.y{background:var(--okbg)} .it.n{background:var(--badbg)}
+  .it small{display:block;color:var(--muted)}
+  .bar{height:10px;background:#eee3d3;border-radius:6px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  .bar i.low{background:var(--bad)} .bar i.mid{background:var(--accent2)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .hidden{display:none}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><small>Spt 01 · Instructor only</small><h1>Pre-Midterm Examination Results</h1></header>
+<main class="wrap">
+  <section id="login" class="card">
+    <h2>Instructor password</h2>
+    <div class="row"><input type="password" id="pw" placeholder="Password"><button id="go">Show results</button></div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section id="main" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div style="color:var(--muted)" id="asof"></div>
+      <div class="row"><button class="ghost" id="refresh">Refresh</button><button class="ghost" id="csv">Download for Excel (CSV)</button></div>
+    </div>
+    <div class="card"><div class="stats" id="stats"></div></div>
+
+    <div class="card">
+      <h2>Students</h2>
+      <p style="margin-top:0;color:var(--muted)">Click a student's name to see each item, right or wrong.</p>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Section</th><th>Score</th><th>Minutes</th><th>Submitted</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Item analysis: most missed first</h2>
+      <p style="margin-top:0;color:var(--muted)">Percent of submitted students who got each item right. Items in red were missed by most students; review those lessons.</p>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Question and correct answer</th><th style="width:170px">Got it right</th></tr></thead><tbody id="items"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const EXAM = "spt01-exam-1";
+const ITEMS = [{"q": "According to Farmer (2014), today's world is called the:", "c": ["Information Society or Knowledge Society", "Reading Society", "Digital Library Age", "Industrial Society"]}, {"q": "Farmer says, \"Even if libraries didn't exist, they would need to be invented.\" Why?", "c": ["Because old books need a place to be stored", "Because students need a quiet place to sleep", "Because people still need a way to fulfill their information needs efficiently", "Because the internet will soon disappear"]}, {"q": "A student types random words into a search engine and never uses AND, OR or NOT. Which struggle described by Farmer is this?", "c": ["Search: seldom using good keywords or Boolean searching", "Judge: checking if information is valid", "Ask: asking a person first", "Access: not knowing where information is kept"]}, {"q": "According to Farmer, whom do students usually ask first when they need information?", "c": ["A person", "An encyclopedia", "The library catalog", "A search engine"]}, {"q": "The mission of school libraries wants students to be critical thinkers, enthusiastic readers, skillful researchers, and:", "c": ["Book collectors", "Silent readers", "Fast typists", "Ethical users of information"]}, {"q": "Farmer calls school librarians \"mediators.\" What does this mean?", "c": ["They decide the grades of students", "They sell books to the school", "They stand between the school community and its information needs, helping bridge the gap", "They settle fights between students"]}, {"q": "Raw facts such as symbols, signs and signals, like \"0\" or an arrow, are called:", "c": ["Reference", "Information", "Data", "Knowledge"]}, {"q": "A list of test scores (78, 85, 92) is data. The class average of 85 computed from them is:", "c": ["A reference resource", "Data", "Information", "Knowledge"]}, {"q": "Which statement best describes knowledge, according to Farmer?", "c": ["Raw facts without meaning", "Data arranged in a table", "Information connected over time, giving the ability to explain, calculate and apply", "Any printed book"]}, {"q": "Farmer says recorded information is kept in words, numbers, images, videos, games and audio files. She calls these:", "c": ["Containers", "Shelves", "Databases", "Catalogs"]}, {"q": "An encyclopedia, a gazetteer and a timeline used to look up specific facts quickly are examples of:", "c": ["Textbooks for continuous reading", "Periodicals", "Ready reference materials", "Fiction books"]}, {"q": "Farmer says the underlying function of reference services is intellectual access. This means:", "c": ["Helping users understand and use the information they find", "Keeping the library quiet", "Opening the library door every morning", "Buying more books for the shelves"]}, {"q": "Organizing the shelves, putting up signs and providing a library catalog give users:", "c": ["Reader's advisory", "Physical access", "Information literacy", "Intellectual access"]}, {"q": "What is the difference between reference services and information services?", "c": ["Reference service answers a person's question; information service makes information available to everyone, even before they ask", "They mean exactly the same thing", "Reference services are online only", "Information services are only for teachers"]}, {"q": "The IFLA-UNESCO School Library Manifesto 2025 describes a school library as a physical and digital learning space in a public or private:", "c": ["Vocational training center", "Graduate school", "College or university", "Elementary or secondary school"]}, {"q": "According to DECS Order No. 6, s. 1998, what is the MOST important center that the school library serves as?", "c": ["Guidance center", "Material production center", "Service center", "Teaching-learning center"]}, {"q": "Why does DECS Order No. 6, s. 1998 call the teaching-learning center the most important role of the school library?", "c": ["Because the library exists to support learning, not just to store books", "Because teachers want a place to rest", "Because it is the biggest room in the school", "Because books are expensive"]}, {"q": "According to Farmer (2014), from where should school library services start?", "c": ["From the library budget", "From the size of the building", "From the shelves and furniture", "From the needs of the school community"]}, {"q": "You are assigned as the librarian of a new school. Following Farmer, what should you do FIRST?", "c": ["Rearrange the shelves", "Write the annual report", "Buy as many new books as possible", "Study the community: the learners, teachers, curriculum and families"]}, {"q": "A school library opens during recess and lunch and lends books overnight so that all learners can use it. Which principle is this?", "c": ["Intellectual freedom and privacy", "Qualified staff and sound management", "Equitable, free access for all", "Evaluation and continuous renewal"]}, {"q": "The librarian keeps borrowing records confidential and never embarrasses students over the books they borrow. Which principle is this?", "c": ["Intellectual freedom and privacy", "Reading for knowledge and enjoyment", "Collaboration with teachers and community", "Serves the school's mission and curriculum"]}, {"q": "Read-alouds, storytelling, shared reading and free voluntary reading time apply which principle?", "c": ["Equitable, free access for all", "Information and digital literacy", "Reading for knowledge and enjoyment", "Evaluation and continuous renewal"]}, {"q": "The librarian teaches students how to search, evaluate sources and cite them to avoid plagiarism. Which principle is this?", "c": ["Reading for knowledge and enjoyment", "Qualified staff and sound management", "Information and digital literacy", "Intellectual freedom and privacy"]}, {"q": "A school library partners with the city public library and barangay reading centers. Which principle is this?", "c": ["Equitable, free access for all", "Evaluation and continuous renewal", "Serves the school's mission and curriculum", "Collaboration with teachers and community"]}, {"q": "Which law regulates the practice of librarianship in the Philippines?", "c": ["Republic Act 9246, the Philippine Librarianship Act", "Republic Act 10533, the Enhanced Basic Education Act", "Republic Act 8371, the Indigenous Peoples' Rights Act", "Republic Act 10173, the Data Privacy Act"]}, {"q": "Which DepEd issuance adopted the Standards for Philippine Libraries?", "c": ["DepEd Order No. 24, s. 2023", "DepEd Order No. 75, s. 2008", "DECS Order No. 6, s. 1998", "DepEd Order No. 56, s. 2011"]}, {"q": "A parent complains about a novel in the school library. Why is it better to use a written collection development policy and a fair review, instead of quietly removing the book?", "c": ["It saves money on new books", "It protects intellectual freedom while giving the complaint a fair process", "It makes the library look bigger", "It lets the librarian ignore the parent"]}, {"q": "Every month, the librarian counts visitors, books borrowed and questions answered, then reports them to the principal. Which principle is this?", "c": ["Evaluation and continuous renewal", "Reading for knowledge and enjoyment", "Equitable, free access for all", "Collaboration with teachers and community"]}, {"q": "Among the many roles of the librarian, which role handles the library budget?", "c": ["Advocate and promoter", "Collection developer", "Fiscal agent", "Facilities designer"]}, {"q": "What are the four ways to classify school libraries discussed in class?", "c": ["By level, ownership, setup, and support system", "By budget, region, language, and religion", "By size, color, age, and location", "By number of books, staff, rooms, and computers"]}, {"q": "Which grade levels does a junior high school library serve?", "c": ["Grades 11 to 12", "Kindergarten to Grade 6", "Grades 4 to 6", "Grades 7 to 10"]}, {"q": "Under the strengthened senior high school curriculum starting SY 2026-2027, what are the two tracks?", "c": ["Science and Humanities", "Sports and Arts", "Academic and Technical-Professional (TechPro)", "Business and Engineering"]}, {"q": "A library has a story corner, low shelves, big books, and daily read-alouds. Which learners does it most likely serve?", "c": ["Elementary learners", "Junior high school learners", "College students", "Senior high school learners"]}, {"q": "Why does a junior high school library focus on research skills and guided inquiry?", "c": ["Junior high schools have no teachers", "Research is required only in junior high", "Junior high learners can no longer read stories", "Learners are moving from learning to read to reading to learn, and they do subject projects"]}, {"q": "Why is the senior high school library called a bridge to the academic library?", "c": ["It lends only college textbooks", "It prepares learners for college through research consultations and citation help", "It is located near a college", "It is run by college students"]}, {"q": "An office in a schools division keeps supplementary reading materials and supplies them to schools. What type of library is this?", "c": ["Joint-use library", "Classroom library", "Division library hub", "Private school library"]}, {"q": "Which DepEd issuance institutionalized the Library Hub Project in all regions and schools divisions?", "c": ["DECS Order No. 6, s. 1998", "Republic Act 10533", "DepEd Order No. 64, s. 2009", "DepEd Order No. 56, s. 2011"]}, {"q": "A high school library shares its facilities with the city public library. What type of library is this?", "c": ["Classroom library", "Division library hub", "Joint-use library", "Integrated school library"]}, {"q": "What international name is used for a flexible school library space for reading, inquiry, collaboration and making?", "c": ["Library learning commons", "Reading corner", "Division library hub", "Book depository"]}, {"q": "What stays the same across elementary, junior high and senior high school libraries?", "c": ["The furniture and the space", "The reading level of the books", "The collection, which is exactly the same", "The eight principles of school libraries; only the way they are carried out changes"]}, {"q": "Why were school libraries before the 1800s mostly small and informal?", "c": ["Every school already had a trained librarian", "They depended on individual schools or teachers, with no laws or public funding yet", "Books were not yet invented", "Students were not allowed to read"]}, {"q": "In 1835, New York allowed school districts to use tax money to buy library books. Which lesson from history does this show?", "c": ["Reading should be silent", "Laws and funding matter", "The librarian is the key", "Standards guide growth"]}, {"q": "Who became the first professionally trained school librarian, at Erasmus Hall High School in Brooklyn, in 1900?", "c": ["Mary Kingsbury", "Benjamin Franklin", "C. C. Certain", "Mary E. Hall"]}, {"q": "Why was Mary Kingsbury's appointment in 1900 important in the history of school libraries?", "c": ["It started school librarianship as a profession with trained librarians", "It created the first law on libraries", "It was the first library ever built", "It ended the use of school libraries"]}, {"q": "The first school library standards, published by the American Library Association in 1920, are known as the:", "c": ["Kingsbury Standards", "IFLA Guidelines", "Franklin Rules", "Certain Standards"]}, {"q": "When was the IFLA/UNESCO School Library Manifesto first endorsed?", "c": ["2002", "2015", "2025", "1999"]}, {"q": "Who were the American teachers who arrived in 1901 and helped build the English-language public school system in the Philippines?", "c": ["The Sociedad Economica", "The Jesuits", "The Peace Corps", "The Thomasites"]}, {"q": "In 1958, Roman Costes called this the most important single item in establishing a school library:", "c": ["The budget", "The books", "The building", "The librarian"]}, {"q": "Why does Costes's 1958 call to make school libraries functional still matter today?", "c": ["All school libraries are now fully functional", "The same problem is still being addressed by policy, such as DECS Order No. 6 and later DepEd orders", "School libraries no longer exist", "It was about academic libraries only"]}, {"q": "A school library improves after the division adopts standards with clear targets for collections, space and staff. Which lesson from history does this show?", "c": ["Laws and funding matter", "Standards guide growth", "Libraries need to be silent", "The librarian is the key"]}];
+const $ = id => document.getElementById(id);
+let PW = "", D = null, open = null;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dt = s => s ? new Date(s).toLocaleString("en-PH", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) : "";
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again.");
+  return j;
+}
+async function load(){
+  D = await rpc("exam_results", {p_exam:EXAM, p_password:PW});
+  try { sessionStorage.setItem("spt01pw", PW); } catch(e){}
+  $("login").classList.add("hidden"); $("main").classList.remove("hidden");
+  draw();
+}
+function draw(){
+  const sub = D.students.filter(s => s.submitted_at);
+  const prog = D.students.length - sub.length;
+  const sc = sub.map(s => s.score);
+  const avg = sc.length ? (sc.reduce((a,b) => a + b, 0) / sc.length) : 0;
+  const pass = sub.filter(s => s.score >= 0.75 * s.total).length;
+  $("asof").textContent = "Updated " + dt(new Date().toISOString());
+  $("stats").innerHTML = [
+    [sub.length, "Submitted"], [prog, "Still taking or not submitted"],
+    [sc.length ? avg.toFixed(1) : "–", "Average score (out of " + ITEMS.length + ")"],
+    [sc.length ? Math.max(...sc) : "–", "Highest"], [sc.length ? Math.min(...sc) : "–", "Lowest"],
+    [sc.length ? pass : "–", "Scored 75% or higher (38+)"]
+  ].map(([v,l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  $("rows").innerHTML = D.students.map(s => {
+    const tags = (s.late ? ' <span class="tag late">late</span>' : "") + (!s.submitted_at ? ' <span class="tag prog">not submitted</span>' : "");
+    let html = `<tr class="stu" data-id="${s.id}"><td><b>${esc(s.name)}</b>${tags}</td><td>${esc(s.section)}</td><td>${s.submitted_at ? `<b>${s.score}</b> / ${s.total}` : "–"}</td><td>${s.minutes_used ?? "–"}</td><td>${s.submitted_at ? dt(s.submitted_at) : "Started " + dt(s.started_at)}</td><td><button class="small del" data-del="${s.id}">Delete</button></td></tr>`;
+    if(open === s.id){
+      html += `<tr><td colspan="6" class="detail">` + (s.answers ? ITEMS.map((it, i) => {
+        const a = s.answers[i], k = D.key[i], y = a === k;
+        return `<div class="it ${y ? "y" : "n"}"><b>${i+1}. ${y ? "✓" : "✗"}</b> ${esc(it.q)}<small>${a === null || a === undefined ? "No answer" : "Answered: " + esc(it.c[a])}${y ? "" : " · Correct: " + esc(it.c[k])}</small></div>`;
+      }).join("") : "<i>This student has not submitted yet.</i>") + `</td></tr>`;
+    }
+    return html;
+  }).join("") || `<tr><td colspan="6"><i>No students yet.</i></td></tr>`;
+
+  const stats = ITEMS.map((it, i) => {
+    const right = sub.filter(s => s.answers && s.answers[i] === D.key[i]).length;
+    return {i, it, pct: sub.length ? Math.round(100 * right / sub.length) : null, right};
+  }).sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101) || a.i - b.i);
+  $("items").innerHTML = stats.map(s => `<tr><td>${s.i + 1}</td><td>${esc(s.it.q)}<br><small style="color:var(--ok)">✓ ${esc(s.it.c[D.key[s.i]])}</small></td><td>${s.pct === null ? "–" : `<div class="bar"><i class="${s.pct < 50 ? "low" : s.pct < 75 ? "mid" : ""}" style="width:${s.pct}%"></i></div><small>${s.pct}% (${s.right} of ${sub.length})</small>`}</td></tr>`).join("");
+}
+$("rows").addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]");
+  if(del){
+    e.stopPropagation();
+    const s = D.students.find(x => x.id === del.dataset.del);
+    if(!confirm(`Delete the exam record of ${s.name}? This cannot be undone. The student will be able to take the exam again.`)) return;
+    try { await rpc("exam_delete_attempt", {p_exam:EXAM, p_password:PW, p_id:s.id}); await load(); } catch(err){ alert(err.message); }
+    return;
+  }
+  const tr = e.target.closest("tr.stu"); if(!tr) return;
+  open = open === tr.dataset.id ? null : tr.dataset.id; draw();
+});
+$("go").onclick = async () => { PW = $("pw").value; $("err").textContent = ""; try { await load(); } catch(e){ $("err").textContent = e.message; } };
+$("pw").addEventListener("keydown", e => { if(e.key === "Enter") $("go").click(); });
+$("refresh").onclick = () => load().catch(e => alert(e.message));
+$("csv").onclick = () => {
+  const head = ["Name","Section","Score","Total","Minutes used","Late","Started","Submitted"].concat(ITEMS.map((_, i) => "Item " + (i + 1)));
+  const lines = [head].concat(D.students.map(s => [s.name, s.section, s.score ?? "", s.total ?? "", s.minutes_used ?? "", s.late ? "yes" : "", dt(s.started_at), dt(s.submitted_at)]
+    .concat(ITEMS.map((_, i) => !s.answers ? "" : s.answers[i] === D.key[i] ? 1 : 0))));
+  const csv = "﻿" + lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "Spt01_Exam_Results.csv"; a.click();
+};
+try { const p = sessionStorage.getItem("spt01pw"); if(p){ PW = p; load().catch(() => {}); } } catch(e){}
+</script>
+</body>
+</html>
