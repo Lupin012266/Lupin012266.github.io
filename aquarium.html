@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Aquarium · Spt 01</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0b2540;--muted:#5c7390;--card:#ffffff;--line:#d7e6f2;--accent:#0f7fb8;--sand:#e9d3a2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;color:var(--ink);background:#eaf5fb}
+  header{background:linear-gradient(135deg,#0b4f7c,#0f7fb8);color:#fff;padding:18px 16px 16px;text-align:center}
+  header h1{font-family:"Baloo 2",sans-serif;margin:0;font-size:32px;letter-spacing:.5px}
+  header p{margin:2px 0 0;opacity:.9}
+  .wrap{max-width:1150px;margin:0 auto;padding:14px 12px 50px}
+  .tank{position:relative;height:540px;border-radius:22px;overflow:hidden;border:10px solid #2c4a63;box-shadow:inset 0 0 60px rgba(0,30,60,.5),0 10px 30px rgba(0,40,80,.25);
+        background:linear-gradient(180deg,#7fd3f2 0%,#2fa3d6 35%,#13709f 75%,#0c5a83 100%)}
+  .rays{position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.10) 0 40px,transparent 40px 120px);mix-blend-mode:screen;animation:ray 12s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes ray{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+  .sand{position:absolute;left:0;right:0;bottom:0;height:70px;background:radial-gradient(ellipse at 30% 0,#f3e1b6,transparent 60%),linear-gradient(180deg,#e9d3a2,#cdae6e);border-top-left-radius:50% 22px;border-top-right-radius:50% 22px}
+  svg#sea{position:absolute;inset:0;width:100%;height:100%}
+  .fish{cursor:pointer}
+  .fish text{font:700 12px "Source Sans 3",sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,40,70,.75);stroke-width:3px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+  .toolbar .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=password],input[type=number]{font-family:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  button{font-family:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff}
+  button.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  button.small{padding:5px 9px;font-size:13px}
+  button.del{background:#fff;color:#b3261e;border:1px solid #b3261e}
+  .legend{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:14px;font-weight:600}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.tank{height:440px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{font-family:"Baloo 2",sans-serif;margin:0 0 8px;font-size:22px}
+  .bar{display:grid;grid-template-columns:120px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+  .track{height:14px;background:#e4eef6;border-radius:8px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:8px}
+  .muted{color:var(--muted)}
+  .modal{position:fixed;inset:0;background:rgba(5,25,45,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+  .modal .card{max-width:440px;width:100%}
+  .big{font-family:"Baloo 2",sans-serif;font-size:46px;line-height:1;margin:6px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+  td input[type=number]{width:66px;padding:6px}
+  td input[type=text]{width:100%;min-width:120px;padding:6px}
+  .scroll{overflow-x:auto}
+  .hidden{display:none}
+  .err{color:#b3261e;font-weight:600;min-height:1.3em;margin-top:6px}
+  .note{font-size:13px;color:var(--muted)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+</style>
+</head>
+<body>
+<header><h1>🐠 Class Aquarium</h1><p id="title">Spt 01 · School and Academic Librarianship</p></header>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="grp">
+      <input type="text" id="find" placeholder="Type your fish name to find it">
+      <button id="findBtn">Find my fish</button>
+      <label class="chip" style="cursor:pointer"><input type="checkbox" id="names" checked> Show fish names</label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="tank" id="tank">
+    <div class="rays"></div>
+    <svg id="sea" preserveAspectRatio="none"></svg>
+    <div class="sand"></div>
+  </div>
+  <p class="note" id="updated"></p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Class health</h2>
+      <div id="summary"></div>
+    </div>
+    <div class="card">
+      <h2>Class average per area</h2>
+      <div id="areas"></div>
+      <p class="note">Grade = Major exams 35% · Progressive assignments 30% (oral recitation, quizzes, assignments) · Performance tasks 25% · Attendance and behavior 10%.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>How your fish grows</h2>
+    <p style="margin-top:0">Each student has a secret <b>fish name</b> from the instructor. The higher your grade, the <b>bigger, brighter and livelier</b> your fish. A fish below 75 looks pale and tired, so it needs care: attend class, recite, and pass your quizzes and assignments!</p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="toolbar" style="margin:0"><h2 style="margin:0">Instructor</h2><button class="ghost" id="adminOpen">Edit scores</button></div>
+    <div id="adminBox" class="hidden">
+      <div class="grp" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" id="loginRow">
+        <input type="password" id="pw" placeholder="Instructor password">
+        <button id="login">Open</button>
+      </div>
+      <div class="err" id="adminErr"></div>
+      <div id="editor" class="hidden">
+        <p class="note">Type percentages from 0 to 100. Leave a box blank if there is no score yet. Real names are visible only here, never in the aquarium.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Real name</th><th>Fish name</th><th>Oral</th><th>Quiz</th><th>Exam</th><th>Assignment</th><th>Performance</th><th>Attendance</th><th>Grade</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="ghost" id="addRow">+ Add student</button>
+          <button id="save">Save all</button>
+          <button class="ghost" id="printList">Print fish name list</button>
+        </div>
+        <div class="err" id="saveMsg"></div>
+      </div>
+    </div>
+  </div>
+  <footer>Instructor: Goldie Briones Alaan, RL · Merchant Marine Academy of Caraga, Inc.</footer>
+</main>
+
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const CLASS = new URLSearchParams(location.search).get("class") || "spt01";
+const AREAS = [["oral","Oral recitation"],["quiz","Quizzes"],["exam","Major exams"],["assignment","Assignments"],["performance","Performance tasks"],["attendance","Attendance"]];
+const LEVELS = [
+  {min:90, name:"Thriving", color:"#16a34a", emoji:"🌟"},
+  {min:80, name:"Healthy", color:"#22c3a6", emoji:"💚"},
+  {min:75, name:"Okay", color:"#f2b705", emoji:"🙂"},
+  {min:60, name:"Weak", color:"#f07c2a", emoji:"😟"},
+  {min:0,  name:"Sick", color:"#d93f3f", emoji:"🩹"}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again.");
+  return j;
+}
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+function grade(f){
+  const prog = ["oral","quiz","assignment"].map(k => num(f[k])).filter(v => v !== null);
+  const parts = [[num(f.exam),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[num(f.performance),25],[num(f.attendance),10]].filter(p => p[0] !== null);
+  if(!parts.length) return null;
+  const w = parts.reduce((a,p)=>a+p[1],0);
+  return parts.reduce((a,p)=>a+p[0]*p[1],0)/w;
+}
+const level = g => g === null ? {name:"No scores yet", color:"#94a3b8", emoji:"🥚"} : LEVELS.find(l => g >= l.min);
+function hue(s){ let h = 0; for(const c of s) h = (h*31 + c.charCodeAt(0)) >>> 0; return h % 360; }
+
+// ---------- aquarium drawing ----------
+const svg = $("sea"); const NS = "http://www.w3.org/2000/svg";
+let FISH = [], sprites = [], W = 1000, H = 540, raf = null;
+function el(n, a, p){ const e = document.createElementNS(NS, n); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; }
+function decor(){
+  svg.innerHTML = "";
+  W = svg.clientWidth || 1000; H = svg.clientHeight || 540;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const back = el("g", {}, svg);
+  // seaweed
+  for(let i = 0; i < Math.max(6, W/110); i++){
+    const x = 30 + i * (W-60)/Math.max(5, W/110 - 1) + (i%2 ? 18 : -10), h = 90 + (i*37)%110;
+    const p = el("path", {d:`M${x} ${H-40} C ${x-25} ${H-40-h*.35}, ${x+25} ${H-40-h*.65}, ${x} ${H-40-h}`, stroke: i%3 ? "#2f9e5b" : "#1f7a46", "stroke-width": 9, fill:"none", "stroke-linecap":"round", opacity:.85}, back);
+    el("animateTransform", {attributeName:"transform", type:"rotate", values:`-4 ${x} ${H-40};4 ${x} ${H-40};-4 ${x} ${H-40}`, dur:`${4+i%3}s`, repeatCount:"indefinite"}, p);
+  }
+  // rocks and a little castle
+  el("ellipse", {cx: W*.18, cy: H-42, rx: 46, ry: 20, fill:"#6b7a8a"}, back);
+  el("ellipse", {cx: W*.82, cy: H-40, rx: 60, ry: 24, fill:"#5d6b7a"}, back);
+  const c = el("g", {transform:`translate(${W*.62},${H-120})`, opacity:.9}, back);
+  el("rect", {x:0, y:30, width:70, height:60, fill:"#b98f5a"}, c); el("rect", {x:10, y:0, width:18, height:40, fill:"#a57c4a"}, c); el("rect", {x:42, y:0, width:18, height:40, fill:"#a57c4a"}, c);
+  el("rect", {x:27, y:60, width:16, height:30, rx:8, fill:"#3b2a1a"}, c);
+  // bubbles
+  const bub = el("g", {}, svg);
+  for(let i = 0; i < 22; i++){
+    const x = (i*97) % W, r = 2 + (i%4), d = 6 + (i%5);
+    const b = el("circle", {cx:x, cy:H, r, fill:"rgba(255,255,255,.55)"}, bub);
+    el("animate", {attributeName:"cy", from:H-40, to:-10, dur:`${d}s`, begin:`${(i%7)*0.9}s`, repeatCount:"indefinite"}, b);
+  }
+}
+function fishShape(f, g){
+  const lv = level(g), sick = g !== null && g < 60, weak = g !== null && g < 75;
+  const scale = g === null ? 0.55 : 0.45 + Math.max(0, Math.min(100, g)) / 100 * 1.05;
+  const h = hue(f.fish_name), sat = sick ? 12 : weak ? 40 : 78, light = sick ? 62 : 55;
+  const body = `hsl(${h} ${sat}% ${light}%)`, fin = `hsl(${(h+25)%360} ${sat}% ${light-12}%)`;
+  const gWrap = el("g", {class:"fish"}, svg);
+  const flip = el("g", {}, gWrap);
+  const s = el("g", {transform:`scale(${scale})`}, flip);
+  if(g !== null && g >= 90){ el("ellipse", {cx:0, cy:0, rx:44, ry:30, fill:"rgba(255,255,200,.35)"}, s); }
+  const tail = el("path", {d:"M-28 0 L-50 -18 L-46 0 L-50 18 Z", fill:fin}, s);
+  el("animateTransform", {attributeName:"transform", type:"rotate", values:"-8 -28 0;8 -28 0;-8 -28 0", dur: sick ? "1.6s" : "0.6s", repeatCount:"indefinite"}, tail);
+  el("ellipse", {cx:0, cy:0, rx:32, ry:20, fill:body}, s);
+  el("path", {d:"M-6 -18 Q 6 -32 16 -16 Z", fill:fin}, s);
+  el("path", {d:"M-2 6 Q 6 18 14 8 Z", fill:fin, opacity:.9}, s);
+  el("path", {d:"M-12 -14 Q -16 0 -12 14", stroke:"rgba(255,255,255,.35)", "stroke-width":3, fill:"none"}, s);
+  el("circle", {cx:18, cy:-5, r:5.5, fill:"#fff"}, s);
+  el("circle", {cx:19.5, cy:-5, r:2.8, fill: sick ? "#555" : "#0b2540"}, s);
+  if(sick) el("path", {d:"M13 -11 L24 -1 M24 -11 L13 -1", stroke:"#444", "stroke-width":1.6}, s);
+  el("path", {d: weak ? "M24 6 Q 28 4 31 6" : "M24 5 Q 28 9 31 5", stroke:"#0b2540", "stroke-width":1.6, fill:"none"}, s);
+  const label = el("text", {x:0, y: 20*scale + 16, "text-anchor":"middle"}, gWrap);
+  label.textContent = `${lv.emoji} ${f.fish_name}`;
+  gWrap.addEventListener("click", () => openFish(f));
+  return {g: gWrap, flip, label, scale};
+}
+function build(){
+  cancelAnimationFrame(raf); decor();
+  sprites = FISH.map((f, i) => {
+    const g = grade(f), sh = fishShape(f, g);
+    const sick = g !== null && g < 60, weak = g !== null && g < 75;
+    const top = 40, bottom = H - 110;
+    const yBase = sick ? bottom - 10 - Math.random()*40 : weak ? bottom - 60 - Math.random()*80 : top + 30 + Math.random()*(bottom - top - 120);
+    const speed = (g === null ? 0.5 : sick ? 0.35 : weak ? 0.7 : 0.9 + g/100) * (0.8 + Math.random()*0.4);
+    return {f, g, ...sh, x: 60 + Math.random()*(W-120), y: yBase, yBase, vx: (Math.random() < .5 ? -1 : 1) * speed, t: Math.random()*6.28, amp: sick ? 3 : 10};
+  });
+  $("names").dispatchEvent(new Event("change"));
+  const step = () => {
+    for(const s of sprites){
+      s.x += s.vx; s.t += 0.02;
+      const m = 50 * s.scale + 10;
+      if(s.x < m){ s.x = m; s.vx = Math.abs(s.vx); }
+      if(s.x > W - m){ s.x = W - m; s.vx = -Math.abs(s.vx); }
+      s.y = s.yBase + Math.sin(s.t) * s.amp;
+      s.g.setAttribute("transform", `translate(${s.x},${s.y})`);
+      s.flip.setAttribute("transform", s.vx < 0 ? "scale(-1,1)" : "");
+    }
+    raf = requestAnimationFrame(step);
+  };
+  step();
+}
+$("names").addEventListener("change", e => sprites.forEach(s => s.label.style.display = e.target.checked ? "" : "none"));
+window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(build, 250); });
+
+// ---------- panels ----------
+function bar(label, v, color){
+  return `<div class="bar"><span>${label}</span><div class="track"><i style="width:${v === null ? 0 : Math.max(0, Math.min(100, v))}%;background:${color}"></i></div><b>${v === null ? "–" : Math.round(v) + "%"}</b></div>`;
+}
+function panels(){
+  $("legend").innerHTML = LEVELS.map(l => `<span class="chip"><span class="dot" style="background:${l.color}"></span>${l.emoji} ${l.name} ${l.min ? l.min + "+" : "below 60"}</span>`).join("");
+  const gs = FISH.map(grade).filter(g => g !== null);
+  const avg = gs.length ? gs.reduce((a,b)=>a+b,0)/gs.length : null;
+  $("summary").innerHTML = `<p style="margin:0">Fish in the tank: <b>${FISH.length}</b> · Class average grade: <b>${avg === null ? "–" : avg.toFixed(1)}</b></p>` +
+    LEVELS.map(l => { const n = FISH.filter(f => { const g = grade(f); return g !== null && level(g) === l; }).length;
+      return bar(`${l.emoji} ${l.name}`, FISH.length ? 100*n/FISH.length : null, l.color).replace(/<b>[^<]*<\/b>/, `<b>${n}</b>`); }).join("");
+  $("areas").innerHTML = AREAS.map(([k, lab]) => { const v = FISH.map(f => num(f[k])).filter(x => x !== null);
+    const a = v.length ? v.reduce((p,q)=>p+q,0)/v.length : null; return bar(lab, a, a === null ? "#94a3b8" : level(a).color); }).join("");
+}
+function openFish(f){
+  const g = grade(f), lv = level(g);
+  $("mcard").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:start"><h2 style="margin:0">${esc(f.fish_name)}</h2><button class="small ghost" onclick="closeModal()">Close</button></div>
+    <div class="big" style="color:${lv.color}">${g === null ? "–" : g.toFixed(1)}</div>
+    <p style="margin:0 0 10px"><b style="color:${lv.color}">${lv.emoji} ${lv.name}</b></p>` +
+    AREAS.map(([k, lab]) => bar(lab, num(f[k]), num(f[k]) === null ? "#94a3b8" : level(num(f[k])).color)).join("") +
+    `<p class="note">${g === null ? "No scores yet." : g >= 75 ? "Keep swimming strong! 🐟" : "Your fish needs care. Talk to your instructor about how to catch up."}</p>`;
+  $("modal").style.display = "flex";
+}
+function closeModal(){ $("modal").style.display = "none"; }
+$("modal").addEventListener("click", e => { if(e.target.id === "modal") closeModal(); });
+$("findBtn").onclick = () => {
+  const q = $("find").value.trim().toLowerCase(); if(!q) return;
+  const s = sprites.find(x => x.f.fish_name.toLowerCase() === q) || sprites.find(x => x.f.fish_name.toLowerCase().includes(q));
+  if(!s){ alertBox("No fish with that name. Check the spelling from your instructor."); return; }
+  const ring = el("circle", {cx:0, cy:0, r: 60*s.scale + 18, fill:"none", stroke:"#fff", "stroke-width":4, "stroke-dasharray":"8 6"}, s.g);
+  el("animate", {attributeName:"r", values:`${60*s.scale+10};${60*s.scale+26};${60*s.scale+10}`, dur:"1s", repeatCount:"6"}, ring);
+  setTimeout(() => ring.remove(), 6000); openFish(s.f);
+};
+$("find").addEventListener("keydown", e => { if(e.key === "Enter") $("findBtn").click(); });
+function alertBox(msg){ $("mcard").innerHTML = `<p style="margin-top:0">${esc(msg)}</p><button onclick="closeModal()">OK</button>`; $("modal").style.display = "flex"; }
+
+async function load(){
+  try {
+    const d = await rpc("aquarium_public", {p_class: CLASS});
+    if(d.title) { $("title").textContent = d.title; document.title = "Class Aquarium · " + d.title; }
+    FISH = d.fish || [];
+    $("updated").textContent = d.updated_at ? "Last updated: " + new Date(d.updated_at).toLocaleString("en-PH", {dateStyle:"medium", timeStyle:"short"}) : "";
+  } catch(e){ $("updated").textContent = e.message; FISH = []; }
+  panels(); build();
+}
+
+// ---------- instructor editor ----------
+let PW = "", ROWS = [];
+const ADJ = ["Coral","Golden","Silver","Moonlit","Swift","Sunny","Velvet","Azure","Ruby","Misty","Brave","Gentle","Jade","Pearl","Cosmic","Lucky","Starry","Tidal","Breezy","Crimson"];
+const NOUN = ["Guppy","Angelfish","Clownfish","Tetra","Molly","Betta","Koi","Goby","Discus","Platy","Danio","Barb","Rasbora","Gourami","Minnow","Seahorse","Puffer","Tang","Wrasse","Snapper"];
+function newFishName(){ for(let i = 0; i < 200; i++){ const n = ADJ[Math.floor(Math.random()*ADJ.length)] + " " + NOUN[Math.floor(Math.random()*NOUN.length)]; if(!ROWS.some(r => (r.fish_name||"").toLowerCase() === n.toLowerCase())) return n; } return "Fish " + (ROWS.length + 1); }
+$("adminOpen").onclick = () => $("adminBox").classList.toggle("hidden");
+$("login").onclick = async () => {
+  PW = $("pw").value; $("adminErr").textContent = "";
+  try { const d = await rpc("aquarium_admin", {p_class: CLASS, p_password: PW}); ROWS = d.fish || []; drawRows(); $("editor").classList.remove("hidden"); $("loginRow").classList.add("hidden"); }
+  catch(e){ $("adminErr").textContent = e.message; }
+};
+$("pw").addEventListener("keydown", e => { if(e.key === "Enter") $("login").click(); });
+function drawRows(){
+  $("rows").innerHTML = ROWS.map((r, i) => `<tr data-i="${i}">
+    <td><input type="text" data-k="real_name" value="${esc(r.real_name)}" placeholder="Surname, First name"></td>
+    <td><input type="text" data-k="fish_name" value="${esc(r.fish_name)}"></td>
+    ${AREAS.map(([k]) => `<td><input type="number" min="0" max="100" step="0.1" data-k="${k}" value="${r[k] ?? ""}"></td>`).join("")}
+    <td><b class="g">${grade(r) === null ? "–" : grade(r).toFixed(1)}</b></td>
+    <td><button class="small del" data-del="${i}">Delete</button></td></tr>`).join("") || `<tr><td colspan="10" class="muted">No students yet. Click "+ Add student".</td></tr>`;
+}
+$("rows").addEventListener("input", e => {
+  const tr = e.target.closest("tr"); if(!tr) return; const r = ROWS[+tr.dataset.i], k = e.target.dataset.k;
+  r[k] = e.target.type === "number" ? (e.target.value === "" ? null : +e.target.value) : e.target.value;
+  const g = grade(r); tr.querySelector(".g").textContent = g === null ? "–" : g.toFixed(1);
+});
+$("rows").addEventListener("click", async e => {
+  const b = e.target.closest("[data-del]"); if(!b) return; const r = ROWS[+b.dataset.del];
+  if(!confirm(`Remove ${r.real_name || r.fish_name} from the aquarium? This cannot be undone.`)) return;
+  if(r.id){ try { const d = await rpc("aquarium_delete", {p_class: CLASS, p_password: PW, p_id: r.id}); ROWS = d.fish || []; } catch(err){ $("saveMsg").textContent = err.message; return; } }
+  else ROWS.splice(+b.dataset.del, 1);
+  drawRows(); load();
+});
+$("addRow").onclick = () => { ROWS.push({real_name:"", fish_name:newFishName()}); drawRows(); };
+$("save").onclick = async () => {
+  $("saveMsg").textContent = "";
+  for(const r of ROWS){
+    if(!(r.fish_name||"").trim()){ $("saveMsg").textContent = "Every student needs a fish name."; return; }
+    for(const [k] of AREAS){ const v = num(r[k]); if(v !== null && (v < 0 || v > 100)){ $("saveMsg").textContent = `${r.real_name || r.fish_name}: ${k} must be 0 to 100.`; return; } }
+  }
+  const names = ROWS.map(r => r.fish_name.trim().toLowerCase());
+  if(new Set(names).size !== names.length){ $("saveMsg").textContent = "Two students have the same fish name. Please change one."; return; }
+  try { const d = await rpc("aquarium_save", {p_class: CLASS, p_password: PW, p_rows: ROWS}); ROWS = d.fish || []; drawRows(); $("saveMsg").style.color = "#16a34a"; $("saveMsg").textContent = "Saved! The aquarium is updated."; setTimeout(() => { $("saveMsg").textContent = ""; $("saveMsg").style.color = ""; }, 4000); load(); }
+  catch(e){ $("saveMsg").style.color = ""; $("saveMsg").textContent = e.message; }
+};
+$("printList").onclick = () => {
+  const w = window.open("", "_blank");
+  const rows = [...ROWS].sort((a,b) => (a.real_name||"").localeCompare(b.real_name||"")).map(r => `<tr><td>${esc(r.real_name)}</td><td>${esc(r.fish_name)}</td><td style="width:40%"></td></tr>`).join("");
+  w.document.write(`<html><head><title>Fish name list</title><style>body{font-family:Arial;margin:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:8px;text-align:left}</style></head><body>
+    <h2>Class Aquarium · Fish name list (instructor only)</h2><p>Cut and give each student only their own fish name.</p>
+    <table><tr><th>Real name</th><th>Fish name</th><th>Notes</th></tr>${rows}</table></body></html>`);
+  w.document.close(); w.print();
+};
+load();
+</script>
+</body>
+</html>
