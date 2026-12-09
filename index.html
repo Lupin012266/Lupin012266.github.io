@@ -76,6 +76,9 @@ section h2{font-size:30px;margin:8px 0 22px}
 .thumb{display:block;margin:0 -24px 6px;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line)}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block;transition:transform .35s}
 .thumb:hover img{transform:scale(1.05)}
+.cover{display:flex;justify-content:center;margin:0 -24px 6px;padding:22px 0 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.cover img{height:230px;width:auto;max-width:80%;object-fit:contain;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .3s}
+.cover:hover img{transform:translateY(-4px) rotate(-1deg)}
 .cat-note{margin:0 0 16px;color:var(--muted)}
 
 /* services */
@@ -160,13 +163,15 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
   <h3 class="cat">📚 Library systems</h3>
   <p class="cat-note">Tools that help school libraries organize and share their collections.</p>
   <div class="grid">
-    <article class="card">
+    <article class="card shot">
+      <a href="https://lupin012266.github.io/Project-LINK/" target="_blank" rel="noopener" class="thumb"><img style="object-position:left top" src="projectlink-preview.jpg" alt="Project LINK Union Catalog search page" loading="lazy"></a>
       <span class="tag">Union catalog</span>
       <h3>Project LINK</h3>
       <p>One online catalog for many school libraries. Librarians add their holdings, anyone can search across schools, and books can be borrowed between libraries.</p>
       <a class="go" href="https://lupin012266.github.io/Project-LINK/" target="_blank" rel="noopener">Open Project LINK →</a>
     </article>
-    <article class="card">
+    <article class="card shot">
+      <a href="https://lupin012266.github.io/Catalog-cards/" target="_blank" rel="noopener" class="thumb"><img style="object-position:left top" src="catalog-preview.jpg" alt="Catalog Card Generator with a finished shelf list card" loading="lazy"></a>
       <span class="tag">Cataloging tool</span>
       <h3>Catalog Card Generator</h3>
       <p>Type a book's details once and print ready-made 3×5 catalog cards for the card catalog, with no manual layout.</p>
@@ -225,19 +230,22 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
   <h2>My short stories</h2>
   <p style="margin:-8px 0 22px;color:var(--muted)">Fiction I have written and published online at Short Story Lovers, as Goldie M. Briones.</p>
   <div class="grid">
-    <article class="card">
+    <article class="card shot">
+      <a href="https://www.shortstorylovers.com/story/veiled-secrets-21369" target="_blank" rel="noopener" class="cover"><img src="https://www.shortstorylovers.com/api/images/cover_image/2024/05/be4a13420ed835c64d415d3e4f719ff0.jpg" alt="Cover of Veiled Secrets" loading="lazy" onerror="this.closest('a').remove()"></a>
       <span class="tag">Mystery</span>
       <h3>Veiled Secrets</h3>
       <p>A sixteen-year-old girl leaves home to buy a birthday cake and never comes back. As her family and the police search, suspicion falls on the people next door.</p>
       <a class="go" href="https://www.shortstorylovers.com/story/veiled-secrets-21369" target="_blank" rel="noopener">Read the story →</a>
     </article>
-    <article class="card">
+    <article class="card shot">
+      <a href="https://www.shortstorylovers.com/story/the-unlikely-assassin-21350" target="_blank" rel="noopener" class="cover"><img src="https://www.shortstorylovers.com/api/images/cover_image/2024/05/5c2b823e6ced31248a454800ff8ec70c.jpg" alt="Cover of The Unlikely Assassin" loading="lazy" onerror="this.closest('a').remove()"></a>
       <span class="tag">Action</span>
       <h3>The Unlikely Assassin</h3>
       <p>An ordinary office worker with a long-held grudge teaches himself surveillance to get even with the person who wronged him.</p>
       <a class="go" href="https://www.shortstorylovers.com/story/the-unlikely-assassin-21350" target="_blank" rel="noopener">Read the story →</a>
     </article>
-    <article class="card">
+    <article class="card shot">
+      <a href="https://www.shortstorylovers.com/story/echoes-of-the-haunted-house-21342" target="_blank" rel="noopener" class="cover"><img src="https://www.shortstorylovers.com/api/images/cover_image/2024/05/a4df65f4812131dc62bc8b1ac0463fa3.jpg" alt="Cover of Echoes of the Haunted House" loading="lazy" onerror="this.closest('a').remove()"></a>
       <span class="tag">Horror</span>
       <h3>Echoes of the Haunted House</h3>
       <p>A group of friends explores an abandoned house said to be haunted, and soon learns why people stay away.</p>
