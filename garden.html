@@ -5,27 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class Garden · Watch your grades grow</title>
 <style>
-  :root { --green:#2a9d55; --dark:#1f4d2c; --ink:#2b2d42; --muted:#5f6b5f; --sun:#ffd166; --red:#e63946; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); background:linear-gradient(#bfe9ff, #e8f7ff 260px, #f4fbef 260px); min-height:100vh; }
-  header { text-align:center; padding:18px 12px 4px; }
-  header .tag { letter-spacing:.18em; font-size:12px; color:var(--green); font-weight:800; }
-  header h1 { margin:4px 0; font-family:"Arial Black", Arial, sans-serif; font-weight:900; font-size:clamp(30px,5vw,48px); color:var(--dark); }
-  header p { margin:0; color:#3f5a46; }
-  .tabs { display:flex; gap:8px; justify-content:center; margin:10px 0 0; flex-wrap:wrap; }
-  .tabs a, .tabs button { font:inherit; font-weight:800; padding:10px 16px; border-radius:12px; border:none; background:#fff; color:var(--dark); text-decoration:none; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.08); }
-  .tabs .on { background:var(--green); color:#fff; }
-  main { max-width:1150px; margin:0 auto; padding:10px 14px 40px; }
-  .card { background:#fff; border-radius:16px; box-shadow:0 4px 18px rgba(31,77,44,.12); padding:16px 18px; margin:12px 0; }
+  :root { --navy:#1f4d2c; --deep:#2a6b3a; --sea:#2a9d55; --foam:#eef8ea; --gold:#ffd166; --sand:#f3dfa2; --ink:#10233f; --muted:#5b6b82; --red:#d64545; --green:#2a9d55; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(#2a7a3e, #3f9a52 320px, #f4fbef 320px); color: var(--ink); min-height:100vh; }
+  header { color:#fff; text-align:center; padding:22px 14px 8px; }
+  header .tag { letter-spacing:.18em; font-size:12px; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  header h1 { margin:6px 0 4px; font-size: clamp(24px, 5vw, 38px); font-family: Georgia, "Times New Roman", serif; }
+  header p { margin:0; opacity:.85; font-size:15px; }
+  main { max-width:1100px; margin:0 auto; padding: 10px 12px 40px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(11,37,69,.15); padding:18px; margin:14px 0; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  input, select { font:inherit; padding:10px 12px; border:1.5px solid #cfe3cf; border-radius:10px; }
-  button { font:inherit; font-weight:800; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--green); color:#fff; }
+  input, select, textarea { font: inherit; padding:10px 12px; border:1.5px solid #c9d6e3; border-radius:10px; background:#fff; color:var(--ink); }
+  input:focus, textarea:focus { outline:none; border-color:var(--sea); }
+  button { font: inherit; font-weight:600; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--sea); color:#fff; }
+  button.gold { background:var(--gold); color:var(--navy); }
+  button.ghost { background:#e7eef6; color:var(--navy); }
+  button.red { background:#fbe3e3; color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
   .muted { color:var(--muted); font-size:14px; }
-  .err { color:var(--red); font-weight:700; min-height:1.2em; }
+  .err { color:var(--red); font-weight:600; min-height:1.2em; }
+  .ok { color:var(--green); font-weight:600; min-height:1.2em; }
+  h2 { margin:0 0 10px; font-family: Georgia, serif; color:var(--navy); }
+  h3 { margin:14px 0 8px; color:var(--navy); }
   .hidden { display:none !important; }
-  h2 { margin:0 0 8px; font-family:"Arial Black", Arial, sans-serif; font-weight:900; color:var(--dark); font-size:22px; }
-  .legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
-  .chip { display:inline-flex; align-items:center; gap:6px; background:#f1f8ee; border-radius:999px; padding:5px 11px; font-size:13px; font-weight:700; }
+  p.ok:empty, p.err:empty { display:none; }
   /* garden */
   #garden { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 24px rgba(31,77,44,.25); padding:170px 18px 26px;
     background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.25), transparent 60%), linear-gradient(#5fb8f0, #a9dcf7 120px, #dff3ff 175px, #8cc96a 176px, #6fb552 40%, #4f9a3d); }
@@ -54,41 +57,67 @@
   .bird { position:absolute; animation: birds linear infinite; } @keyframes birds { from { transform: translateX(-60px); } to { transform: translateX(1300px); } }
   .bird path { animation: wing .4s ease-in-out infinite alternate; transform-origin:center; transform-box: fill-box; } @keyframes wing { to { transform: scaleY(.4); } }
   .nm { font-weight:800; font-size:13px; color:#163a22; background:rgba(255,255,255,.85); border-radius:999px; padding:2px 8px; display:inline-block; margin-top:2px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .modal { position:fixed; inset:0; background:rgba(15,40,20,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:20; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#f1f6fb; border-radius:999px; padding:5px 11px; font-size:13px; font-weight:600; }
+  .dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  /* modal */
+  .modal { position:fixed; inset:0; background:rgba(5,20,40,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:20; }
   .modal .card { max-width:440px; width:100%; margin:0; max-height:92vh; overflow:auto; }
-  .bar { height:12px; background:#e8f1e5; border-radius:8px; overflow:hidden; } .bar > i { display:block; height:100%; border-radius:8px; }
-  .area { display:grid; grid-template-columns:130px 1fr 62px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
-  .big { font-size:40px; font-weight:900; color:var(--dark); line-height:1; }
-  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; } footer a { color:inherit; }
+  .bar { height:12px; background:#e7eef6; border-radius:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; border-radius:8px; }
+  .area { display:grid; grid-template-columns: 130px 1fr 62px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
+  .big { font-size:40px; font-weight:800; color:var(--navy); line-height:1; }
+  /* teacher table */
+  .tablewrap { overflow:auto; border:1px solid #dbe5ef; border-radius:12px; }
+  table { border-collapse:collapse; width:100%; min-width:880px; font-size:14px; }
+  th { background:#1f4d2c; color:#fff; padding:8px 6px; position:sticky; top:0; font-weight:600; }
+  td { border-top:1px solid #e3ebf3; padding:4px; }
+  td input { width:100%; padding:6px 7px; border-radius:7px; }
+  td input.n { width:70px; text-align:center; }
+  td.g { text-align:center; font-weight:700; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 0; }
+  .tabs button { background:rgba(255,255,255,.14); color:#fff; }
+  .tabs button.on { background:var(--gold); color:var(--navy); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
+  @media (max-width:600px){ .area { grid-template-columns: 100px 1fr 58px; } .card { padding:14px; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="tag">🌱 CLASS PERFORMANCE GARDEN</div>
+  <div class="tag">🌱 Class performance garden</div>
   <h1>Class Garden</h1>
   <p id="subtitle">Every student is a tree. Good grades help it grow and bear fruit!</p>
-  <div class="tabs"><button class="on" id="tabFind">🔎 Find a class</button><a href="voyage.html" id="tabTeacher">👩‍🏫 Teacher: enter scores</a></div>
+  <div class="tabs" id="tabs">
+    <button data-v="home">🔎 Find a class</button>
+    <button data-v="teacher">👩‍🏫 Teacher</button>
+    <button data-v="create">🛠️ New class</button>
+  </div>
 </header>
 <main>
-<section id="v-home">
+
+<!-- HOME -->
+<section id="v-home" class="hidden">
   <div class="card">
     <h2>Find your class garden</h2>
     <p class="muted">Type the class code your teacher gave you.</p>
-    <div class="row"><input id="code" placeholder="Class code" style="flex:1;min-width:220px"><button id="goBtn">🌳 Open garden</button></div>
-    <p class="err" id="err"></p>
+    <div class="row"><input id="homeCode" placeholder="Class code from your teacher" style="flex:1;min-width:220px">
+      <button class="gold" id="homeGo">🌳 Open garden</button></div>
+    <p class="err" id="homeErr"></p>
   </div>
   <div class="card">
     <h2>How the garden grows</h2>
-    <p>Each student has a tree with a secret name. As grades go up, the tree grows from a little seed to a big tree full of fruit. A tree below the passing grade needs watering (more effort) until the grades improve.</p>
+    <p>Each student has a tree with a secret name. As grades go up, the tree grows from a little seed into a big tree full of flowers and fruit. A tree below the passing grade needs watering (more effort) until the grades improve.</p>
     <div class="legend" id="legendHome"></div>
-    <p class="muted"><b>For teachers:</b> the garden uses the same classes as <a href="voyage.html">Voyage to Graduation Island</a>. Create a class and type the scores there, then share this page with the same class code.</p>
+    <p class="muted">Grade = Major exams 35% + Progressive assignments 30% (quizzes, oral recitation, assignments) + Performance tasks 25% + Attendance 10%.</p>
   </div>
 </section>
-<section id="v-garden" class="hidden">
+
+<!-- GARDEN -->
+<section id="v-voyage" class="hidden">
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <div><h2 id="gTitle" style="margin:0"></h2><div class="muted" id="gInfo"></div></div>
-      <div class="row"><input id="find" placeholder="🔍 Find my tree" style="width:190px"><select id="sort"><option value="name">Sort: by name</option><option value="grade">Sort: by growth</option></select></div>
+      <div><h2 id="vTitle" style="margin:0"></h2><div class="muted" id="vInfo"></div></div>
+      <div class="row"><input id="findShip" placeholder="🔍 Find my tree" style="width:190px"><select id="sortBy"><option value="name">Sort: by tree name</option><option value="grade">Sort: by growth</option></select></div>
     </div>
     <div class="legend" id="legend"></div>
     <div class="row" style="gap:8px;margin-top:6px" id="stats"></div>
@@ -96,35 +125,179 @@
   <div id="garden"><div id="sky"></div><div id="plots"></div></div>
   <p class="muted" style="text-align:center">Tap a tree to see how it is growing. Tree names are secret, so only you know which tree is yours.</p>
 </section>
-<div id="modal" class="modal hidden"><div class="card" id="mcard"></div></div>
+
+<!-- TEACHER -->
+<section id="v-teacher" class="hidden">
+  <div class="card" id="loginCard">
+    <h2>Teacher login</h2>
+    <div class="row">
+      <input id="tCode" placeholder="Class code" style="flex:1;min-width:180px">
+      <input id="tPass" type="password" placeholder="Class password" style="flex:1;min-width:180px">
+      <button id="tLogin">Log in</button>
+    </div>
+    <p class="err" id="tErr"></p>
+    <p class="muted">No class yet? Click <b>New class</b> above. It is free for all teachers.</p>
+  </div>
+
+  <div id="tPanel" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="tTitle" style="margin:0"></h2><div class="muted" id="tSub"></div></div>
+        <div class="row">
+          <button class="gold" id="tView">🌳 View garden</button>
+          <button class="ghost" id="tCopy">🔗 Copy student link</button>
+          <button class="ghost" id="tLogout">Log out</button>
+        </div>
+      </div>
+      <p class="ok" id="tCopyMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Students and scores</h2>
+      <p class="muted">Type the <b>actual scores</b>. First type the <b>total possible score</b> of each area in the yellow <b>TOTAL</b> row (for example, quizzes 20). Then type each student's score (for example, 11). The page computes the percentage for you. Leave a box blank if there is no score yet. The <b>real name</b> is seen only by you; students see only the <b>tree name</b>.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="ghost" id="tAdd">➕ Add a student</button>
+        <button class="ghost" id="tNames">🎲 Give tree names to empty ones</button>
+        <button class="ghost" id="tPasteBtn">📋 Paste from Excel</button>
+      </div>
+      <div id="pasteBox" class="hidden" style="margin-bottom:10px">
+        <p class="muted">Copy these columns from Excel, in this order, then paste below: <b>Real name · Tree name · Oral · Quiz · Exam · Assignment · Performance · Attendance</b> (actual scores, like 11; type the totals in the yellow TOTAL row). A row with the same ship name (or real name) as an existing student updates that student.</p>
+        <textarea id="pasteArea" rows="6" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button id="pasteDo">Add pasted rows</button><span class="muted" id="pasteMsg"></span></div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Real name (private)</th><th>Tree name (public)</th><th>Oral</th><th>Quiz</th><th>Exam</th><th>Assign&shy;ment</th><th>Perfor&shy;mance</th><th>Attend&shy;ance</th><th>Grade</th><th></th></tr></thead>
+        <tbody id="tBody"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:12px">
+        <button class="gold" id="tSave">💾 Save all changes</button>
+        <span class="ok" id="tSaveMsg"></span><span class="err" id="tSaveErr"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Class settings</h2>
+      <div class="row">
+        <input id="sTitle" placeholder="Class title" style="flex:2;min-width:220px">
+        <input id="sTeacher" placeholder="Teacher name" style="flex:1;min-width:180px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="sPass" type="password" placeholder="New password (leave blank to keep)" style="flex:1;min-width:220px">
+        <button class="ghost" id="sSave">Save settings</button>
+      </div>
+      <p class="ok" id="sMsg"></p><p class="err" id="sErr"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section id="v-create" class="hidden">
+  <div class="card">
+    <h2>Create a new class garden</h2>
+    <p class="muted">Free for all teachers. Choose a class code and your own password.</p>
+    <div style="display:grid;gap:10px;max-width:520px">
+      <input id="cCode" placeholder="Class code (small letters, numbers, dashes), e.g. eng101-bsmt1a">
+      <input id="cTitle" placeholder="Class title, e.g. English 101 · BSMT 1-A">
+      <input id="cTeacher" placeholder="Your name, e.g. Juan Dela Cruz">
+      <input id="cPass" type="password" placeholder="Choose a class password (at least 8 characters)">
+      <input id="cPass2" type="password" placeholder="Type the password again">
+      <button class="gold" id="cGo">Create class</button>
+    </div>
+    <p class="err" id="cErr"></p><p class="ok" id="cOk"></p>
+  </div>
+</section>
+
+<!-- ADMIN (open with ?admin) -->
+<section id="v-admin" class="hidden">
+  <div class="card">
+    <h2>Admin: all class gardens</h2>
+    <div class="row"><input id="aPass" type="password" placeholder="Admin password"><button id="aGo">Show classes</button></div>
+    <p class="err" id="aErr"></p><p class="ok" id="aOk"></p>
+    <div class="tablewrap hidden" id="aWrap"><table style="min-width:640px"><thead><tr><th>Class code</th><th>Title</th><th>Teacher</th><th>Trees</th><th>Actions</th></tr></thead><tbody id="aBody"></tbody></table></div>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
 </main>
-<footer>Class Garden · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="font-weight:600">Goldie B. Alaan, RL</a></footer>
+<footer>Class Garden · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
 
 <script>
 const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
 const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function rpc(fn, body){ let r; try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) }); } catch(e){ throw new Error("No internet connection. Please try again."); }
-  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){} if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again."); return j; }
-const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
-function pctOf(f, k, tot){ const v = num(f[k]), t = num(tot && tot[k]); return (v === null || !t) ? null : Math.min(100, v / t * 100); }
-function grade(f, tot){ const P = k => pctOf(f, k, tot), prog = ["oral","quiz","assignment"].map(P).filter(v => v !== null);
-  const parts = [[P("exam"),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[P("performance"),25],[P("attendance"),10]].filter(p => p[0] !== null);
-  if(!parts.length) return null; const w = parts.reduce((a,p)=>a+p[1],0); return parts.reduce((a,p)=>a+p[0]*p[1],0)/w; }
-const fmt = g => g === null ? "–" : (Math.round(g*10)/10).toFixed(1);
 const AREAS = [["oral","Oral recitation"],["quiz","Quizzes"],["exam","Major exams"],["assignment","Assignments"],["performance","Performance tasks"],["attendance","Attendance"]];
-const STAGES = [
+const RANKS = [
   {min:95, name:"Golden fruit tree", color:"#e0a800", emoji:"🍊"},
   {min:90, name:"Blooming tree", color:"#d6457a", emoji:"🌸"},
   {min:85, name:"Big tree", color:"#2a9d55", emoji:"🌳"},
   {min:80, name:"Young tree", color:"#4cb36b", emoji:"🌲"},
   {min:75, name:"Sapling", color:"#8bc34a", emoji:"🌿"},
   {min:0,  name:"Needs watering", color:"#b07b3a", emoji:"💧"}];
-const SEED = {name:"Seed", color:"#9a8f80", emoji:"🌰"};
-const stageOf = g => g === null ? SEED : STAGES.find(s => g >= s.min);
-const treeName = n => String(n || "").replace(/^MV\s+/i, "");
-$("legendHome").innerHTML = $("legend").innerHTML = STAGES.slice().reverse().map(s => `<span class="chip"><span>${s.emoji}</span>${s.name} ${s.min ? s.min + "+" : "(below 75)"}</span>`).join("");
+const NORANK = {name:"Seed", color:"#9a8f80", emoji:"🌰"};
+const SEED = NORANK, STAGES = RANKS, stageOf = g => g === null ? SEED : RANKS.find(r => g >= r.min);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }, del(k){ try { sessionStorage.removeItem(k); } catch(e){} } };
+
+async function rpc(fn, body){
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("No internet connection. Please try again."); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again.");
+  return j;
+}
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+// percentage for one area = actual score / total possible score x 100
+function pctOf(f, k, tot){ const v = num(f[k]), t = num(tot && tot[k]); return (v === null || !t) ? null : Math.min(100, v / t * 100); }
+function grade(f, tot){
+  const P = k => pctOf(f, k, tot);
+  const prog = ["oral","quiz","assignment"].map(P).filter(v => v !== null);
+  const parts = [[P("exam"),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[P("performance"),25],[P("attendance"),10]].filter(p => p[0] !== null);
+  if(!parts.length) return null;
+  const w = parts.reduce((a,p)=>a+p[1],0);
+  return parts.reduce((a,p)=>a+p[0]*p[1],0)/w;
+}
+const rankOf = g => g === null ? NORANK : RANKS.find(r => g >= r.min);
+const fmt = g => g === null ? "–" : (Math.round(g*10)/10).toFixed(1);
+
+function legendHTML(){
+  return RANKS.slice().reverse().map(r => `<span class="chip"><span>${r.emoji}</span>${r.name} ${r.min ? r.min+"+" : "(below 75)"}</span>`).join("");
+}
+$("legendHome").innerHTML = legendHTML(); $("legend").innerHTML = legendHTML();
+
+/* ---------- views ---------- */
+const params = new URLSearchParams(location.search);
+function show(v){
+  ["home","voyage","teacher","create","admin"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  if(b.dataset.v === "home"){ history.replaceState(null,"",location.pathname); $("subtitle").textContent = "Every student is a tree. Good grades help it grow and bear fruit!"; }
+  show(b.dataset.v);
+});
+
+/* ---------- voyage (student view) ---------- */
+let VOY = null;
+async function openVoyage(code){
+  code = (code||"").trim().toLowerCase();
+  if(!code){ $("homeErr").textContent = "Please type the class code."; return; }
+  $("homeErr").textContent = ""; $("homeGo").disabled = true;
+  try {
+    VOY = await rpc("garden_public", {p_class: code});
+    history.replaceState(null, "", location.pathname + "?class=" + encodeURIComponent(VOY.class));
+    $("vTitle").textContent = VOY.title;
+    $("subtitle").textContent = VOY.title + (VOY.teacher ? " · " + VOY.teacher : "");
+    $("vInfo").textContent = (VOY.teacher ? "Teacher: " + VOY.teacher + " · " : "") + VOY.trees.length + " trees" + (VOY.updated_at ? " · Last update: " + new Date(VOY.updated_at).toLocaleString() : "");
+    show("voyage"); drawSea();
+  } catch(e){ $("homeErr").textContent = e.message; show("home"); }
+  $("homeGo").disabled = false;
+}
+$("homeGo").onclick = () => openVoyage($("homeCode").value);
+$("homeCode").onkeydown = e => { if(e.key === "Enter") openVoyage($("homeCode").value); };
+$("sortBy").onchange = drawSea;
+$("findShip").oninput = drawSea;
+
 
 /* ---------- the trees: grown from branches, animated by the wind (original drawings) ---------- */
 let TID = 0;
@@ -184,31 +357,17 @@ function treeSVG(g, k){
   return o + `</svg>`;
 }
 
-/* ---------- views ---------- */
-let G = null;
-function show(v){ $("v-home").classList.toggle("hidden", v !== "home"); $("v-garden").classList.toggle("hidden", v !== "garden"); $("tabFind").classList.toggle("on", v === "home"); }
-$("tabFind").onclick = () => { history.replaceState(null, "", location.pathname); show("home"); };
-async function open(code){
-  code = (code || "").trim().toLowerCase(); if(!code){ $("err").textContent = "Please type the class code."; return; }
-  $("err").textContent = ""; $("goBtn").disabled = true;
-  try { G = await rpc("voyage_public", { p_class: code }); history.replaceState(null, "", location.pathname + "?class=" + encodeURIComponent(G.class));
-    $("gTitle").textContent = G.title; $("subtitle").textContent = G.title + (G.teacher ? " · " + G.teacher : "");
-    $("gInfo").textContent = (G.teacher ? "Teacher: " + G.teacher + " · " : "") + G.ships.length + " trees" + (G.updated_at ? " · Last update: " + new Date(G.updated_at).toLocaleString() : "");
-    show("garden"); draw(); } catch(e){ $("err").textContent = e.message; show("home"); }
-  $("goBtn").disabled = false; }
-$("goBtn").onclick = () => open($("code").value); $("code").onkeydown = e => { if(e.key === "Enter") open($("code").value); };
-$("sort").onchange = draw; $("find").oninput = draw;
-function draw(){
-  const tot = G.totals || {}, q = $("find").value.trim().toLowerCase();
-  let list = G.ships.map((s, i) => ({ ...s, i, g: grade(s, tot) }));
-  if($("sort").value === "grade") list.sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
-  $("plots").innerHTML = list.map((s, k) => `<div class="plot ${q && treeName(s.ship_name).toLowerCase().includes(q) ? "found" : ""}" data-i="${s.i}">${treeSVG(s.g, k)}<div class="nm" title="${esc(treeName(s.ship_name))}">${esc(treeName(s.ship_name))}</div></div>`).join("")
+const treeName = n => String(n || "");
+function drawSea(){
+  const tot = VOY.totals || {}, q = $("findShip").value.trim().toLowerCase();
+  let list = VOY.trees.map((s, i) => ({ ...s, i, g: grade(s, tot) }));
+  if($("sortBy").value === "grade") list.sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
+  $("plots").innerHTML = list.map((s, k) => `<div class="plot ${q && s.tree_name.toLowerCase().includes(q) ? "found" : ""}" data-i="${s.i}">${treeSVG(s.g, k)}<div class="nm" title="${esc(s.tree_name)}">${esc(s.tree_name)}</div></div>`).join("")
     || `<p style="text-align:center;font-weight:800;color:#1f4d2c;grid-column:1/-1">No trees yet. The teacher will plant them soon. 🌱</p>`;
-  $("plots").querySelectorAll(".plot").forEach(p => p.onclick = () => card(G.ships[+p.dataset.i]));
-  const gs = G.ships.map(s => grade(s, tot)).filter(g => g !== null), avg = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
+  $("plots").querySelectorAll(".plot").forEach(p => p.onclick = () => shipCard(VOY.trees[+p.dataset.i]));
+  const gs = VOY.trees.map(s => grade(s, tot)).filter(g => g !== null), avg = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
   $("stats").innerHTML = `<span class="chip">🌳 Growing: ${gs.length}</span><span class="chip">📈 Class average: ${fmt(avg)}</span><span class="chip">🍊 Fruit trees (95+): ${gs.filter(g => g >= 95).length}</span><span class="chip">💧 Need watering: ${gs.filter(g => g < 75).length}</span>`;
   const f = $("plots").querySelector(".found"); if(q && f) f.scrollIntoView({ block: "center", behavior: "smooth" });
-  // clouds
   if(!$("sky").children.length){
     const W = $("garden").clientWidth; let hills = "", r = rng(3);
     let tl = ""; for(let x = -10; x < W + 20; x += 14 + r() * 10){ const h = 14 + r() * 16; tl += `<ellipse cx="${x}" cy="${170 - h * .3}" rx="${9 + r() * 7}" ry="${h}" fill="${r() < .5 ? "#2f6b34" : "#3a7a3c"}"/>`; }
@@ -219,22 +378,186 @@ function draw(){
       + [0, 1, 2, 3].map(k => `<svg class="cloud" style="top:${10 + k * 22}px;animation-duration:${55 + k * 14}s;animation-delay:-${k * 13}s;opacity:.92" width="150" height="60" viewBox="0 0 150 60"><defs><linearGradient id="cg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9f2"/></linearGradient></defs><g fill="url(#cg${k})"><ellipse cx="75" cy="38" rx="56" ry="17"/><ellipse cx="48" cy="32" rx="26" ry="18"/><ellipse cx="96" cy="26" rx="30" ry="21"/><ellipse cx="72" cy="22" rx="20" ry="16"/></g></svg>`).join("");
   }
 }
-function card(s){
-  const tot = G.totals || {}, g = grade(s, tot), st = stageOf(g), next = g === null ? null : STAGES.slice().reverse().find(x => x.min > g);
+function shipCard(s){
+  const tot = VOY.totals || {}, g = grade(s, tot), st = stageOf(g), next = g === null ? null : RANKS.slice().reverse().find(x => x.min > g);
   const scored = AREAS.filter(([k]) => pctOf(s, k, tot) !== null), weak = scored.length ? scored.reduce((a, b) => pctOf(s, a[0], tot) <= pctOf(s, b[0], tot) ? a : b) : null;
   let tip;
   if(g === null) tip = "This seed is waiting to sprout. It grows when the first scores come in.";
   else if(g < 75) tip = `💧 This tree needs watering. Give more care to <b>${weak[1].toLowerCase()}</b>, and talk to your teacher. It needs ${fmt(75 - g)} more points to become a healthy sapling.`;
   else if(next) tip = `🌱 ${fmt(next.min - g)} more points to become a <b>${next.name.toLowerCase()}</b>. Best area to water: <b>${weak[1].toLowerCase()}</b>.`;
-  else tip = "🍊 A golden fruit tree! Keep it healthy until graduation!";
-  $("mcard").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted">Tree card</div><h2 style="margin:2px 0">${st.emoji} ${esc(treeName(s.ship_name))}</h2>
+  else tip = "🍊 A golden fruit tree! Keep it healthy until the end of the year!";
+  $("modalCard").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted">Tree card</div><h2 style="margin:2px 0">${st.emoji} ${esc(s.tree_name)}</h2>
       <span class="chip" style="background:${st.color};color:#fff">${st.name}</span></div><div style="text-align:right"><div class="big">${fmt(g)}</div><div class="muted">overall</div></div></div>
     <div style="text-align:center">${treeSVG(g, 0)}</div>
     ${AREAS.map(([k, l]) => { const v = pctOf(s, k, tot), c = v === null ? SEED : stageOf(v); return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${c.color}"></i></div><b style="text-align:right;white-space:nowrap">${v === null ? "–" : (+s[k]) + "/" + (+tot[k])}</b></div>`; }).join("")}
-    <p style="background:#f1f8ee;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p><div style="text-align:right"><button onclick="document.getElementById('modal').classList.add('hidden')">Close</button></div>`;
-  $("modal").classList.remove("hidden"); }
-$("modal").onclick = e => { if(e.target.id === "modal") $("modal").classList.add("hidden"); };
-const qs = new URLSearchParams(location.search); if(qs.get("class")){ $("code").value = qs.get("class"); open(qs.get("class")); } else show("home");
+    <p style="background:#f1f8ee;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p><div style="text-align:right"><button onclick="closeModal()">Close</button></div>`;
+  $("modal").classList.remove("hidden");
+}
+function closeModal(){ $("modal").classList.add("hidden"); }
+$("modal").onclick = e => { if(e.target.id === "modal") closeModal(); };
+
+/* ---------- teacher ---------- */
+let T = null, TPASS = "", ROWS = [], TOT = {};
+async function tLogin(code, pass, quiet){
+  $("tErr").textContent = ""; $("tLogin").disabled = true;
+  try {
+    T = await rpc("garden_teacher", {p_class: code.trim().toLowerCase(), p_password: pass});
+    TPASS = pass; store.set("garden_t", JSON.stringify({c: T.class, p: pass}));
+    ROWS = T.trees.map(s => ({...s})); TOT = {...(T.totals || {})};
+    $("loginCard").classList.add("hidden"); $("tPanel").classList.remove("hidden");
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sTitle").value = T.title; $("sTeacher").value = T.teacher || "";
+    renderRows(); show("teacher");
+  } catch(e){ if(!quiet) $("tErr").textContent = e.message; store.del("garden_t"); }
+  $("tLogin").disabled = false;
+}
+$("tLogin").onclick = () => tLogin($("tCode").value, $("tPass").value);
+$("tPass").onkeydown = e => { if(e.key === "Enter") tLogin($("tCode").value, $("tPass").value); };
+$("tLogout").onclick = () => { T = null; TPASS = ""; ROWS = []; store.del("garden_t"); $("tPass").value = ""; $("tPanel").classList.add("hidden"); $("loginCard").classList.remove("hidden"); };
+const studentLink = () => location.origin + location.pathname + "?class=" + encodeURIComponent(T.class);
+$("tView").onclick = () => openVoyage(T.class);
+$("tCopy").onclick = async () => {
+  const link = studentLink();
+  try { await navigator.clipboard.writeText(link); $("tCopyMsg").textContent = "Copied! Send this link to your students: " + link; }
+  catch(e){ $("tCopyMsg").textContent = "Send this link to your students: " + link; }
+};
+const COLS = ["oral","quiz","exam","assignment","performance","attendance"];
+const over = (s, k) => num(s[k]) !== null && num(TOT[k]) !== null && num(s[k]) > num(TOT[k]);
+function renderRows(){
+  $("tBody").innerHTML = `<tr style="background:#fff6d6"><td></td><td colspan="2" style="font-weight:700;color:#0b2545;padding:6px 8px">⭐ TOTAL possible score<div class="muted" style="font-weight:400;font-size:12px">Same for the whole class, e.g. 20 if the quizzes add up to 20 points</div></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-tot="${k}" value="${TOT[k] ?? ""}" style="border-color:#f4b400;font-weight:700" placeholder="Total"></td>`).join("")}<td></td><td></td></tr>` + ROWS.map((s, i) => `<tr>
+    <td style="text-align:center;color:#5b6b82">${i+1}</td>
+    <td><input data-i="${i}" data-k="real_name" value="${esc(s.real_name)}" placeholder="Real name"></td>
+    <td><input data-i="${i}" data-k="tree_name" value="${esc(s.tree_name)}" placeholder="Tree name" maxlength="40"></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-i="${i}" data-k="${k}" value="${s[k] ?? ""}"${over(s, k) ? ' style="border-color:#d64545;background:#fdecec"' : ""}></td>`).join("")}
+    <td class="g" id="g${i}" style="color:${rankOf(grade(s, TOT)).color}">${fmt(grade(s, TOT))}</td>
+    <td><button class="red" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")
+    + (ROWS.length ? "" : `<tr><td colspan="11" style="text-align:center;padding:18px" class="muted">No students yet. Click "Add a student" or "Paste from Excel".</td></tr>`);
+  $("tBody").querySelectorAll("[data-tot]").forEach(inp => inp.oninput = () => {
+    const k = inp.dataset.tot; TOT[k] = inp.value === "" ? null : +inp.value;
+    ROWS.forEach((s, i) => { const g = grade(s, TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+      const c = $("tBody").querySelector(`[data-i="${i}"][data-k="${k}"]`); c.style.borderColor = over(s, k) ? "#d64545" : ""; c.style.background = over(s, k) ? "#fdecec" : ""; });
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("input[data-i]").forEach(inp => inp.oninput = () => {
+    const i = +inp.dataset.i, k = inp.dataset.k;
+    ROWS[i][k] = COLS.includes(k) ? (inp.value === "" ? null : +inp.value) : inp.value;
+    const g = grade(ROWS[i], TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+    if(COLS.includes(k)){ inp.style.borderColor = over(ROWS[i], k) ? "#d64545" : ""; inp.style.background = over(ROWS[i], k) ? "#fdecec" : ""; }
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const s = ROWS[+b.dataset.del];
+    if(confirmInline(b, s)) { ROWS.splice(+b.dataset.del, 1); renderRows(); $("tSaveMsg").textContent = "Removed. Click Save all changes to keep this."; }
+  });
+}
+// two-click remove (no browser pop-up)
+function confirmInline(btn){ if(btn.dataset.sure){ return true; } btn.dataset.sure = "1"; btn.textContent = "Sure?"; setTimeout(() => { if(btn.isConnected){ delete btn.dataset.sure; btn.textContent = "✕"; } }, 3000); return false; }
+$("tAdd").onclick = () => { ROWS.push({real_name:"", tree_name:"", oral:null, quiz:null, exam:null, assignment:null, performance:null, attendance:null}); renderRows();
+  const ins = $("tBody").querySelectorAll('input[data-k="real_name"]'); ins[ins.length-1].focus(); };
+const ADJ = ["Mighty","Golden","Brave","Bright","Gentle","Strong","Happy","Lucky","Shady","Tall","Sunny","Royal","Wise","Little","Proud","Evergreen","Blooming","Morning","Steady","Noble"];
+const NOUN = ["Narra","Molave","Acacia","Mango","Banaba","Kamagong","Talisay","Duhat","Santol","Bamboo","Oak","Maple","Pine","Cedar","Willow","Palm","Guava","Caimito","Ipil","Yakal"];
+$("tNames").onclick = () => {
+  const used = new Set(ROWS.map(s => (s.tree_name||"").trim().toLowerCase()).filter(Boolean)); let n = 0;
+  ROWS.forEach(s => { if((s.tree_name||"").trim()) return; let name, tries = 0;
+    do { name = ADJ[Math.floor(Math.random()*ADJ.length)] + " " + NOUN[Math.floor(Math.random()*NOUN.length)]; tries++; } while(used.has(name.toLowerCase()) && tries < 500);
+    used.add(name.toLowerCase()); s.tree_name = name; n++; });
+  renderRows(); $("tSaveMsg").textContent = n ? `Gave ${n} tree name(s). Click Save all changes to keep them.` : "Every student already has a tree name.";
+};
+$("tPasteBtn").onclick = () => $("pasteBox").classList.toggle("hidden");
+$("pasteDo").onclick = () => {
+  const lines = $("pasteArea").value.split(/\r?\n/).map(l => l.split("\t")).filter(c => c.join("").trim());
+  let add = 0, upd = 0;
+  lines.forEach(c => {
+    const real = (c[0]||"").trim(), ship = (c[1]||"").trim();
+    if(/^real/i.test(real) && /(tree|ship)/i.test(ship)) return; // header row
+    const sc = {}; COLS.forEach((k, j) => { const v = (c[j+2]||"").trim(); sc[k] = v === "" || isNaN(+v) ? null : Math.max(0, +v); });
+    let s = ship ? ROWS.find(r => (r.tree_name||"").trim().toLowerCase() === ship.toLowerCase()) : null;
+    if(!s && real) s = ROWS.find(r => (r.real_name||"").trim().toLowerCase() === real.toLowerCase());
+    if(s){ if(real) s.real_name = real; if(ship) s.tree_name = ship; COLS.forEach(k => { if(sc[k] !== null) s[k] = sc[k]; }); upd++; }
+    else { ROWS.push({real_name: real, tree_name: ship, ...sc}); add++; }
+  });
+  renderRows(); $("pasteMsg").textContent = `${add} added, ${upd} updated. Click Save all changes to keep them.`; $("pasteArea").value = "";
+};
+$("tSave").onclick = async () => {
+  $("tSaveMsg").textContent = ""; $("tSaveErr").textContent = "";
+  const bad = ROWS.findIndex(s => !(s.tree_name||"").trim());
+  if(bad >= 0){ $("tSaveErr").textContent = `Row ${bad+1} has no tree name. Type one, or click "Give tree names to empty ones".`; return; }
+  const NAMES = {oral:"Oral", quiz:"Quiz", exam:"Exam", assignment:"Assignment", performance:"Performance", attendance:"Attendance"};
+  const noTot = COLS.find(k => !num(TOT[k]) && ROWS.some(s => num(s[k]) !== null));
+  if(noTot){ $("tSaveErr").textContent = `${NAMES[noTot]}: please type the total possible score first, in the yellow TOTAL row.`; return; }
+  for(const k of COLS){ const i = ROWS.findIndex(s => over(s, k));
+    if(i >= 0){ $("tSaveErr").textContent = `Row ${i+1} (${ROWS[i].real_name || ROWS[i].tree_name}): the ${NAMES[k].toLowerCase()} score ${ROWS[i][k]} is more than the total ${TOT[k]}.`; return; } }
+  $("tSave").disabled = true; $("tSave").textContent = "Saving…";
+  try {
+    await rpc("garden_save_all", {p_class: T.class, p_password: TPASS, p_trees: ROWS.map(s => ({id: s.id || "", real_name: s.real_name || "", tree_name: s.tree_name.trim(),
+      ...Object.fromEntries(COLS.map(k => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])]))})),
+      p_totals: Object.fromEntries(COLS.map(k => [k, num(TOT[k]) === null ? "" : String(TOT[k])]))});
+    const fresh = await rpc("garden_teacher", {p_class: T.class, p_password: TPASS});
+    T = fresh; ROWS = T.trees.map(s => ({...s})); TOT = {...(T.totals || {})}; renderRows();
+    $("tSaveMsg").textContent = "✅ Saved! Students can see the new garden now.";
+  } catch(e){ $("tSaveErr").textContent = e.message; }
+  $("tSave").disabled = false; $("tSave").textContent = "💾 Save all changes";
+};
+$("sSave").onclick = async () => {
+  $("sMsg").textContent = ""; $("sErr").textContent = "";
+  try {
+    const np = $("sPass").value;
+    await rpc("garden_update_class", {p_class: T.class, p_password: TPASS, p_title: $("sTitle").value, p_teacher: $("sTeacher").value, p_new_password: np});
+    if(np){ TPASS = np; store.set("garden_t", JSON.stringify({c: T.class, p: np})); $("sPass").value = ""; }
+    T.title = $("sTitle").value.trim() || T.title; T.teacher = $("sTeacher").value.trim();
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sMsg").textContent = np ? "✅ Saved. Your new password works from now on." : "✅ Saved.";
+  } catch(e){ $("sErr").textContent = e.message; }
+};
+
+/* ---------- create class ---------- */
+$("cGo").onclick = async () => {
+  $("cErr").textContent = ""; $("cOk").textContent = "";
+  if($("cPass").value !== $("cPass2").value){ $("cErr").textContent = "The two passwords are not the same."; return; }
+  $("cGo").disabled = true;
+  try {
+    const r = await rpc("garden_create_class", {p_class: $("cCode").value, p_title: $("cTitle").value, p_teacher: $("cTeacher").value, p_password: $("cPass").value});
+    $("cOk").textContent = "✅ Class created! Opening your teacher page…";
+    const p = $("cPass").value; ["cPass","cPass2"].forEach(id => $(id).value = "");
+    $("tCode").value = r.class; await tLogin(r.class, p);
+  } catch(e){ $("cErr").textContent = e.message; }
+  $("cGo").disabled = false;
+};
+
+/* ---------- admin ---------- */
+let APASS = "";
+async function aLoad(){
+  $("aErr").textContent = "";
+  try {
+    const list = await rpc("garden_admin_list", {p_password: APASS});
+    $("aWrap").classList.remove("hidden");
+    $("aBody").innerHTML = list.map(c => `<tr><td><b>${esc(c.class)}</b></td><td>${esc(c.title)}</td><td>${esc(c.teacher)}</td><td style="text-align:center">${c.trees}</td>
+      <td><div class="row" style="gap:6px"><input placeholder="New password" type="password" data-np="${esc(c.class)}" style="width:150px;padding:6px">
+      <button class="ghost" data-reset="${esc(c.class)}">Reset password</button><button class="red" data-delc="${esc(c.class)}">Delete class</button></div></td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted" style="text-align:center;padding:14px">No classes yet.</td></tr>`;
+    $("aBody").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+      const c = b.dataset.reset, np = $("aBody").querySelector(`[data-np="${c}"]`).value;
+      try { await rpc("garden_admin_reset", {p_password: APASS, p_class: c, p_new_password: np}); $("aOk").textContent = `✅ New password set for ${c}. Tell the teacher privately.`; }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+    $("aBody").querySelectorAll("[data-delc]").forEach(b => b.onclick = async () => {
+      if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Click again to delete forever"; return; }
+      try { await rpc("garden_admin_delete", {p_password: APASS, p_class: b.dataset.delc}); $("aOk").textContent = "Deleted " + b.dataset.delc + "."; aLoad(); }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+  } catch(e){ $("aErr").textContent = e.message; }
+}
+$("aGo").onclick = () => { APASS = $("aPass").value; aLoad(); };
+
+/* ---------- start ---------- */
+(async function start(){
+  if(params.has("admin")){ show("admin"); return; }
+  if(params.get("class")){ $("homeCode").value = params.get("class"); await openVoyage(params.get("class")); return; }
+  const saved = store.get("garden_t");
+  if(saved){ try { const s = JSON.parse(saved); await tLogin(s.c, s.p, true); if(T){ return; } } catch(e){} }
+  show("home");
+})();
 </script>
 </body>
 </html>
