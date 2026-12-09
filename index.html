@@ -71,6 +71,12 @@ section h2{font-size:30px;margin:8px 0 22px}
 .tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:var(--ink);padding:4px 10px;border-radius:999px}
 .card .go{margin-top:auto;font-weight:700;text-decoration:none}
 .card .go:hover{text-decoration:underline}
+.cat{font-size:22px;margin:30px 0 4px}
+.card.shot{padding-top:0;overflow:hidden}
+.thumb{display:block;margin:0 -24px 6px;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block;transition:transform .35s}
+.thumb:hover img{transform:scale(1.05)}
+.cat-note{margin:0 0 16px;color:var(--muted)}
 
 /* services */
 .services{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;list-style:none;margin:0;padding:0}
@@ -150,6 +156,9 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 <section id="projects"><div class="wrap">
   <span class="eyebrow">Projects</span>
   <h2>Tools I have built</h2>
+
+  <h3 class="cat">📚 Library systems</h3>
+  <p class="cat-note">Tools that help school libraries organize and share their collections.</p>
   <div class="grid">
     <article class="card">
       <span class="tag">Union catalog</span>
@@ -163,14 +172,21 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
       <p>Type a book's details once and print ready-made 3×5 catalog cards for the card catalog, with no manual layout.</p>
       <a class="go" href="https://lupin012266.github.io/Catalog-cards/" target="_blank" rel="noopener">Open the generator →</a>
     </article>
-    <article class="card">
-      <span class="tag">Classroom game</span>
+  </div>
+
+  <h3 class="cat">🎮 Gamified classroom tools</h3>
+  <p class="cat-note">Games that make learning more engaging and keep students motivated. Free for teachers.</p>
+  <div class="grid">
+    <article class="card shot">
+      <a href="voyage.html" target="_blank" rel="noopener" class="thumb"><img src="voyage-preview.jpg" alt="Voyage to Graduation Island: student ships sailing toward Graduation Island" loading="lazy"></a>
+      <span class="tag">Learner performance tracker</span>
       <h3>Voyage to Graduation Island</h3>
-      <p>A class performance game for teachers. Each student is a ship that sails closer to Graduation Island as their grades improve, from Ordinary Seaman to Captain. Students see only secret ship names, and any teacher can create a class.</p>
+      <p>Each student is a ship that sails closer to Graduation Island as their grades improve, from Ordinary Seaman to Captain. Students see only secret ship names, and any teacher can create a class.</p>
       <a class="go" href="voyage.html" target="_blank" rel="noopener">Set sail →</a>
     </article>
-    <article class="card">
-      <span class="tag">Classroom game</span>
+    <article class="card shot">
+      <a href="race.html" target="_blank" rel="noopener" class="thumb"><img style="object-position:left center" src="race-preview.jpg" alt="Regatta Race: student ships racing to the finish line" loading="lazy"></a>
+      <span class="tag">Recitation name picker</span>
       <h3>Regatta Race</h3>
       <p>A fun way to call on students for oral recitation or presentations. Every student's ship joins a race, and the winner is the next one to answer. Fair, random, and ready for the projector.</p>
       <a class="go" href="race.html" target="_blank" rel="noopener">Start a race →</a>
