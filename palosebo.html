@@ -101,7 +101,7 @@
           <label class="opt"><input type="checkbox" id="optRemove" checked> Called students sit out the next climbs</label>
           <label class="opt"><input type="checkbox" id="optSound" checked> Sounds</label>
           <label class="opt">Climb length
-            <select id="optLen"><option value="5">Short (5 seconds)</option><option value="8" selected>Normal (8 seconds)</option><option value="12">Long (12 seconds)</option></select></label>
+            <select id="optLen"><option value="25" selected>Normal (25 seconds)</option><option value="30">Long (30 seconds)</option></select></label>
           <label class="opt">Call them to
             <select id="optTask"><option>Present</option><option selected>Answer the question</option><option>Share an idea</option><option>Lead the activity</option><option value="">(no message)</option></select></label>
         </div>
@@ -346,11 +346,11 @@ const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, "tria
 function rnd(){ try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch(e){ return Math.random(); } }
 function makeClimb(T){
   // a wobbly climbing speed with a few slips down the greasy pole; reaches the top exactly at time T
-  const N = 300, w = [1 + rnd() * 2, 3 + rnd() * 3], ph = [rnd() * 6.3, rnd() * 6.3], a = [.3 * rnd() + .15, .2 * rnd()];
+  const N = 900, m = Math.max(1, T / 8), w = [(1 + rnd() * 2) * m, (3 + rnd() * 3) * m], ph = [rnd() * 6.3, rnd() * 6.3], a = [.3 * rnd() + .15, .2 * rnd()];
   const rate = [];
   for(let k = 0; k < N; k++){ const t = k / N; let sp = 1; for(let j = 0; j < 2; j++) sp += a[j] * Math.sin(w[j] * t * 6.283 + ph[j]); rate.push(Math.max(.2, sp)); }
-  const slips = 1 + Math.floor(rnd() * 3);
-  for(let s = 0; s < slips; s++){ const at = Math.floor((.12 + rnd() * .7) * N), len = 6 + Math.floor(rnd() * 8), sp = -(2 + rnd() * 2.2);
+  const slips = Math.round((1 + Math.floor(rnd() * 3)) * m);
+  for(let s = 0; s < slips; s++){ const at = Math.floor((.12 + rnd() * .7) * N), len = Math.round((6 + Math.floor(rnd() * 8)) * 3 / m), sp = -(2 + rnd() * 2.2);
     for(let k = at; k < Math.min(at + len, N * .86); k++) rate[k] = sp; }
   const cum = [0];
   for(let k = 0; k < N; k++) cum.push(Math.max(0, cum[k] + rate[k]));

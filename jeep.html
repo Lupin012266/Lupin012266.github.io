@@ -115,7 +115,7 @@
           <label class="opt"><input type="checkbox" id="optRemove" checked> Called students sit out the next races</label>
           <label class="opt"><input type="checkbox" id="optSound" checked> Sounds</label>
           <label class="opt">Race length
-            <select id="optLen"><option value="5">Short (5 seconds)</option><option value="8" selected>Normal (8 seconds)</option><option value="12">Long (12 seconds)</option></select></label>
+            <select id="optLen"><option value="25" selected>Normal (25 seconds)</option><option value="30">Long (30 seconds)</option></select></label>
           <label class="opt">Call them to
             <select id="optTask"><option>Present</option><option selected>Answer the question</option><option>Share an idea</option><option>Lead the activity</option><option value="">(no message)</option></select></label>
         </div>
@@ -384,7 +384,7 @@ const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, "tria
 function rnd(){ try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch(e){ return Math.random(); } }
 function makeProfile(T){
   // a wobbly speed curve, turned into progress from 0 to 1 that reaches 1 exactly at time T
-  const N = 240, w = [1 + rnd() * 2, 2 + rnd() * 3, 4 + rnd() * 4], ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], a = [.35 * rnd() + .2, .25 * rnd(), .15 * rnd()];
+  const N = 720, m = Math.max(1, T / 8), w = [(1 + rnd() * 2) * m, (2 + rnd() * 3) * m, (4 + rnd() * 4) * m], ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], a = [.35 * rnd() + .2, .25 * rnd(), .15 * rnd()];
   const cum = [0];
   for(let k = 1; k <= N; k++){ const t = k / N; let sp = 1; for(let j = 0; j < 3; j++) sp += a[j] * Math.sin(w[j] * t * 6.283 + ph[j]); cum.push(cum[k - 1] + Math.max(.15, sp)); }
   return t => { if(t >= T) return 1; const x = t / T * N, k = Math.floor(x); return (cum[k] + (cum[Math.min(N, k + 1)] - cum[k]) * (x - k)) / cum[N]; };
