@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KopyaCheck · Similarity Checker for Teachers</title>
+<style>
+  :root { --ink:#16233a; --muted:#5b6b82; --navy:#1b2a4a; --accent:#2f6fde; --line:#dfe6ef; --bg:#f4f7fb; --red:#d64545; --green:#2a9d55; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); background:linear-gradient(135deg,#1b2a4a,#2f4f8f 60%,#2f6fde) top/100% 230px no-repeat, var(--bg); min-height:100vh; }
+  header { color:#fff; text-align:center; padding:20px 14px 8px; }
+  header .tag { letter-spacing:.18em; font-size:12px; font-weight:700; color:#ffd166; text-transform:uppercase; }
+  header h1 { margin:6px 0 2px; font-size:clamp(28px,5vw,42px); font-family:Georgia, serif; }
+  header p { margin:0; opacity:.9; }
+  main { max-width:1200px; margin:0 auto; padding:10px 12px 30px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(27,42,74,.12); padding:16px 18px; margin:12px 0; }
+  h2 { margin:0 0 6px; font-family:Georgia, serif; color:var(--navy); font-size:21px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button, .btn { font:inherit; font-weight:700; padding:9px 14px; border-radius:10px; border:none; cursor:pointer; background:var(--accent); color:#fff; display:inline-flex; align-items:center; gap:6px; }
+  button.ghost, .btn.ghost { background:#e8eef8; color:var(--navy); }
+  button.big { font-size:19px; padding:13px 28px; background:#ffd166; color:var(--navy); box-shadow:0 4px 0 #c99a1e; }
+  button.danger { background:#fdeaea; color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=text], textarea, select { font:inherit; padding:9px 11px; border:1.5px solid #c9d6e3; border-radius:10px; }
+  textarea { width:100%; resize:vertical; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:800px){ .cols { grid-template-columns:1fr; } }
+  .list { display:grid; gap:8px; margin-top:10px; }
+  .item { display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; background:#fafcff; }
+  .item .nm { flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item .wc { color:var(--muted); font-size:13px; white-space:nowrap; }
+  .item button { padding:5px 9px; font-size:13px; }
+  .empty { color:var(--muted); font-style:italic; padding:8px 2px; }
+  .drop { border:2px dashed #b9c8de; border-radius:12px; padding:12px; text-align:center; color:var(--muted); font-size:14px; margin-top:8px; }
+  .drop.over { background:#eef4ff; border-color:var(--accent); }
+  .opts { display:flex; flex-wrap:wrap; gap:14px 22px; }
+  .opts label { display:inline-flex; gap:7px; align-items:center; font-size:15px; cursor:pointer; }
+  .note { background:#fff8e1; border:1px solid #f3d27a; border-radius:12px; padding:10px 14px; font-size:14px; color:#6a4f00; }
+  /* results */
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  th { font-size:13px; color:var(--muted); font-weight:700; }
+  .score { display:inline-flex; align-items:center; justify-content:center; min-width:62px; padding:5px 10px; border-radius:999px; font-weight:900; color:#fff; }
+  .s0 { background:#3b82c4; } .s1 { background:#2a9d55; } .s2 { background:#d9a400; } .s3 { background:#e07a1f; } .s4 { background:#d64545; }
+  .scale { display:flex; gap:6px; flex-wrap:wrap; font-size:12px; margin-top:6px; }
+  .scale span { padding:2px 8px; border-radius:999px; color:#fff; font-weight:700; }
+  /* report */
+  #report { display:grid; grid-template-columns:1fr 330px; gap:12px; align-items:start; }
+  @media (max-width:900px){ #report { grid-template-columns:1fr; } .side { position:static; order:-1; } }
+  .paper { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(27,42,74,.12); padding:28px 34px; line-height:1.85; font-family:Georgia, "Times New Roman", serif; font-size:16px; white-space:pre-wrap; word-wrap:break-word; }
+  @media (max-width:600px){ .paper { padding:18px 16px; } }
+  .paper mark { border-radius:3px; padding:1px 0; color:inherit; cursor:pointer; }
+  .paper mark.dim { background:transparent !important; box-shadow:none !important; }
+  .paper sup.n { font-family:Arial; font-weight:900; font-size:10px; color:#fff; border-radius:4px; padding:0 4px; margin-right:2px; }
+  .paper .excl { color:#8a97a8; }
+  .paper .sent:hover { background:rgba(47,111,222,.07); cursor:pointer; }
+  .side { position:sticky; top:10px; }
+  .ring { width:130px; height:130px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:6px auto 4px; }
+  .ring div { width:100px; height:100px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring b { font-size:32px; font-weight:900; }
+  .src { display:flex; gap:10px; align-items:center; padding:9px 8px; border-radius:10px; cursor:pointer; border:2px solid transparent; }
+  .src:hover { background:#f2f6fc; }
+  .src.on { border-color:var(--accent); background:#eef4ff; }
+  .src .num { width:26px; height:26px; flex:none; border-radius:7px; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  .src .t { flex:1; min-width:0; } .src .t div:first-child { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .src .pc { font-weight:900; font-size:17px; }
+  #pop { position:absolute; z-index:40; background:#1b2a4a; color:#fff; border-radius:10px; padding:8px; box-shadow:0 6px 20px rgba(0,0,0,.3); font-size:14px; max-width:320px; }
+  #pop a { color:#ffd166; font-weight:700; }
+  .hidden { display:none !important; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:12px; }
+  .modal { position:fixed; inset:0; background:rgba(10,20,40,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:50; }
+  .modal .card { width:100%; max-width:720px; max-height:92vh; overflow:auto; }
+  @media print {
+    body { background:#fff; } header, #setup, #results, footer, .noprint, #pop { display:none !important; }
+    #report { display:block; } .paper { box-shadow:none; padding:0; } .side { position:static; margin-bottom:14px; } .card { box-shadow:none; border:1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">🔍 Originality check</div>
+  <h1>KopyaCheck</h1>
+  <p>A similarity checker for teachers: find copied parts in students' papers, with colored highlights and a similarity score.</p>
+</header>
+<main>
+  <section id="setup">
+    <div class="card note">
+      <b>How it works:</b> KopyaCheck compares each paper with <b>the sources you add</b> and with <b>the other papers</b> in the list, so it also catches students who copied from each other. It does not search the whole internet or a paper database like big paid checkers. To check the internet, open a report and tap any sentence, then click <b>Search this sentence on Google</b>. Your files stay on this computer; nothing is uploaded.
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h2>1. Students' papers</h2>
+        <p class="muted" style="margin:0">Add the papers you want to check. You can choose many files at once: Word (.docx), PDF or text (.txt).</p>
+        <div class="row" style="margin-top:10px">
+          <label class="btn"><input type="file" id="pFile" multiple accept=".docx,.pdf,.txt,.md" hidden>📄 Upload papers</label>
+          <button class="ghost" data-paste="paper">✍️ Paste a paper</button>
+        </div>
+        <div class="drop" data-drop="paper">or drag and drop files here</div>
+        <div class="list" id="papers"></div>
+      </div>
+      <div class="card">
+        <h2>2. Sources <span class="muted" style="font-size:14px;font-family:Segoe UI,Arial">(optional)</span></h2>
+        <p class="muted" style="margin:0">Add materials students might copy from: a website's text, a module, a book chapter, a sample answer, or last year's papers.</p>
+        <div class="row" style="margin-top:10px">
+          <label class="btn"><input type="file" id="sFile" multiple accept=".docx,.pdf,.txt,.md" hidden>📚 Upload sources</label>
+          <button class="ghost" data-paste="source">✍️ Paste a source</button>
+        </div>
+        <div class="drop" data-drop="source">or drag and drop files here</div>
+        <div class="list" id="sources"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Settings</h2>
+      <div class="opts">
+        <label><input type="checkbox" id="oQuotes" checked> Don't count text inside "quotation marks"</label>
+        <label><input type="checkbox" id="oRefs" checked> Don't count the References / Bibliography part</label>
+        <label>Smallest match to count
+          <select id="oMin"><option value="5">5 words</option><option value="8" selected>8 words</option><option value="12">12 words</option></select></label>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <button class="big" id="run">🔍 Check the papers</button>
+        <button class="danger" id="clearAll">🗑 Remove all papers and sources</button>
+      </div>
+      <p class="muted" id="runMsg" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <section id="results" class="card hidden">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Results</h2>
+      <div class="scale"><span class="s0">0%</span><span class="s1">1–24%</span><span class="s2">25–49%</span><span class="s3">50–74%</span><span class="s4">75–100%</span></div>
+    </div>
+    <p class="muted" style="margin:4px 0 8px">Click a paper to open its similarity report. A high score is not proof of cheating: always read the highlighted parts yourself.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Paper</th><th>Words</th><th>Similarity</th><th>Top match</th><th></th></tr></thead><tbody id="resBody"></tbody></table></div>
+  </section>
+
+  <section id="reportWrap" class="hidden">
+    <div class="row noprint" style="margin:12px 0">
+      <button class="ghost" id="back">← Back to results</button>
+      <button class="ghost" id="print">🖨 Print or save as PDF</button>
+      <span class="muted" style="background:#fff;border-radius:999px;padding:6px 12px">Tap a source to show only its matches. Tap a sentence to search it online.</span>
+    </div>
+    <div id="report">
+      <div class="paper" id="paper"></div>
+      <div class="side">
+        <div class="card" style="margin-top:0">
+          <div class="muted" style="text-align:center" id="rName"></div>
+          <div class="ring" id="ring"><div><b id="rScore"></b><span class="muted">similarity</span></div></div>
+          <div class="muted" style="text-align:center" id="rInfo"></div>
+        </div>
+        <div class="card"><h2 style="font-size:18px">Match overview</h2><div id="srcList"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>KopyaCheck · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
+
+<div id="pasteModal" class="modal hidden"><div class="card">
+  <h2 id="pmTitle">Paste a paper</h2>
+  <input type="text" id="pmName" placeholder="Name (for example: Juan Dela Cruz – Essay 1)" style="width:100%;margin:6px 0 8px">
+  <textarea id="pmText" rows="14" placeholder="Paste the text here"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" id="pmCancel">Cancel</button><button id="pmSave">✔ Add</button></div>
+</div></div>
+<div id="viewModal" class="modal hidden"><div class="card">
+  <h2 id="vmTitle"></h2><div id="vmText" style="white-space:pre-wrap;font-family:Georgia,serif;line-height:1.7;max-height:65vh;overflow:auto"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button id="vmClose">Close</button></div>
+</div></div>
+<div id="pop" class="hidden"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } } };
+const SRC_COLORS = ["#e5484d","#2f6fde","#2a9d55","#d97706","#8b5cf6","#0891b2","#db2777","#65a30d","#b45309","#4f46e5","#0d9488","#c026d3"];
+let DOCS = { paper: [], source: [] }, RESULTS = [], uid = 1;
+
+function save(){ if(!store.set("kopyacheck_v1", JSON.stringify(DOCS))) $("runMsg").textContent = "Note: the files are too big to keep after closing the page, but you can still check them now."; }
+function load(){ try { const d = JSON.parse(store.get("kopyacheck_v1") || "null"); if(d && d.paper){ DOCS = d; uid = 1 + Math.max(0, ...d.paper.concat(d.source).map(x => x.id)); } } catch(e){} }
+
+/* ---------- words ---------- */
+const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu;
+function words(text){ const out = []; let m; WORD.lastIndex = 0; while((m = WORD.exec(text))) out.push({ w: m[0].toLowerCase().replace(/’/g, "'"), s: m.index, e: m.index + m[0].length }); return out; }
+const countWords = t => (t.match(WORD) || []).length;
+
+/* ---------- reading files ---------- */
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Could not load a helper. Please check your internet connection.")); document.head.appendChild(s); }); }
+async function readDocx(file){
+  if(!window.JSZip) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+  const zip = await JSZip.loadAsync(await file.arrayBuffer()), xml = await zip.file("word/document.xml").async("string");
+  const doc = new DOMParser().parseFromString(xml, "application/xml"), W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  return [...doc.getElementsByTagNameNS(W, "p")].map(p => { let t = ""; p.querySelectorAll("*").forEach(n => { if(n.namespaceURI !== W) return; if(n.localName === "t") t += n.textContent; else if(n.localName === "tab") t += "\t"; else if(n.localName === "br") t += "\n"; }); return t; }).join("\n");
+}
+let PDFJS = null;
+async function readPdf(file){
+  if(!PDFJS){ PDFJS = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"); PDFJS.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"; }
+  const pdf = await PDFJS.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; let out = [];
+  for(let i = 1; i <= pdf.numPages; i++){ const tc = await (await pdf.getPage(i)).getTextContent(); let line = "", lastY = null;
+    tc.items.forEach(it => { const y = it.transform ? it.transform[5] : null; if(lastY !== null && y !== null && Math.abs(y - lastY) > 2){ out.push(line); line = ""; } line += it.str + (it.hasEOL ? "\n" : ""); lastY = y; }); out.push(line, ""); }
+  return out.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+}
+async function readFile(f){
+  const n = f.name.toLowerCase();
+  if(n.endsWith(".docx")) return readDocx(f);
+  if(n.endsWith(".pdf")) return readPdf(f);
+  if(n.endsWith(".doc")) throw new Error("old .doc files can't be read. Open it in Word and save it as .docx");
+  return f.text();
+}
+async function addFiles(kind, files){
+  $("runMsg").textContent = "Reading files…";
+  let bad = [];
+  for(const f of files){ try { const text = (await readFile(f)).trim(); if(!text){ bad.push(`${f.name}: no text found (a scanned PDF has no text)`); continue; } DOCS[kind].push({ id: uid++, name: f.name.replace(/\.[^.]+$/, ""), text }); } catch(e){ bad.push(`${f.name}: ${e.message}`); } }
+  save(); renderLists(); $("runMsg").textContent = bad.length ? "⚠️ " + bad.join(" · ") : "";
+}
+$("pFile").onchange = e => { addFiles("paper", [...e.target.files]); e.target.value = ""; };
+$("sFile").onchange = e => { addFiles("source", [...e.target.files]); e.target.value = ""; };
+document.querySelectorAll("[data-drop]").forEach(d => {
+  d.ondragover = e => { e.preventDefault(); d.classList.add("over"); }; d.ondragleave = () => d.classList.remove("over");
+  d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); addFiles(d.dataset.drop, [...e.dataTransfer.files]); };
+});
+let pasteKind = "paper";
+document.querySelectorAll("[data-paste]").forEach(b => b.onclick = () => { pasteKind = b.dataset.paste; $("pmTitle").textContent = pasteKind === "paper" ? "Paste a student's paper" : "Paste a source";
+  $("pmName").value = ""; $("pmText").value = ""; $("pasteModal").classList.remove("hidden"); $("pmName").focus(); });
+$("pmCancel").onclick = () => $("pasteModal").classList.add("hidden");
+$("pmSave").onclick = () => { const t = $("pmText").value.trim(); if(!t) return; DOCS[pasteKind].push({ id: uid++, name: $("pmName").value.trim() || (pasteKind === "paper" ? "Paper " : "Source ") + (DOCS[pasteKind].length + 1), text: t }); save(); renderLists(); $("pasteModal").classList.add("hidden"); };
+$("vmClose").onclick = () => $("viewModal").classList.add("hidden");
+
+function renderLists(){
+  ["paper", "source"].forEach(kind => {
+    const el = $(kind === "paper" ? "papers" : "sources");
+    el.innerHTML = DOCS[kind].map(d => `<div class="item"><span>${kind === "paper" ? "📄" : "📚"}</span><span class="nm" title="${esc(d.name)}">${esc(d.name)}</span><span class="wc">${countWords(d.text)} words</span><button class="ghost" data-view="${kind}:${d.id}">View</button><button class="danger" data-del="${kind}:${d.id}">✕</button></div>`).join("")
+      || `<div class="empty">${kind === "paper" ? "No papers yet." : "No sources yet. Papers will still be compared with each other."}</div>`;
+  });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.del.split(":"); DOCS[k] = DOCS[k].filter(d => d.id !== +id); save(); renderLists(); });
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.view.split(":"), d = DOCS[k].find(x => x.id === +id); $("vmTitle").textContent = d.name; $("vmText").textContent = d.text; $("viewModal").classList.remove("hidden"); });
+  $("run").disabled = DOCS.paper.length === 0 || (DOCS.paper.length < 2 && DOCS.source.length === 0);
+  if(!DOCS.paper.length) $("runMsg").textContent = $("runMsg").textContent || "Add at least one paper and one source, or two papers.";
+}
+$("clearAll").onclick = () => { const b = $("clearAll"); if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to remove everything"; setTimeout(() => { delete b.dataset.sure; b.textContent = "🗑 Remove all papers and sources"; }, 3500); return; }
+  delete b.dataset.sure; b.textContent = "🗑 Remove all papers and sources"; DOCS = { paper: [], source: [] }; RESULTS = []; save(); renderLists(); $("results").classList.add("hidden"); };
+
+/* ---------- the check ---------- */
+const N = 5; // words per fingerprint
+function excludedMask(text, ws){
+  const ex = new Uint8Array(ws.length);
+  if($("oQuotes").checked){ const re = /"[^"\n]{3,}?"|“[^”]{3,}?”|«[^»]{3,}?»/g; let m; while((m = re.exec(text))){ const a = m.index, b = a + m[0].length; ws.forEach((w, i) => { if(w.s >= a && w.e <= b) ex[i] = 1; }); } }
+  if($("oRefs").checked){ const re = /^[ \t]*(references|reference list|bibliography|works cited|literature cited|sanggunian|mga sanggunian|sources)[ \t]*:?[ \t]*$/gim; let m, last = -1; while((m = re.exec(text))) last = m.index;
+    if(last >= 0 && last > text.length * .3) ws.forEach((w, i) => { if(w.s >= last) ex[i] = 1; }); }
+  return ex;
+}
+function shingles(ws){ const map = new Map(); for(let i = 0; i + N <= ws.length; i++){ const k = ws.slice(i, i + N).map(w => w.w).join(" "); if(!map.has(k)) map.set(k, i); } return map; }
+function checkPaper(p, others){
+  const ws = words(p.text), ex = excludedMask(p.text, ws), minRun = +$("oMin").value;
+  // for each other document: which words of this paper are found in it
+  const cover = others.map(o => {
+    const sh = o._sh || (o._sh = shingles(o._ws || (o._ws = words(o.text)))), hit = new Uint8Array(ws.length);
+    for(let i = 0; i + N <= ws.length; i++){ const k = ws.slice(i, i + N).map(w => w.w).join(" "); if(sh.has(k)) for(let j = i; j < i + N; j++) hit[j] = 1; }
+    for(let i = 0; i < ws.length; i++) if(ex[i]) hit[i] = 0;
+    // drop matches that are too short
+    for(let i = 0; i < ws.length;){ if(!hit[i]){ i++; continue; } let j = i; while(j < ws.length && hit[j]) j++; if(j - i < minRun) for(let q = i; q < j; q++) hit[q] = 0; i = j; }
+    return hit;
+  });
+  // give each matched word to one source: the source that covers the most words goes first
+  const owner = new Int16Array(ws.length).fill(-1), left = cover.map(h => h.slice()), order = [];
+  while(true){ let best = -1, bn = 0; left.forEach((h, k) => { if(order.includes(k)) return; let n = 0; for(let i = 0; i < h.length; i++) if(h[i] && owner[i] < 0) n++; if(n > bn){ bn = n; best = k; } });
+    if(best < 0 || bn === 0) break; order.push(best); for(let i = 0; i < ws.length; i++) if(left[best][i] && owner[i] < 0) owner[i] = best; }
+  const counted = ws.length - ex.reduce((a, b) => a + b, 0), total = Math.max(1, ws.length);
+  const srcs = order.map((k, rank) => { const n = owner.reduce((a, o) => a + (o === k), 0); return { k, rank, n, pct: n / total * 100, doc: others[k] }; }).filter(s => s.n > 0);
+  srcs.forEach((s, r) => { s.rank = r; s.color = SRC_COLORS[r % SRC_COLORS.length]; });
+  const matched = owner.reduce((a, o) => a + (o >= 0), 0);
+  return { paper: p, ws, ex, owner, srcs, matched, pct: matched / total * 100, words: ws.length, counted };
+}
+const band = p => p < .5 ? 0 : p < 25 ? 1 : p < 50 ? 2 : p < 75 ? 3 : 4;
+const pctTxt = p => (p > 0 && p < 1 ? "<1" : Math.round(p)) + "%";
+$("run").onclick = async () => {
+  $("run").disabled = true; $("runMsg").textContent = "Checking…"; await new Promise(r => setTimeout(r, 30));
+  DOCS.paper.concat(DOCS.source).forEach(d => { delete d._sh; delete d._ws; });
+  RESULTS = DOCS.paper.map(p => { const others = DOCS.source.map(s => ({ ...s, kind: "source" })).concat(DOCS.paper.filter(q => q !== p).map(q => ({ ...q, kind: "paper" })));
+    others.forEach(o => { const orig = DOCS[o.kind].find(d => d.id === o.id); o._ws = orig._ws || (orig._ws = words(orig.text)); o._sh = orig._sh || (orig._sh = shingles(o._ws)); });
+    return checkPaper(p, others); });
+  $("resBody").innerHTML = RESULTS.map((r, i) => { const top = r.srcs[0];
+    return `<tr><td><b>📄 ${esc(r.paper.name)}</b></td><td>${r.words}</td><td><span class="score s${band(r.pct)}">${pctTxt(r.pct)}</span></td>
+      <td class="muted">${top ? `${top.doc.kind === "paper" ? "📄 Student paper: " : "📚 "}${esc(top.doc.name)} (${pctTxt(top.pct)})` : "No matches"}</td><td><button data-open="${i}">Open report</button></td></tr>`; }).join("");
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openReport(+b.dataset.open));
+  $("results").classList.remove("hidden"); $("runMsg").textContent = `Done! ${RESULTS.length} paper(s) checked.`; $("run").disabled = false;
+  $("results").scrollIntoView({ behavior: "smooth" });
+};
+
+/* ---------- the report ---------- */
+let CUR = null, FOCUS = -1;
+function openReport(i){
+  CUR = RESULTS[i]; FOCUS = -1;
+  $("setup").classList.add("hidden"); $("results").classList.add("hidden"); $("reportWrap").classList.remove("hidden");
+  $("rName").textContent = CUR.paper.name; $("rScore").textContent = pctTxt(CUR.pct);
+  $("ring").style.background = `conic-gradient(${["#3b82c4","#2a9d55","#d9a400","#e07a1f","#d64545"][band(CUR.pct)]} ${CUR.pct * 3.6}deg, #e8eef6 0)`;
+  $("rScore").style.color = ["#3b82c4","#2a9d55","#a37b00","#c4630f","#d64545"][band(CUR.pct)];
+  $("rInfo").innerHTML = `${CUR.words} words · ${CUR.matched} matching words<br>${CUR.srcs.length} source${CUR.srcs.length === 1 ? "" : "s"} found`;
+  drawPaper(); drawSources(); window.scrollTo({ top: 0 });
+}
+function drawSources(){
+  $("srcList").innerHTML = CUR.srcs.map((s, r) => `<div class="src ${FOCUS === r ? "on" : ""}" data-r="${r}"><span class="num" style="background:${s.color}">${r + 1}</span>
+    <div class="t"><div title="${esc(s.doc.name)}">${esc(s.doc.name)}</div><div class="muted" style="font-size:12px">${s.doc.kind === "paper" ? "Another student's paper" : "Source you added"} · ${s.n} words</div></div><span class="pc" style="color:${s.color}">${pctTxt(s.pct)}</span></div>`).join("")
+    || `<p class="muted">No matching text was found in your sources or the other papers. 🎉</p>`;
+  document.querySelectorAll(".src").forEach(el => el.onclick = () => { FOCUS = FOCUS === +el.dataset.r ? -1 : +el.dataset.r; drawPaper(); drawSources(); });
+}
+function drawPaper(){
+  const { paper, ws, ex, owner, srcs } = CUR, text = paper.text, rankOf = new Map(srcs.map((s, r) => [s.k, r]));
+  // sentence boundaries, so each sentence can be searched online
+  const sents = []; { const re = /[^.!?\n]+[.!?]*["”']?|\n+/g; let m; while((m = re.exec(text))) if(m[0].trim()) sents.push([m.index, m.index + m[0].length]); }
+  let out = "", pos = 0, si = 0, inSent = false;
+  const openSent = at => { while(si < sents.length && sents[si][1] <= at) si++; if(!inSent && si < sents.length && sents[si][0] <= at){ out += `<span class="sent" data-s="${si}">`; inSent = true; } };
+  const plain = (a, b) => { // copy text a..b, opening and closing sentence spans
+    let i = a; while(i < b){ openSent(i); if(inSent){ const end = Math.min(b, sents[si][1]); out += esc(text.slice(i, end)); i = end; if(i >= sents[si][1]){ out += `</span>`; inSent = false; si++; } } else { const nx = si < sents.length ? Math.min(b, sents[si][0]) : b; out += esc(text.slice(i, Math.max(nx, i + 1))); i = Math.max(nx, i + 1); } } };
+  let i = 0;
+  while(i < ws.length){
+    if(owner[i] < 0 && !ex[i]){ i++; continue; }
+    let j = i; const kind = owner[i] >= 0 ? "m" : "x", o = owner[i];
+    while(j < ws.length && (kind === "m" ? owner[j] === o : (ex[j] && owner[j] < 0))) j++;
+    const a = ws[i].s, b = ws[j - 1].e;
+    plain(pos, a);
+    if(inSent){ out += `</span>`; inSent = false; }
+    if(kind === "x") out += `<span class="excl" title="Not counted">${esc(text.slice(a, b))}</span>`;
+    else { const r = rankOf.get(o), s = srcs[r], dim = FOCUS >= 0 && FOCUS !== r;
+      out += `<mark class="${dim ? "dim" : ""}" data-r="${r}" style="background:${s.color}2e;box-shadow:inset 0 -2px 0 ${s.color}"><sup class="n" style="background:${s.color}">${r + 1}</sup>${esc(text.slice(a, b))}</mark>`; }
+    pos = b; i = j;
+  }
+  plain(pos, text.length); if(inSent) out += `</span>`;
+  $("paper").innerHTML = out;
+  $("paper").querySelectorAll("mark").forEach(m => m.onclick = e => { e.stopPropagation(); FOCUS = +m.dataset.r; drawPaper(); drawSources(); });
+  $("paper").querySelectorAll(".sent").forEach(el => el.onclick = e => { const s = sents[+el.dataset.s], q = text.slice(s[0], s[1]).replace(/\s+/g, " ").trim().slice(0, 240);
+    const pop = $("pop"); pop.innerHTML = `<a href="https://www.google.com/search?q=${encodeURIComponent('"' + q + '"')}" target="_blank" rel="noopener">🔎 Search this sentence on Google</a>`;
+    pop.style.left = Math.min(e.pageX, window.innerWidth - 330) + "px"; pop.style.top = (e.pageY + 12) + "px"; pop.classList.remove("hidden"); e.stopPropagation(); });
+}
+document.addEventListener("click", e => { if(!e.target.closest("#pop")) $("pop").classList.add("hidden"); });
+$("back").onclick = () => { $("reportWrap").classList.add("hidden"); $("setup").classList.remove("hidden"); $("results").classList.remove("hidden"); $("results").scrollIntoView(); };
+$("print").onclick = () => window.print();
+
+load(); renderLists();
+</script>
+</body>
+</html>
