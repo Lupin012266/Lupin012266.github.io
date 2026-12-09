@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahay Kubo Barangay · Build your dream house</title>
+<style>
+  :root { --navy:#6b3a1a; --deep:#8a4b20; --sea:#d9692e; --foam:#fff4e6; --gold:#ffd166; --sand:#f3dfa2; --ink:#10233f; --muted:#5b6b82; --red:#d64545; --green:#2a9d55; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(#b84a2a, #e07a3f 320px, #fff8ef 320px); color: var(--ink); min-height:100vh; }
+  header { color:#fff; text-align:center; padding:22px 14px 8px; }
+  header .tag { letter-spacing:.18em; font-size:12px; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  header h1 { margin:6px 0 4px; font-size: clamp(24px, 5vw, 38px); font-family: Georgia, "Times New Roman", serif; }
+  header p { margin:0; opacity:.85; font-size:15px; }
+  main { max-width:1100px; margin:0 auto; padding: 10px 12px 40px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(11,37,69,.15); padding:18px; margin:14px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea { font: inherit; padding:10px 12px; border:1.5px solid #c9d6e3; border-radius:10px; background:#fff; color:var(--ink); }
+  input:focus, textarea:focus { outline:none; border-color:var(--sea); }
+  button { font: inherit; font-weight:600; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--sea); color:#fff; }
+  button.gold { background:var(--gold); color:var(--navy); }
+  button.ghost { background:#e7eef6; color:var(--navy); }
+  button.red { background:#fbe3e3; color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
+  .muted { color:var(--muted); font-size:14px; }
+  .err { color:var(--red); font-weight:600; min-height:1.2em; }
+  .ok { color:var(--green); font-weight:600; min-height:1.2em; }
+  h2 { margin:0 0 10px; font-family: Georgia, serif; color:var(--navy); }
+  h3 { margin:14px 0 8px; color:var(--navy); }
+  .hidden { display:none !important; }
+  p.ok:empty, p.err:empty { display:none; }
+  /* barangay */
+  #brgy { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 24px rgba(107,58,26,.25); padding:180px 18px 26px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.25), transparent 60%), linear-gradient(#ff9e5e, #ffc98a 110px, #ffe6c4 185px, #8cc96a 186px, #6fb552 40%, #4f9a3d); }
+  #brgy::after { content:""; position:absolute; inset:186px 0 0 0; pointer-events:none; opacity:.3;
+    background: repeating-linear-gradient(95deg, rgba(40,90,30,.25) 0 2px, transparent 2px 7px); }
+  #sky { position:absolute; left:0; right:0; top:0; height:192px; pointer-events:none; }
+  .cloud { position:absolute; animation: drift linear infinite; }
+  @keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(1300px); } }
+  #plots { position:relative; z-index:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap:6px 4px; }
+  .plot { text-align:center; cursor:pointer; border-radius:14px; padding:4px 2px 6px; transition:.15s; }
+  .plot:hover, .plot.found { background:rgba(255,255,255,.35); }
+  .plot.found { outline:3px solid var(--gold); }
+  .plot svg { display:block; margin:0 auto; overflow:visible; max-width:100%; height:auto; }
+  @media (max-width:520px){ #brgy { padding-left:8px; padding-right:8px; } .nm { font-size:11px; max-width:100%; } }
+  .house .smoke { animation: smoke 3s linear infinite; } @keyframes smoke { from { transform: translate(0,0) scale(.6); opacity:.8; } to { transform: translate(8px,-34px) scale(1.6); opacity:0; } }
+  .house .smoke { transform-box: fill-box; transform-origin:center; }
+  .house .peck { transform-box: fill-box; transform-origin: 30% 90%; animation: peck 1.4s ease-in-out infinite; } @keyframes peck { 0%,60%,100% { transform: rotate(0); } 75% { transform: rotate(28deg); } }
+  .house .sway { animation: sway 2.6s ease-in-out infinite alternate; } @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  .house .flagsway { animation: fsw 2.4s ease-in-out infinite alternate; } @keyframes fsw { from { transform: translateY(0); } to { transform: translateY(2px); } }
+  .house .wave { transform-box: fill-box; transform-origin: left center; animation: wave .8s ease-in-out infinite alternate; } @keyframes wave { from { transform: skewY(-6deg) scaleX(.92); } to { transform: skewY(6deg) scaleX(1); } }
+  .house .glow { animation: glow 2.2s ease-in-out infinite alternate; } @keyframes glow { from { fill:#ffe9a0; } to { fill:#fff7cf; } }
+  .house .bob2 { animation: bob 2.4s ease-in-out infinite alternate; } @keyframes bob { to { transform: translateY(3px); } }
+  .house .twinkle { transform-box: fill-box; transform-origin:center; animation: tw 1.6s ease-in-out infinite alternate; } @keyframes tw { from { opacity:.3; transform: scale(.6); } to { opacity:1; transform: scale(1.2); } }
+  .house .drop { animation: drop .7s linear infinite; } @keyframes drop { from { transform: translateY(-4px); opacity:1; } to { transform: translateY(16px); opacity:0; } }
+  .house .fly { animation: fly 7s ease-in-out infinite; } @keyframes fly { 0% { transform: translate(30px,80px); } 25% { transform: translate(120px,50px); } 50% { transform: translate(135px,100px); } 75% { transform: translate(50px,110px); } 100% { transform: translate(30px,80px); } }
+  .house .flap { transform-box: fill-box; transform-origin:center; animation: flap .25s ease-in-out infinite alternate; } @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+  .bird { position:absolute; animation: birds linear infinite; } @keyframes birds { from { transform: translateX(-60px); } to { transform: translateX(1300px); } }
+  .bird path { animation: wing .4s ease-in-out infinite alternate; transform-origin:center; transform-box: fill-box; } @keyframes wing { to { transform: scaleY(.4); } }
+  .bfl { animation: fsw 2.6s ease-in-out infinite alternate; }
+  .nm { font-weight:800; font-size:13px; color:#4a2410; background:rgba(255,255,255,.85); border-radius:999px; padding:2px 8px; display:inline-block; margin-top:2px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#f1f6fb; border-radius:999px; padding:5px 11px; font-size:13px; font-weight:600; }
+  .dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  /* modal */
+  .modal { position:fixed; inset:0; background:rgba(5,20,40,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:20; }
+  .modal .card { max-width:440px; width:100%; margin:0; max-height:92vh; overflow:auto; }
+  .bar { height:12px; background:#e7eef6; border-radius:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; border-radius:8px; }
+  .area { display:grid; grid-template-columns: 130px 1fr 62px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
+  .big { font-size:40px; font-weight:800; color:var(--navy); line-height:1; }
+  /* teacher table */
+  .tablewrap { overflow:auto; border:1px solid #dbe5ef; border-radius:12px; }
+  table { border-collapse:collapse; width:100%; min-width:880px; font-size:14px; }
+  th { background:#6b3a1a; color:#fff; padding:8px 6px; position:sticky; top:0; font-weight:600; }
+  td { border-top:1px solid #e3ebf3; padding:4px; }
+  td input { width:100%; padding:6px 7px; border-radius:7px; }
+  td input.n { width:70px; text-align:center; }
+  td.g { text-align:center; font-weight:700; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 0; }
+  .tabs button { background:rgba(255,255,255,.14); color:#fff; }
+  .tabs button.on { background:var(--gold); color:var(--navy); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
+  @media (max-width:600px){ .area { grid-template-columns: 100px 1fr 58px; } .card { padding:14px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">🏡 Class performance barangay</div>
+  <h1>Bahay Kubo Barangay</h1>
+  <p id="subtitle">Every student builds a house. Good grades turn a tent into a mansion!</p>
+  <div class="tabs" id="tabs">
+    <button data-v="home">🔎 Find a class</button>
+    <button data-v="teacher">👩‍🏫 Teacher</button>
+    <button data-v="create">🛠️ New class</button>
+  </div>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="v-home" class="hidden">
+  <div class="card">
+    <h2>Find your class barangay</h2>
+    <p class="muted">Type the class code your teacher gave you.</p>
+    <div class="row"><input id="homeCode" placeholder="Class code from your teacher" style="flex:1;min-width:220px">
+      <button class="gold" id="homeGo">🏡 Open barangay</button></div>
+    <p class="err" id="homeErr"></p>
+  </div>
+  <div class="card">
+    <h2>How the barangay grows</h2>
+    <p>Each student owns a lot with a secret house name. As grades go up, the house upgrades: from a tent, to a nipa hut, a bahay kubo, a wooden house, a big house and finally a mansion! A tent below the passing grade is under the rain until the grades improve.</p>
+    <div class="legend" id="legendHome"></div>
+    <p class="muted">Grade = Major exams 35% + Progressive assignments 30% (quizzes, oral recitation, assignments) + Performance tasks 25% + Attendance 10%.</p>
+  </div>
+</section>
+
+<!-- BARANGAY -->
+<section id="v-voyage" class="hidden">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="vTitle" style="margin:0"></h2><div class="muted" id="vInfo"></div></div>
+      <div class="row"><input id="findShip" placeholder="🔍 Find my house" style="width:190px"><select id="sortBy"><option value="name">Sort: by house name</option><option value="grade">Sort: by house level</option></select></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="row" style="gap:8px;margin-top:6px" id="stats"></div>
+  </div>
+  <div id="brgy"><div id="sky"></div><div id="plots"></div></div>
+  <p class="muted" style="text-align:center">Tap a house to see its level. House names are secret, so only you know which house is yours.</p>
+</section>
+
+<!-- TEACHER -->
+<section id="v-teacher" class="hidden">
+  <div class="card" id="loginCard">
+    <h2>Teacher login</h2>
+    <div class="row">
+      <input id="tCode" placeholder="Class code" style="flex:1;min-width:180px">
+      <input id="tPass" type="password" placeholder="Class password" style="flex:1;min-width:180px">
+      <button id="tLogin">Log in</button>
+    </div>
+    <p class="err" id="tErr"></p>
+    <p class="muted">No class yet? Click <b>New class</b> above. It is free for all teachers.</p>
+  </div>
+
+  <div id="tPanel" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="tTitle" style="margin:0"></h2><div class="muted" id="tSub"></div></div>
+        <div class="row">
+          <button class="gold" id="tView">🏡 View barangay</button>
+          <button class="ghost" id="tCopy">🔗 Copy student link</button>
+          <button class="ghost" id="tLogout">Log out</button>
+        </div>
+      </div>
+      <p class="ok" id="tCopyMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Students and scores</h2>
+      <p class="muted">Type the <b>actual scores</b>. First type the <b>total possible score</b> of each area in the yellow <b>TOTAL</b> row (for example, quizzes 20). Then type each student's score (for example, 11). The page computes the percentage for you. Leave a box blank if there is no score yet. The <b>real name</b> is seen only by you; students see only the <b>house name</b>.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="ghost" id="tAdd">➕ Add a student</button>
+        <button class="ghost" id="tNames">🎲 Give house names to empty ones</button>
+        <button class="ghost" id="tPasteBtn">📋 Paste from Excel</button>
+      </div>
+      <div id="pasteBox" class="hidden" style="margin-bottom:10px">
+        <p class="muted">Copy these columns from Excel, in this order, then paste below: <b>Real name · House name · Oral · Quiz · Exam · Assignment · Performance · Attendance</b> (actual scores, like 11; type the totals in the yellow TOTAL row). A row with the same ship name (or real name) as an existing student updates that student.</p>
+        <textarea id="pasteArea" rows="6" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button id="pasteDo">Add pasted rows</button><span class="muted" id="pasteMsg"></span></div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Real name (private)</th><th>House name (public)</th><th>Oral</th><th>Quiz</th><th>Exam</th><th>Assign&shy;ment</th><th>Perfor&shy;mance</th><th>Attend&shy;ance</th><th>Grade</th><th></th></tr></thead>
+        <tbody id="tBody"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:12px">
+        <button class="gold" id="tSave">💾 Save all changes</button>
+        <span class="ok" id="tSaveMsg"></span><span class="err" id="tSaveErr"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Class settings</h2>
+      <div class="row">
+        <input id="sTitle" placeholder="Class title" style="flex:2;min-width:220px">
+        <input id="sTeacher" placeholder="Teacher name" style="flex:1;min-width:180px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="sPass" type="password" placeholder="New password (leave blank to keep)" style="flex:1;min-width:220px">
+        <button class="ghost" id="sSave">Save settings</button>
+      </div>
+      <p class="ok" id="sMsg"></p><p class="err" id="sErr"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section id="v-create" class="hidden">
+  <div class="card">
+    <h2>Create a new class barangay</h2>
+    <p class="muted">Free for all teachers. Choose a class code and your own password.</p>
+    <div style="display:grid;gap:10px;max-width:520px">
+      <input id="cCode" placeholder="Class code (small letters, numbers, dashes), e.g. eng101-bsmt1a">
+      <input id="cTitle" placeholder="Class title, e.g. English 101 · BSMT 1-A">
+      <input id="cTeacher" placeholder="Your name, e.g. Juan Dela Cruz">
+      <input id="cPass" type="password" placeholder="Choose a class password (at least 8 characters)">
+      <input id="cPass2" type="password" placeholder="Type the password again">
+      <button class="gold" id="cGo">Create class</button>
+    </div>
+    <p class="err" id="cErr"></p><p class="ok" id="cOk"></p>
+  </div>
+</section>
+
+<!-- ADMIN (open with ?admin) -->
+<section id="v-admin" class="hidden">
+  <div class="card">
+    <h2>Admin: all class barangays</h2>
+    <div class="row"><input id="aPass" type="password" placeholder="Admin password"><button id="aGo">Show classes</button></div>
+    <p class="err" id="aErr"></p><p class="ok" id="aOk"></p>
+    <div class="tablewrap hidden" id="aWrap"><table style="min-width:640px"><thead><tr><th>Class code</th><th>Title</th><th>Teacher</th><th>Houses</th><th>Actions</th></tr></thead><tbody id="aBody"></tbody></table></div>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+</main>
+<footer>Bahay Kubo Barangay · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const AREAS = [["oral","Oral recitation"],["quiz","Quizzes"],["exam","Major exams"],["assignment","Assignments"],["performance","Performance tasks"],["attendance","Attendance"]];
+const RANKS = [
+  {min:95, name:"Mansion", color:"#e0a800", emoji:"🏰"},
+  {min:90, name:"Big house", color:"#c2563d", emoji:"🏡"},
+  {min:85, name:"Wooden house", color:"#a86b32", emoji:"🏠"},
+  {min:80, name:"Bahay kubo", color:"#4cb36b", emoji:"🛖"},
+  {min:75, name:"Nipa hut", color:"#8bc34a", emoji:"🪵"},
+  {min:0,  name:"Tent in the rain", color:"#6a8db0", emoji:"⛺"}];
+const NORANK = {name:"Empty lot", color:"#9a8f80", emoji:"🪧"};
+const SEED = NORANK, STAGES = RANKS, stageOf = g => g === null ? SEED : RANKS.find(r => g >= r.min);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }, del(k){ try { sessionStorage.removeItem(k); } catch(e){} } };
+
+async function rpc(fn, body){
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("No internet connection. Please try again."); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again.");
+  return j;
+}
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+// percentage for one area = actual score / total possible score x 100
+function pctOf(f, k, tot){ const v = num(f[k]), t = num(tot && tot[k]); return (v === null || !t) ? null : Math.min(100, v / t * 100); }
+function grade(f, tot){
+  const P = k => pctOf(f, k, tot);
+  const prog = ["oral","quiz","assignment"].map(P).filter(v => v !== null);
+  const parts = [[P("exam"),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[P("performance"),25],[P("attendance"),10]].filter(p => p[0] !== null);
+  if(!parts.length) return null;
+  const w = parts.reduce((a,p)=>a+p[1],0);
+  return parts.reduce((a,p)=>a+p[0]*p[1],0)/w;
+}
+const rankOf = g => g === null ? NORANK : RANKS.find(r => g >= r.min);
+const fmt = g => g === null ? "–" : (Math.round(g*10)/10).toFixed(1);
+
+function legendHTML(){
+  return RANKS.slice().reverse().map(r => `<span class="chip"><span>${r.emoji}</span>${r.name} ${r.min ? r.min+"+" : "(below 75)"}</span>`).join("");
+}
+$("legendHome").innerHTML = legendHTML(); $("legend").innerHTML = legendHTML();
+
+/* ---------- views ---------- */
+const params = new URLSearchParams(location.search);
+function show(v){
+  ["home","voyage","teacher","create","admin"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  if(b.dataset.v === "home"){ history.replaceState(null,"",location.pathname); $("subtitle").textContent = "Every student builds a house. Good grades turn a tent into a mansion!"; }
+  show(b.dataset.v);
+});
+
+/* ---------- voyage (student view) ---------- */
+let VOY = null;
+async function openVoyage(code){
+  code = (code||"").trim().toLowerCase();
+  if(!code){ $("homeErr").textContent = "Please type the class code."; return; }
+  $("homeErr").textContent = ""; $("homeGo").disabled = true;
+  try {
+    VOY = await rpc("barangay_public", {p_class: code});
+    history.replaceState(null, "", location.pathname + "?class=" + encodeURIComponent(VOY.class));
+    $("vTitle").textContent = VOY.title;
+    $("subtitle").textContent = VOY.title + (VOY.teacher ? " · " + VOY.teacher : "");
+    $("vInfo").textContent = (VOY.teacher ? "Teacher: " + VOY.teacher + " · " : "") + VOY.houses.length + " houses" + (VOY.updated_at ? " · Last update: " + new Date(VOY.updated_at).toLocaleString() : "");
+    show("voyage"); drawSea();
+  } catch(e){ $("homeErr").textContent = e.message; show("home"); }
+  $("homeGo").disabled = false;
+}
+$("homeGo").onclick = () => openVoyage($("homeCode").value);
+$("homeCode").onkeydown = e => { if(e.key === "Enter") openVoyage($("homeCode").value); };
+$("sortBy").onchange = drawSea;
+$("findShip").oninput = drawSea;
+
+
+/* ---------- the houses: original drawings that upgrade with the grades ---------- */
+function rng(seed){ let x = (seed * 7919 + 17) % 233280; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+const INK = 'stroke="#3b2a1a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+// thatched nipa roof: a trapezoid with straw lines
+function nipaRoof(x1, x2, top, bot, over, col = "#c9a45c"){
+  let o = `<path d="M${x1 - over},${bot} L${(x1 + x2) / 2},${top} L${x2 + over},${bot}z" fill="${col}" ${INK}/>`;
+  for(let x = x1 - over + 6; x < x2 + over - 3; x += 5) o += `<path d="M${(x1 + x2) / 2 + (x - (x1 + x2) / 2) * .25},${top + 6} L${x},${bot - 1}" stroke="#9c7a3a" stroke-width="1" opacity=".7"/>`;
+  return o + `<path d="M${x1 - over},${bot} h${x2 - x1 + over * 2}" stroke="#8a6630" stroke-width="2.4" stroke-dasharray="2 3"/>`;
+}
+const bambooWall = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e2c27a" ${INK}/>` + [...Array(Math.floor(w / 5))].map((_, k) => `<path d="M${x + 5 + k * 5},${y + 1} v${h - 2}" stroke="#b8954a" stroke-width="1"/>`).join("");
+const stilts = (xs, y, h) => xs.map(x => `<rect x="${x - 2}" y="${y}" width="4" height="${h}" fill="#8a6630" ${INK}/>`).join("");
+const smoke = (x, y) => [0, 1, 2].map(k => `<circle class="smoke" style="animation-delay:-${k}s" cx="${x}" cy="${y}" r="${3 + k}" fill="#fff" opacity=".7"/>`).join("");
+const chicken = (x, y, d) => `<g transform="translate(${x},${y})"><g class="peck" style="animation-delay:${d}s"><ellipse cx="0" cy="0" rx="6" ry="4.6" fill="#fff" ${INK}/><circle cx="5" cy="-4" r="2.8" fill="#fff" ${INK}/><path d="M7,-4 l3,1 l-3,1z" fill="#f4a300"/><path d="M4,-7 q1,-2 2,0" stroke="#e63946" stroke-width="2"/><path d="M-6,-2 l-4,-3 l1,4z" fill="#3b2a1a"/></g><path d="M-1,4 v3 M2,4 v3" stroke="#f4a300" stroke-width="1.4"/></g>`;
+const banana = (x, y) => `<g transform="translate(${x},${y})"><path d="M0,0 v-26" stroke="#6b8e23" stroke-width="4"/><g class="sway" style="transform-origin:0px -26px">${[-60, -20, 25, 65].map(a => `<path d="M0,-26 q14,-6 26,4 q-14,0 -26,-4z" fill="#4caf50" ${INK} transform="rotate(${a} 0 -26)"/>`).join("")}</g></g>`;
+const palm = (x, y, h) => `<g transform="translate(${x},${y})"><path d="M0,0 q3,${-h / 2} 1,${-h}" stroke="#7a5530" stroke-width="4" fill="none"/><g class="sway" style="transform-origin:1px ${-h}px">${[-150, -100, -55, -10, 35].map(a => `<path d="M1,${-h} q14,-9 28,1 q-14,-3 -28,-1z" fill="#2f8a3a" transform="rotate(${a} 1 ${-h})"/>`).join("")}<circle cx="1" cy="${-h + 2}" r="2.6" fill="#6b4a26"/></g></g>`;
+const flowers = (x, y, n, cols) => [...Array(n)].map((_, k) => `<g transform="translate(${x + k * 7},${y})"><path d="M0,0 v-6" stroke="#3f8f3a" stroke-width="1.4"/><circle cx="0" cy="-7" r="2.6" fill="${cols[k % cols.length]}"/><circle cx="0" cy="-7" r="1" fill="#fff3a0"/></g>`).join("");
+const fence = (x1, x2, y, col = "#f3e6c8") => { let o = `<path d="M${x1},${y - 7} H${x2} M${x1},${y - 3} H${x2}" stroke="${col}" stroke-width="2"/>`; for(let x = x1; x <= x2; x += 6) o += `<path d="M${x},${y} v-11 l1.5,-2 l1.5,2 v11z" fill="${col}" stroke="#8a7a5a" stroke-width=".8"/>`; return o; };
+const win = (x, y, w, h, lit) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${lit ? "#ffe9a0" : "#9ed6ff"}" ${INK} ${lit ? 'class="glow"' : ""}/><path d="M${x + w / 2},${y} v${h} M${x},${y + h / 2} h${w}" stroke="#3b2a1a" stroke-width="1"/>`;
+
+function houseSVG(g, k, sc = 1.15){
+  const W = 170, H = 160, gy = 146, r = rng(k * 13 + 5), cx = 85;
+  let o = `<svg class="house" width="${Math.round(W * sc)}" height="${Math.round(H * sc)}" viewBox="0 0 ${W} ${H}" overflow="visible">`;
+  // the lot: a patch of grass with a little path
+  o += `<ellipse cx="${cx}" cy="${gy + 2}" rx="78" ry="11" fill="#5fae4a"/><ellipse cx="${cx}" cy="${gy}" rx="72" ry="8" fill="#7cc35c"/>`;
+  if(g === null){
+    // empty lot with a sign
+    o += `<ellipse cx="${cx}" cy="${gy - 1}" rx="40" ry="6" fill="#c9a06a"/>`;
+    o += `<g transform="translate(${cx},${gy})"><rect x="-3" y="-44" width="6" height="44" fill="#8a6630" ${INK}/><rect x="-34" y="-76" width="68" height="36" rx="4" fill="#f3e6c8" ${INK}/><text x="0" y="-60" text-anchor="middle" font-family="Arial" font-weight="900" font-size="13" fill="#3b2a1a">LOTE</text><text x="0" y="-47" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="#8a6630">Coming soon!</text></g>`;
+    o += `<g class="fly"><g class="flap"><path d="M0,0 q-6,-6 -8,0 q2,5 8,0 q6,-6 8,0 q-2,5 -8,0z" fill="#ffb703" stroke="#3b2a1a" stroke-width=".8"/></g></g>`;
+  } else if(g < 75){
+    // a small tent under a rain cloud: needs help
+    o += `<ellipse cx="${cx}" cy="${gy}" rx="34" ry="5" fill="#6aa6d8" opacity=".55"/>`;
+    o += `<path d="M${cx - 34},${gy - 2} L${cx},${gy - 50} L${cx + 34},${gy - 2}z" fill="#e07a3f" ${INK}/><path d="M${cx},${gy - 50} L${cx - 9},${gy - 2} L${cx + 9},${gy - 2}z" fill="#5a2f17" ${INK}/>`;
+    o += `<rect x="${cx + 12}" y="${gy - 22}" width="10" height="8" fill="#f4c27a" ${INK} transform="rotate(20 ${cx + 17} ${gy - 18})"/>`;
+    o += `<g class="bob2"><g transform="translate(${cx - 4},${gy - 92})" fill="#9aa7b4"><ellipse cx="0" cy="10" rx="30" ry="10"/><circle cx="-12" cy="4" r="11"/><circle cx="8" cy="0" r="14"/><circle cx="22" cy="7" r="9"/></g></g>`;
+    for(let d = 0; d < 6; d++) o += `<path class="drop" style="animation-delay:-${(d * .13).toFixed(2)}s" d="M${cx - 26 + d * 10},${gy - 76} l-2,7" stroke="#4aa3e0" stroke-width="2" stroke-linecap="round"/>`;
+  } else if(g < 80){
+    // small nipa hut on stilts
+    o += stilts([cx - 24, cx + 24], gy - 24, 24);
+    o += bambooWall(cx - 28, gy - 50, 56, 28) + `<rect x="${cx - 6}" y="${gy - 44}" width="12" height="22" fill="#6b4423" ${INK}/>`;
+    o += nipaRoof(cx - 28, cx + 28, gy - 82, gy - 48, 8);
+    o += `<path d="M${cx - 4},${gy - 22} L${cx - 10},${gy} M${cx + 4},${gy - 22} L${cx - 2},${gy}" stroke="#8a6630" stroke-width="2"/>` + [1, 2, 3].map(t => `<path d="M${cx - 4 - t * 2},${gy - 22 + t * 6} h8" stroke="#8a6630" stroke-width="1.6"/>`).join("");
+    o += `<g transform="translate(${cx + 46},${gy - 4})"><path d="M-7,0 l3,-8 h8 l3,8z" fill="#8a5a30" ${INK}/></g>` + smoke(cx + 46, gy - 16);
+  } else if(g < 85){
+    // bahay kubo with a window, banana plant and a chicken
+    o += banana(cx - 56, gy - 2);
+    o += stilts([cx - 30, cx, cx + 30], gy - 26, 26);
+    o += bambooWall(cx - 34, gy - 56, 68, 32) + `<rect x="${cx + 8}" y="${gy - 50}" width="14" height="26" fill="#6b4423" ${INK}/>`;
+    o += `<rect x="${cx - 26}" y="${gy - 50}" width="18" height="14" fill="#5a3a20" ${INK}/><path d="M${cx - 26},${gy - 50} l-6,-6 h18 l6,6z" fill="#c9a45c" ${INK}/>`;
+    o += nipaRoof(cx - 34, cx + 34, gy - 96, gy - 54, 10);
+    o += `<path d="M${cx + 10},${gy - 24} L${cx + 6},${gy} M${cx + 20},${gy - 24} L${cx + 16},${gy}" stroke="#8a6630" stroke-width="2"/>` + [1, 2, 3].map(t => `<path d="M${cx + 10 - t * 1.3},${gy - 24 + t * 6} h10" stroke="#8a6630" stroke-width="1.6"/>`).join("");
+    o += chicken(cx + 52, gy - 6, 0) + smoke(cx - 20, gy - 96);
+  } else if(g < 90){
+    // wooden house with a fence, flowers and a laundry line
+    o += `<rect x="${cx - 38}" y="${gy - 58}" width="76" height="56" fill="#c98a4b" ${INK}/>` + [...Array(10)].map((_, t) => `<path d="M${cx - 38},${gy - 52 + t * 5.4} h76" stroke="#a86b32" stroke-width="1"/>`).join("");
+    o += `<path d="M${cx - 46},${gy - 56} L${cx},${gy - 92} L${cx + 46},${gy - 56}z" fill="#8c9aa6" ${INK}/>` + [...Array(8)].map((_, t) => `<path d="M${cx - 40 + t * 11},${gy - 57} L${cx},${gy - 90}" stroke="#6f7c87" stroke-width=".9"/>`).join("");
+    o += win(cx - 30, gy - 46, 18, 16) + win(cx + 12, gy - 46, 18, 16) + `<rect x="${cx - 8}" y="${gy - 30}" width="16" height="28" fill="#6b4423" ${INK}/><circle cx="${cx + 4}" cy="${gy - 16}" r="1.4" fill="#ffd166"/>`;
+    o += `<path d="M${cx + 44},${gy} v-40 M${cx + 76},${gy} v-40" stroke="#8a6630" stroke-width="2.4"/><g class="sway" style="transform-origin:${cx + 60}px ${gy - 38}px"><path d="M${cx + 44},${gy - 38} q16,6 32,0" stroke="#555" stroke-width="1" fill="none"/>`
+      + [["#e63946", 48], ["#1d8fc9", 57], ["#ffd166", 66]].map(([c, x]) => `<rect x="${cx + x}" y="${gy - 36}" width="7" height="10" fill="${c}" ${INK}/>`).join("") + `</g>`;
+    o += fence(cx - 70, cx - 40, gy + 2) + flowers(cx - 66, gy - 2, 4, ["#ef476f", "#ffd166", "#ff7f11"]);
+  } else if(g < 95){
+    // big two-storey house with lit windows, a mango tree and banderitas
+    o += palm(cx - 62, gy - 2, 70);
+    o += `<rect x="${cx - 44}" y="${gy - 92}" width="88" height="90" fill="#f6efe2" ${INK}/><rect x="${cx - 44}" y="${gy - 48}" width="88" height="5" fill="#d9c9a8" ${INK}/>`;
+    o += `<path d="M${cx - 52},${gy - 90} L${cx},${gy - 124} L${cx + 52},${gy - 90}z" fill="#c2563d" ${INK}/>` + [...Array(6)].map((_, t) => `<path d="M${cx - 44 + t * 8},${gy - 90 - t * 5.6} h${88 - t * 16}" stroke="#9c3f2a" stroke-width="1"/>`).join("");
+    o += win(cx - 36, gy - 82, 18, 18, true) + win(cx + 18, gy - 82, 18, 18, true) + win(cx - 9, gy - 82, 18, 18);
+    o += `<rect x="${cx - 40}" y="${gy - 60}" width="80" height="4" fill="#8a6630"/>` + [...Array(9)].map((_, t) => `<path d="M${cx - 38 + t * 9.5},${gy - 60} v-8" stroke="#8a6630" stroke-width="1.4"/>`).join("") + `<path d="M${cx - 40},${gy - 68} h80" stroke="#8a6630" stroke-width="2"/>`;
+    o += win(cx - 36, gy - 36, 18, 16, true) + win(cx + 18, gy - 36, 18, 16) + `<rect x="${cx - 9}" y="${gy - 34}" width="18" height="32" rx="2" fill="#7a4a24" ${INK}/>`;
+    o += `<g class="flagsway">` + `<path d="M${cx - 48},${gy - 92} Q${cx},${gy - 78} ${cx + 48},${gy - 92}" stroke="#5a3a20" stroke-width=".8" fill="none"/>` + [...Array(9)].map((_, t) => { const x = cx - 42 + t * 10.5, y = gy - 90 + 6 * Math.sin(Math.PI * (t + .5) / 9); return `<path d="M${x - 4},${y} h8 l-4,7z" fill="${["#e63946","#ffd166","#2a9d55","#1d8fc9","#ef476f"][t % 5]}"/>`; }).join("") + `</g>`;
+    o += flowers(cx + 48, gy - 1, 3, ["#ef476f", "#ffd166", "#7b2cbf"]) + flowers(cx - 46, gy - 1, 2, ["#ff7f11", "#ef476f"]) + chicken(cx + 60, gy - 18, -.6);
+  } else {
+    // mansion with a golden roof, balcony, waving flag and sparkles
+    o += palm(cx - 72, gy - 2, 80) + palm(cx + 74, gy - 2, 72);
+    o += `<rect x="${cx - 58}" y="${gy - 96}" width="116" height="94" fill="#fffaf0" ${INK}/><rect x="${cx - 20}" y="${gy - 112}" width="40" height="110" fill="#fff3d6" ${INK}/>`;
+    o += `<path d="M${cx - 66},${gy - 94} L${cx - 40},${gy - 118} L${cx + 40},${gy - 118} L${cx + 66},${gy - 94}z" fill="#e0a800" ${INK}/><path d="M${cx - 26},${gy - 110} L${cx},${gy - 138} L${cx + 26},${gy - 110}z" fill="#ffd23f" ${INK}/>`;
+    o += `<circle cx="${cx}" cy="${gy - 120}" r="5" fill="#9ed6ff" ${INK}/>`;
+    o += `<g transform="translate(${cx},${gy - 138})"><path d="M0,0 v-20" stroke="#5a3a20" stroke-width="1.6"/><g class="wave"><path d="M0,-20 h16 v9 h-16z" fill="#1d8fc9" stroke="#3b2a1a" stroke-width=".8"/><path d="M0,-15.5 h16 v4.5 h-16z" fill="#e63946"/><path d="M0,-20 l7,4.5 l-7,4.5z" fill="#fff"/></g></g>`;
+    [cx - 50, cx - 34, cx + 24, cx + 40].forEach(x => o += win(x, gy - 84, 12, 16, true));
+    o += win(cx - 8, gy - 98, 16, 16, true);
+    o += `<rect x="${cx - 24}" y="${gy - 60}" width="48" height="4" fill="#e0a800" ${INK}/>` + [...Array(7)].map((_, t) => `<rect x="${cx - 22 + t * 7}" y="${gy - 68}" width="3" height="8" fill="#fff" ${INK}/>`).join("") + `<path d="M${cx - 24},${gy - 69} h48" stroke="#e0a800" stroke-width="2.4"/>`;
+    [cx - 18, cx + 18].forEach(x => o += `<rect x="${x - 3}" y="${gy - 56}" width="6" height="54" fill="#fff" ${INK}/>`);
+    [cx - 50, cx - 34, cx + 24, cx + 40].forEach(x => o += win(x, gy - 44, 12, 16, true));
+    o += `<path d="M${cx - 10},${gy - 2} v-28 a10,10 0 0 1 20,0 v28z" fill="#7a4a24" ${INK}/><circle cx="${cx + 5}" cy="${gy - 16}" r="1.4" fill="#ffd166"/>`;
+    o += fence(cx - 64, cx - 30, gy + 3, "#fff") + fence(cx + 30, cx + 64, gy + 3, "#fff");
+    o += flowers(cx - 60, gy - 1, 4, ["#ef476f", "#ffd166", "#7b2cbf", "#ff7f11"]) + flowers(cx + 36, gy - 1, 4, ["#ffd166", "#ef476f", "#06d6a0", "#ff7f11"]);
+    for(let t = 0; t < 7; t++){ const x = 14 + r() * 142, y = 10 + r() * 60; o += `<path class="twinkle" style="animation-delay:-${(r() * 1.6).toFixed(2)}s" d="M${x},${y - 5} l1.4,3.6 l3.6,1.4 l-3.6,1.4 l-1.4,3.6 l-1.4,-3.6 l-3.6,-1.4 l3.6,-1.4z" fill="#ffd23f"/>`; }
+  }
+  return o + `</svg>`;
+}
+
+function drawSea(){
+  const tot = VOY.totals || {}, q = $("findShip").value.trim().toLowerCase();
+  let list = VOY.houses.map((s, i) => ({ ...s, i, g: grade(s, tot) }));
+  if($("sortBy").value === "grade") list.sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
+  $("plots").innerHTML = list.map((s, k) => `<div class="plot ${q && s.house_name.toLowerCase().includes(q) ? "found" : ""}" data-i="${s.i}">${houseSVG(s.g, k)}<div class="nm" title="${esc(s.house_name)}">${esc(s.house_name)}</div></div>`).join("")
+    || `<p style="text-align:center;font-weight:800;color:#4a2410;grid-column:1/-1">No houses yet. The teacher will add them soon. 🪧</p>`;
+  $("plots").querySelectorAll(".plot").forEach(p => p.onclick = () => shipCard(VOY.houses[+p.dataset.i]));
+  const gs = VOY.houses.map(s => grade(s, tot)).filter(g => g !== null), avg = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
+  $("stats").innerHTML = `<span class="chip">🏘️ Houses: ${gs.length}</span><span class="chip">📈 Class average: ${fmt(avg)}</span><span class="chip">🏰 Mansions (95+): ${gs.filter(g => g >= 95).length}</span><span class="chip">⛺ Need help: ${gs.filter(g => g < 75).length}</span>`;
+  const f = $("plots").querySelector(".found"); if(q && f) f.scrollIntoView({ block: "center", behavior: "smooth" });
+  if(!$("sky").children.length){
+    const W = $("brgy").clientWidth, r = rng(3);
+    let tl = ""; for(let x = -10; x < W + 20; x += 34 + r() * 40){ const h = 26 + r() * 22; tl += `<path d="M${x},186 q2,${-h / 2} 0,${-h}" stroke="#6b4a26" stroke-width="2.4" fill="none"/>${[-150, -100, -50, 0, 40].map(a => `<path d="M${x},${186 - h} q9,-6 18,1 q-9,-2 -18,-1z" fill="${r() < .5 ? "#2f6b34" : "#3a7a3c"}" transform="rotate(${a} ${x} ${186 - h})"/>`).join("")}`; }
+    const hills = `<path d="M0,150 L${W * .12},104 L${W * .26},140 L${W * .42},96 L${W * .6},138 L${W * .78},108 L${W},146 L${W},192 L0,192z" fill="#8a7aa8" opacity=".5"/><path d="M0,172 Q${W * .25},138 ${W * .5},160 T${W},156 L${W},192 L0,192z" fill="#5d9a5a" opacity=".85"/>${tl}`;
+    const cols = ["#e63946","#ffd166","#2a9d55","#1d8fc9","#ef476f","#ff7f11","#7b2cbf"];
+    let flags = ""; [[8, 26], [30, 22]].forEach(([y0, sag], row) => { flags += `<g class="bfl" style="animation-delay:-${row}s"><path d="M0,${y0} Q${W / 2},${y0 + sag * 2} ${W},${y0}" stroke="#5a3a20" stroke-width="1.2" fill="none"/>`;
+      for(let x = 8 + row * 9; x < W; x += 20){ const t = x / W, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0; flags += `<path d="M${x - 7},${y} h14 l-7,12z" fill="${cols[(Math.floor(x / 20) + row) % cols.length]}"/>`; }
+      flags += `</g>`; });
+    $("sky").innerHTML = `<svg style="position:absolute;left:0;top:0" width="${W}" height="192"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="${W - 90}" cy="70" r="100" fill="url(#sunG)"/><circle cx="${W - 90}" cy="70" r="26" fill="#fff3c4"/>${hills}${flags}</svg>`
+      + [0, 1, 2].map(k => `<svg class="bird" style="top:${50 + k * 22}px;animation-duration:${18 + k * 6}s;animation-delay:-${k * 7}s" width="26" height="12" viewBox="0 0 26 12"><path d="M1,8 q6,-8 12,0 q6,-8 12,0" stroke="#4a2c1a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`).join("")
+      + [0, 1, 2].map(k => `<svg class="cloud" style="top:${46 + k * 26}px;animation-duration:${55 + k * 14}s;animation-delay:-${k * 17}s;opacity:.9" width="150" height="60" viewBox="0 0 150 60"><g fill="#fff6ea"><ellipse cx="75" cy="38" rx="56" ry="17"/><ellipse cx="48" cy="32" rx="26" ry="18"/><ellipse cx="96" cy="26" rx="30" ry="21"/><ellipse cx="72" cy="22" rx="20" ry="16"/></g></svg>`).join("");
+  }
+}
+function shipCard(s){
+  const tot = VOY.totals || {}, g = grade(s, tot), st = stageOf(g), next = g === null ? null : RANKS.slice().reverse().find(x => x.min > g);
+  const scored = AREAS.filter(([k]) => pctOf(s, k, tot) !== null), weak = scored.length ? scored.reduce((a, b) => pctOf(s, a[0], tot) <= pctOf(s, b[0], tot) ? a : b) : null;
+  let tip;
+  if(g === null) tip = "🪧 This lot is waiting. The house is built when the first scores come in.";
+  else if(g < 75) tip = `⛺ This tent is still in the rain. Work harder on <b>${weak[1].toLowerCase()}</b>, and talk to your teacher. It needs ${fmt(75 - g)} more points to build a nipa hut.`;
+  else if(next) tip = `🔨 ${fmt(next.min - g)} more points to upgrade to a <b>${next.name.toLowerCase()}</b>. Best area to work on: <b>${weak[1].toLowerCase()}</b>.`;
+  else tip = "🏰 A mansion! The best house in the barangay. Keep it shining until the end of the year!";
+  $("modalCard").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted">House card</div><h2 style="margin:2px 0">${st.emoji} ${esc(s.house_name)}</h2>
+      <span class="chip" style="background:${st.color};color:#fff">${st.name}</span></div><div style="text-align:right"><div class="big">${fmt(g)}</div><div class="muted">overall</div></div></div>
+    <div style="text-align:center">${houseSVG(g, 0, 1.5)}</div>
+    ${AREAS.map(([k, l]) => { const v = pctOf(s, k, tot), c = v === null ? SEED : stageOf(v); return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${c.color}"></i></div><b style="text-align:right;white-space:nowrap">${v === null ? "–" : (+s[k]) + "/" + (+tot[k])}</b></div>`; }).join("")}
+    <p style="background:#fff4e6;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p><div style="text-align:right"><button onclick="closeModal()">Close</button></div>`;
+  $("modal").classList.remove("hidden");
+}
+function closeModal(){ $("modal").classList.add("hidden"); }
+$("modal").onclick = e => { if(e.target.id === "modal") closeModal(); };
+
+/* ---------- teacher ---------- */
+let T = null, TPASS = "", ROWS = [], TOT = {};
+async function tLogin(code, pass, quiet){
+  $("tErr").textContent = ""; $("tLogin").disabled = true;
+  try {
+    T = await rpc("barangay_teacher", {p_class: code.trim().toLowerCase(), p_password: pass});
+    TPASS = pass; store.set("brgy_t", JSON.stringify({c: T.class, p: pass}));
+    ROWS = T.houses.map(s => ({...s})); TOT = {...(T.totals || {})};
+    $("loginCard").classList.add("hidden"); $("tPanel").classList.remove("hidden");
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sTitle").value = T.title; $("sTeacher").value = T.teacher || "";
+    renderRows(); show("teacher");
+  } catch(e){ if(!quiet) $("tErr").textContent = e.message; store.del("brgy_t"); }
+  $("tLogin").disabled = false;
+}
+$("tLogin").onclick = () => tLogin($("tCode").value, $("tPass").value);
+$("tPass").onkeydown = e => { if(e.key === "Enter") tLogin($("tCode").value, $("tPass").value); };
+$("tLogout").onclick = () => { T = null; TPASS = ""; ROWS = []; store.del("brgy_t"); $("tPass").value = ""; $("tPanel").classList.add("hidden"); $("loginCard").classList.remove("hidden"); };
+const studentLink = () => location.origin + location.pathname + "?class=" + encodeURIComponent(T.class);
+$("tView").onclick = () => openVoyage(T.class);
+$("tCopy").onclick = async () => {
+  const link = studentLink();
+  try { await navigator.clipboard.writeText(link); $("tCopyMsg").textContent = "Copied! Send this link to your students: " + link; }
+  catch(e){ $("tCopyMsg").textContent = "Send this link to your students: " + link; }
+};
+const COLS = ["oral","quiz","exam","assignment","performance","attendance"];
+const over = (s, k) => num(s[k]) !== null && num(TOT[k]) !== null && num(s[k]) > num(TOT[k]);
+function renderRows(){
+  $("tBody").innerHTML = `<tr style="background:#fff6d6"><td></td><td colspan="2" style="font-weight:700;color:#0b2545;padding:6px 8px">⭐ TOTAL possible score<div class="muted" style="font-weight:400;font-size:12px">Same for the whole class, e.g. 20 if the quizzes add up to 20 points</div></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-tot="${k}" value="${TOT[k] ?? ""}" style="border-color:#f4b400;font-weight:700" placeholder="Total"></td>`).join("")}<td></td><td></td></tr>` + ROWS.map((s, i) => `<tr>
+    <td style="text-align:center;color:#5b6b82">${i+1}</td>
+    <td><input data-i="${i}" data-k="real_name" value="${esc(s.real_name)}" placeholder="Real name"></td>
+    <td><input data-i="${i}" data-k="house_name" value="${esc(s.house_name)}" placeholder="House name" maxlength="40"></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-i="${i}" data-k="${k}" value="${s[k] ?? ""}"${over(s, k) ? ' style="border-color:#d64545;background:#fdecec"' : ""}></td>`).join("")}
+    <td class="g" id="g${i}" style="color:${rankOf(grade(s, TOT)).color}">${fmt(grade(s, TOT))}</td>
+    <td><button class="red" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")
+    + (ROWS.length ? "" : `<tr><td colspan="11" style="text-align:center;padding:18px" class="muted">No students yet. Click "Add a student" or "Paste from Excel".</td></tr>`);
+  $("tBody").querySelectorAll("[data-tot]").forEach(inp => inp.oninput = () => {
+    const k = inp.dataset.tot; TOT[k] = inp.value === "" ? null : +inp.value;
+    ROWS.forEach((s, i) => { const g = grade(s, TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+      const c = $("tBody").querySelector(`[data-i="${i}"][data-k="${k}"]`); c.style.borderColor = over(s, k) ? "#d64545" : ""; c.style.background = over(s, k) ? "#fdecec" : ""; });
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("input[data-i]").forEach(inp => inp.oninput = () => {
+    const i = +inp.dataset.i, k = inp.dataset.k;
+    ROWS[i][k] = COLS.includes(k) ? (inp.value === "" ? null : +inp.value) : inp.value;
+    const g = grade(ROWS[i], TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+    if(COLS.includes(k)){ inp.style.borderColor = over(ROWS[i], k) ? "#d64545" : ""; inp.style.background = over(ROWS[i], k) ? "#fdecec" : ""; }
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const s = ROWS[+b.dataset.del];
+    if(confirmInline(b, s)) { ROWS.splice(+b.dataset.del, 1); renderRows(); $("tSaveMsg").textContent = "Removed. Click Save all changes to keep this."; }
+  });
+}
+// two-click remove (no browser pop-up)
+function confirmInline(btn){ if(btn.dataset.sure){ return true; } btn.dataset.sure = "1"; btn.textContent = "Sure?"; setTimeout(() => { if(btn.isConnected){ delete btn.dataset.sure; btn.textContent = "✕"; } }, 3000); return false; }
+$("tAdd").onclick = () => { ROWS.push({real_name:"", house_name:"", oral:null, quiz:null, exam:null, assignment:null, performance:null, attendance:null}); renderRows();
+  const ins = $("tBody").querySelectorAll('input[data-k="real_name"]'); ins[ins.length-1].focus(); };
+const ADJ = ["Masipag","Masaya","Matapang","Maaliwalas","Mabait","Matalino","Malikhain","Masigla","Magiting","Mapagmahal","Sunny","Golden","Bright","Happy","Lucky","Cozy","Brave","Shiny","Breezy","Peaceful"];
+const NOUN = ["Kubo","Tahanan","Bahay","Kamalig","Dampa","Villa","Haven","Cottage","Nest","Lodge","Home","Balay","Payag","Casa","Kanlungan"];
+$("tNames").onclick = () => {
+  const used = new Set(ROWS.map(s => (s.house_name||"").trim().toLowerCase()).filter(Boolean)); let n = 0;
+  ROWS.forEach(s => { if((s.house_name||"").trim()) return; let name, tries = 0;
+    do { name = ADJ[Math.floor(Math.random()*ADJ.length)] + " " + NOUN[Math.floor(Math.random()*NOUN.length)]; tries++; } while(used.has(name.toLowerCase()) && tries < 500);
+    used.add(name.toLowerCase()); s.house_name = name; n++; });
+  renderRows(); $("tSaveMsg").textContent = n ? `Gave ${n} house name(s). Click Save all changes to keep them.` : "Every student already has a house name.";
+};
+$("tPasteBtn").onclick = () => $("pasteBox").classList.toggle("hidden");
+$("pasteDo").onclick = () => {
+  const lines = $("pasteArea").value.split(/\r?\n/).map(l => l.split("\t")).filter(c => c.join("").trim());
+  let add = 0, upd = 0;
+  lines.forEach(c => {
+    const real = (c[0]||"").trim(), ship = (c[1]||"").trim();
+    if(/^real/i.test(real) && /(house|tree|ship)/i.test(ship)) return; // header row
+    const sc = {}; COLS.forEach((k, j) => { const v = (c[j+2]||"").trim(); sc[k] = v === "" || isNaN(+v) ? null : Math.max(0, +v); });
+    let s = ship ? ROWS.find(r => (r.house_name||"").trim().toLowerCase() === ship.toLowerCase()) : null;
+    if(!s && real) s = ROWS.find(r => (r.real_name||"").trim().toLowerCase() === real.toLowerCase());
+    if(s){ if(real) s.real_name = real; if(ship) s.house_name = ship; COLS.forEach(k => { if(sc[k] !== null) s[k] = sc[k]; }); upd++; }
+    else { ROWS.push({real_name: real, house_name: ship, ...sc}); add++; }
+  });
+  renderRows(); $("pasteMsg").textContent = `${add} added, ${upd} updated. Click Save all changes to keep them.`; $("pasteArea").value = "";
+};
+$("tSave").onclick = async () => {
+  $("tSaveMsg").textContent = ""; $("tSaveErr").textContent = "";
+  const bad = ROWS.findIndex(s => !(s.house_name||"").trim());
+  if(bad >= 0){ $("tSaveErr").textContent = `Row ${bad+1} has no house name. Type one, or click "Give house names to empty ones".`; return; }
+  const NAMES = {oral:"Oral", quiz:"Quiz", exam:"Exam", assignment:"Assignment", performance:"Performance", attendance:"Attendance"};
+  const noTot = COLS.find(k => !num(TOT[k]) && ROWS.some(s => num(s[k]) !== null));
+  if(noTot){ $("tSaveErr").textContent = `${NAMES[noTot]}: please type the total possible score first, in the yellow TOTAL row.`; return; }
+  for(const k of COLS){ const i = ROWS.findIndex(s => over(s, k));
+    if(i >= 0){ $("tSaveErr").textContent = `Row ${i+1} (${ROWS[i].real_name || ROWS[i].house_name}): the ${NAMES[k].toLowerCase()} score ${ROWS[i][k]} is more than the total ${TOT[k]}.`; return; } }
+  $("tSave").disabled = true; $("tSave").textContent = "Saving…";
+  try {
+    await rpc("barangay_save_all", {p_class: T.class, p_password: TPASS, p_houses: ROWS.map(s => ({id: s.id || "", real_name: s.real_name || "", house_name: s.house_name.trim(),
+      ...Object.fromEntries(COLS.map(k => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])]))})),
+      p_totals: Object.fromEntries(COLS.map(k => [k, num(TOT[k]) === null ? "" : String(TOT[k])]))});
+    const fresh = await rpc("barangay_teacher", {p_class: T.class, p_password: TPASS});
+    T = fresh; ROWS = T.houses.map(s => ({...s})); TOT = {...(T.totals || {})}; renderRows();
+    $("tSaveMsg").textContent = "✅ Saved! Students can see the new barangay now.";
+  } catch(e){ $("tSaveErr").textContent = e.message; }
+  $("tSave").disabled = false; $("tSave").textContent = "💾 Save all changes";
+};
+$("sSave").onclick = async () => {
+  $("sMsg").textContent = ""; $("sErr").textContent = "";
+  try {
+    const np = $("sPass").value;
+    await rpc("barangay_update_class", {p_class: T.class, p_password: TPASS, p_title: $("sTitle").value, p_teacher: $("sTeacher").value, p_new_password: np});
+    if(np){ TPASS = np; store.set("brgy_t", JSON.stringify({c: T.class, p: np})); $("sPass").value = ""; }
+    T.title = $("sTitle").value.trim() || T.title; T.teacher = $("sTeacher").value.trim();
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sMsg").textContent = np ? "✅ Saved. Your new password works from now on." : "✅ Saved.";
+  } catch(e){ $("sErr").textContent = e.message; }
+};
+
+/* ---------- create class ---------- */
+$("cGo").onclick = async () => {
+  $("cErr").textContent = ""; $("cOk").textContent = "";
+  if($("cPass").value !== $("cPass2").value){ $("cErr").textContent = "The two passwords are not the same."; return; }
+  $("cGo").disabled = true;
+  try {
+    const r = await rpc("barangay_create_class", {p_class: $("cCode").value, p_title: $("cTitle").value, p_teacher: $("cTeacher").value, p_password: $("cPass").value});
+    $("cOk").textContent = "✅ Class created! Opening your teacher page…";
+    const p = $("cPass").value; ["cPass","cPass2"].forEach(id => $(id).value = "");
+    $("tCode").value = r.class; await tLogin(r.class, p);
+  } catch(e){ $("cErr").textContent = e.message; }
+  $("cGo").disabled = false;
+};
+
+/* ---------- admin ---------- */
+let APASS = "";
+async function aLoad(){
+  $("aErr").textContent = "";
+  try {
+    const list = await rpc("barangay_admin_list", {p_password: APASS});
+    $("aWrap").classList.remove("hidden");
+    $("aBody").innerHTML = list.map(c => `<tr><td><b>${esc(c.class)}</b></td><td>${esc(c.title)}</td><td>${esc(c.teacher)}</td><td style="text-align:center">${c.houses}</td>
+      <td><div class="row" style="gap:6px"><input placeholder="New password" type="password" data-np="${esc(c.class)}" style="width:150px;padding:6px">
+      <button class="ghost" data-reset="${esc(c.class)}">Reset password</button><button class="red" data-delc="${esc(c.class)}">Delete class</button></div></td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted" style="text-align:center;padding:14px">No classes yet.</td></tr>`;
+    $("aBody").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+      const c = b.dataset.reset, np = $("aBody").querySelector(`[data-np="${c}"]`).value;
+      try { await rpc("barangay_admin_reset", {p_password: APASS, p_class: c, p_new_password: np}); $("aOk").textContent = `✅ New password set for ${c}. Tell the teacher privately.`; }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+    $("aBody").querySelectorAll("[data-delc]").forEach(b => b.onclick = async () => {
+      if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Click again to delete forever"; return; }
+      try { await rpc("barangay_admin_delete", {p_password: APASS, p_class: b.dataset.delc}); $("aOk").textContent = "Deleted " + b.dataset.delc + "."; aLoad(); }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+  } catch(e){ $("aErr").textContent = e.message; }
+}
+$("aGo").onclick = () => { APASS = $("aPass").value; aLoad(); };
+
+/* ---------- start ---------- */
+(async function start(){
+  if(params.has("admin")){ show("admin"); return; }
+  if(params.get("class")){ $("homeCode").value = params.get("class"); await openVoyage(params.get("class")); return; }
+  const saved = store.get("brgy_t");
+  if(saved){ try { const s = JSON.parse(saved); await tLogin(s.c, s.p, true); if(T){ return; } } catch(e){} }
+  show("home");
+})();
+</script>
+</body>
+</html>
