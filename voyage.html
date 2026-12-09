@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyage to Graduation Island</title>
+<style>
+  :root { --navy:#0b2545; --deep:#13315c; --sea:#1d6fa5; --foam:#e8f4fb; --gold:#f4b400; --sand:#f3dfa2; --ink:#10233f; --muted:#5b6b82; --red:#d64545; --green:#2a9d55; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(#0b2545, #13315c 320px, #eef5fa 320px); color: var(--ink); min-height:100vh; }
+  header { color:#fff; text-align:center; padding:22px 14px 8px; }
+  header .tag { letter-spacing:.18em; font-size:12px; color:var(--gold); font-weight:700; text-transform:uppercase; }
+  header h1 { margin:6px 0 4px; font-size: clamp(24px, 5vw, 38px); font-family: Georgia, "Times New Roman", serif; }
+  header p { margin:0; opacity:.85; font-size:15px; }
+  main { max-width:1100px; margin:0 auto; padding: 10px 12px 40px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(11,37,69,.15); padding:18px; margin:14px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea { font: inherit; padding:10px 12px; border:1.5px solid #c9d6e3; border-radius:10px; background:#fff; color:var(--ink); }
+  input:focus, textarea:focus { outline:none; border-color:var(--sea); }
+  button { font: inherit; font-weight:600; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--sea); color:#fff; }
+  button.gold { background:var(--gold); color:var(--navy); }
+  button.ghost { background:#e7eef6; color:var(--navy); }
+  button.red { background:#fbe3e3; color:var(--red); }
+  button:disabled { opacity:.5; cursor:default; }
+  .muted { color:var(--muted); font-size:14px; }
+  .err { color:var(--red); font-weight:600; min-height:1.2em; }
+  .ok { color:var(--green); font-weight:600; min-height:1.2em; }
+  h2 { margin:0 0 10px; font-family: Georgia, serif; color:var(--navy); }
+  h3 { margin:14px 0 8px; color:var(--navy); }
+  .hidden { display:none !important; }
+  p.ok:empty, p.err:empty { display:none; }
+  /* sea */
+  #seaWrap { position:relative; border-radius:16px; overflow:hidden; background:#1d6fa5; box-shadow:0 6px 24px rgba(11,37,69,.25); }
+  #sea { display:block; width:100%; }
+  .bob { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .storm { animation: rock 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes rock { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .wave { animation: drift 9s linear infinite; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+  .rain { animation: fall .6s linear infinite; }
+  @keyframes fall { from { transform: translateY(-4px); opacity:.9; } to { transform: translateY(6px); opacity:.2; } }
+  .ship { cursor:pointer; }
+  .ship:hover .hl, .ship.found .hl { opacity:1; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#f1f6fb; border-radius:999px; padding:5px 11px; font-size:13px; font-weight:600; }
+  .dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  /* modal */
+  .modal { position:fixed; inset:0; background:rgba(5,20,40,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:20; }
+  .modal .card { max-width:440px; width:100%; margin:0; max-height:92vh; overflow:auto; }
+  .bar { height:12px; background:#e7eef6; border-radius:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; border-radius:8px; }
+  .area { display:grid; grid-template-columns: 130px 1fr 44px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
+  .big { font-size:40px; font-weight:800; color:var(--navy); line-height:1; }
+  /* teacher table */
+  .tablewrap { overflow:auto; border:1px solid #dbe5ef; border-radius:12px; }
+  table { border-collapse:collapse; width:100%; min-width:880px; font-size:14px; }
+  th { background:#0b2545; color:#fff; padding:8px 6px; position:sticky; top:0; font-weight:600; }
+  td { border-top:1px solid #e3ebf3; padding:4px; }
+  td input { width:100%; padding:6px 7px; border-radius:7px; }
+  td input.n { width:70px; text-align:center; }
+  td.g { text-align:center; font-weight:700; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 0; }
+  .tabs button { background:rgba(255,255,255,.14); color:#fff; }
+  .tabs button.on { background:var(--gold); color:var(--navy); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
+  @media (max-width:600px){ .area { grid-template-columns: 105px 1fr 40px; } .card { padding:14px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">⚓ Class performance voyage</div>
+  <h1>Voyage to Graduation Island</h1>
+  <p id="subtitle">Every student is a ship. Good grades fill the sails.</p>
+  <div class="tabs" id="tabs">
+    <button data-v="home">🧭 Find a class</button>
+    <button data-v="teacher">👩‍🏫 Teacher</button>
+    <button data-v="create">🛠️ New class</button>
+  </div>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="v-home" class="hidden">
+  <div class="card">
+    <h2>Find your class voyage</h2>
+    <p class="muted">Type the class code your teacher gave you.</p>
+    <div class="row"><input id="homeCode" placeholder="Class code from your teacher" style="flex:1;min-width:220px">
+      <button class="gold" id="homeGo">Set sail ⛵</button></div>
+    <p class="err" id="homeErr"></p>
+  </div>
+  <div class="card">
+    <h2>How the voyage works</h2>
+    <p>Each student sails a ship with a secret ship name. The better the grades, the closer the ship gets to <b>Graduation Island</b> and the higher its rank. Ships below the passing line sail in a storm until their grades improve.</p>
+    <div class="legend" id="legendHome"></div>
+    <p class="muted">Grade = Major exams 35% + Progressive assignments 30% (quizzes, oral recitation, assignments) + Performance tasks 25% + Attendance 10%, following the MMACI grading system.</p>
+  </div>
+</section>
+
+<!-- VOYAGE -->
+<section id="v-voyage" class="hidden">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="vTitle" style="margin:0"></h2><div class="muted" id="vInfo"></div></div>
+      <div class="row">
+        <input id="findShip" placeholder="🔍 Find my ship" style="width:190px">
+        <select id="sortBy"><option value="name">Sort: by ship name</option><option value="grade">Sort: by progress</option></select>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="row" style="gap:18px;margin-top:6px" id="stats"></div>
+  </div>
+  <div id="seaWrap"><svg id="sea" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <p class="muted" style="text-align:center">Tap a ship to see its log. Ship names are secret, so only you know which ship is yours.</p>
+</section>
+
+<!-- TEACHER -->
+<section id="v-teacher" class="hidden">
+  <div class="card" id="loginCard">
+    <h2>Teacher login</h2>
+    <div class="row">
+      <input id="tCode" placeholder="Class code" style="flex:1;min-width:180px">
+      <input id="tPass" type="password" placeholder="Class password" style="flex:1;min-width:180px">
+      <button id="tLogin">Log in</button>
+    </div>
+    <p class="err" id="tErr"></p>
+    <p class="muted">No class yet? Click <b>New class</b> above. You need the faculty code from the program chair.</p>
+  </div>
+
+  <div id="tPanel" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 id="tTitle" style="margin:0"></h2><div class="muted" id="tSub"></div></div>
+        <div class="row">
+          <button class="gold" id="tView">⛵ View voyage</button>
+          <button class="ghost" id="tCopy">🔗 Copy student link</button>
+          <button class="ghost" id="tLogout">Log out</button>
+        </div>
+      </div>
+      <p class="ok" id="tCopyMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Students and scores</h2>
+      <p class="muted">Type each score as a percentage from 0 to 100. Leave a box blank if there is no score yet. The <b>real name</b> is seen only by you; students see only the <b>ship name</b>.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="ghost" id="tAdd">➕ Add a student</button>
+        <button class="ghost" id="tNames">🎲 Give ship names to empty ones</button>
+        <button class="ghost" id="tPasteBtn">📋 Paste from Excel</button>
+      </div>
+      <div id="pasteBox" class="hidden" style="margin-bottom:10px">
+        <p class="muted">Copy these columns from Excel, in this order, then paste below: <b>Real name · Ship name · Oral · Quiz · Exam · Assignment · Performance · Attendance</b>. A row with the same ship name (or real name) as an existing student updates that student.</p>
+        <textarea id="pasteArea" rows="6" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button id="pasteDo">Add pasted rows</button><span class="muted" id="pasteMsg"></span></div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Real name (private)</th><th>Ship name (public)</th><th>Oral</th><th>Quiz</th><th>Exam</th><th>Assign&shy;ment</th><th>Perfor&shy;mance</th><th>Attend&shy;ance</th><th>Grade</th><th></th></tr></thead>
+        <tbody id="tBody"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:12px">
+        <button class="gold" id="tSave">💾 Save all changes</button>
+        <span class="ok" id="tSaveMsg"></span><span class="err" id="tSaveErr"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Class settings</h2>
+      <div class="row">
+        <input id="sTitle" placeholder="Class title" style="flex:2;min-width:220px">
+        <input id="sTeacher" placeholder="Teacher name" style="flex:1;min-width:180px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="sPass" type="password" placeholder="New password (leave blank to keep)" style="flex:1;min-width:220px">
+        <button class="ghost" id="sSave">Save settings</button>
+      </div>
+      <p class="ok" id="sMsg"></p><p class="err" id="sErr"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section id="v-create" class="hidden">
+  <div class="card">
+    <h2>Create a new class voyage</h2>
+    <p class="muted">For MMACI faculty. Ask the program chair for the faculty code.</p>
+    <div style="display:grid;gap:10px;max-width:520px">
+      <input id="cFaculty" type="password" placeholder="Faculty code">
+      <input id="cCode" placeholder="Class code (small letters, numbers, dashes), e.g. eng101-bsmt1a">
+      <input id="cTitle" placeholder="Class title, e.g. English 101 · BSMT 1-A">
+      <input id="cTeacher" placeholder="Your name, e.g. Juan Dela Cruz">
+      <input id="cPass" type="password" placeholder="Choose a class password (at least 8 characters)">
+      <input id="cPass2" type="password" placeholder="Type the password again">
+      <button class="gold" id="cGo">Create class</button>
+    </div>
+    <p class="err" id="cErr"></p><p class="ok" id="cOk"></p>
+  </div>
+</section>
+
+<!-- ADMIN (open with ?admin) -->
+<section id="v-admin" class="hidden">
+  <div class="card">
+    <h2>Admin: all class voyages</h2>
+    <div class="row"><input id="aPass" type="password" placeholder="Admin password"><button id="aGo">Show classes</button></div>
+    <p class="err" id="aErr"></p><p class="ok" id="aOk"></p>
+    <div class="tablewrap hidden" id="aWrap"><table style="min-width:640px"><thead><tr><th>Class code</th><th>Title</th><th>Teacher</th><th>Ships</th><th>Actions</th></tr></thead><tbody id="aBody"></tbody></table></div>
+  </div>
+</section>
+
+<div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+</main>
+<footer>Voyage to Graduation Island · made for Merchant Marine Academy of Caraga, Inc. faculty</footer>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const AREAS = [["oral","Oral recitation"],["quiz","Quizzes"],["exam","Major exams"],["assignment","Assignments"],["performance","Performance tasks"],["attendance","Attendance"]];
+const RANKS = [
+  {min:95, name:"Captain", color:"#f4b400", sail:"#fff4c2"},
+  {min:90, name:"Chief Mate", color:"#2a9d55", sail:"#d9f5e3"},
+  {min:85, name:"Second Mate", color:"#1d8fc9", sail:"#dff1fb"},
+  {min:80, name:"Third Mate", color:"#7b5ea7", sail:"#ece5f6"},
+  {min:75, name:"Able Seaman", color:"#e07b24", sail:"#fde9d6"},
+  {min:0,  name:"Ordinary Seaman", color:"#d64545", sail:"#e9e1e1"}];
+const NORANK = {name:"Still in port", color:"#94a3b8", sail:"#eef2f6"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }, del(k){ try { sessionStorage.removeItem(k); } catch(e){} } };
+
+async function rpc(fn, body){
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("No internet connection. Please try again."); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again.");
+  return j;
+}
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+function grade(f){
+  const prog = ["oral","quiz","assignment"].map(k => num(f[k])).filter(v => v !== null);
+  const parts = [[num(f.exam),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[num(f.performance),25],[num(f.attendance),10]].filter(p => p[0] !== null);
+  if(!parts.length) return null;
+  const w = parts.reduce((a,p)=>a+p[1],0);
+  return parts.reduce((a,p)=>a+p[0]*p[1],0)/w;
+}
+const rankOf = g => g === null ? NORANK : RANKS.find(r => g >= r.min);
+const fmt = g => g === null ? "–" : (Math.round(g*10)/10).toFixed(1);
+
+function legendHTML(){
+  return RANKS.slice().reverse().map(r => `<span class="chip"><span class="dot" style="background:${r.color}"></span>${r.name} ${r.min ? r.min+"+" : "below 75 ⛈️"}</span>`).join("");
+}
+$("legendHome").innerHTML = legendHTML(); $("legend").innerHTML = legendHTML();
+
+/* ---------- views ---------- */
+const params = new URLSearchParams(location.search);
+function show(v){
+  ["home","voyage","teacher","create","admin"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  if(b.dataset.v === "home"){ history.replaceState(null,"",location.pathname); $("subtitle").textContent = "Every student is a ship. Good grades fill the sails."; }
+  show(b.dataset.v);
+});
+
+/* ---------- voyage (student view) ---------- */
+let VOY = null;
+async function openVoyage(code){
+  code = (code||"").trim().toLowerCase();
+  if(!code){ $("homeErr").textContent = "Please type the class code."; return; }
+  $("homeErr").textContent = ""; $("homeGo").disabled = true;
+  try {
+    VOY = await rpc("voyage_public", {p_class: code});
+    history.replaceState(null, "", location.pathname + "?class=" + encodeURIComponent(VOY.class));
+    $("vTitle").textContent = VOY.title;
+    $("subtitle").textContent = VOY.title + (VOY.teacher ? " · " + VOY.teacher : "");
+    $("vInfo").textContent = (VOY.teacher ? "Teacher: " + VOY.teacher + " · " : "") + VOY.ships.length + " ships" + (VOY.updated_at ? " · Last update: " + new Date(VOY.updated_at).toLocaleString() : "");
+    show("voyage"); drawSea();
+  } catch(e){ $("homeErr").textContent = e.message; show("home"); }
+  $("homeGo").disabled = false;
+}
+$("homeGo").onclick = () => openVoyage($("homeCode").value);
+$("homeCode").onkeydown = e => { if(e.key === "Enter") openVoyage($("homeCode").value); };
+$("sortBy").onchange = drawSea;
+$("findShip").oninput = drawSea;
+window.addEventListener("resize", () => { if(VOY && !$("v-voyage").classList.contains("hidden")) drawSea(); });
+
+function shipSVG(x, y, r, g, idx){
+  const stormy = g !== null && g < 75;
+  const s = r.sail, c = r.color;
+  const flag = r.name === "Captain" ? `<path d="M2,-44 l14,5 l-14,5z" fill="#f4b400"/><text x="7" y="-37" font-size="7" text-anchor="middle" fill="#0b2545">★</text>` : `<path d="M2,-44 l11,4 l-11,4z" fill="${c}"/>`;
+  return `<g class="ship" data-i="${idx}" transform="translate(${x},${y})">
+    <circle class="hl" r="30" cy="-14" fill="#fff" opacity="0" style="transition:opacity .2s"/>
+    ${stormy ? `<g><ellipse cx="0" cy="-58" rx="26" ry="9" fill="#4a5568"/><ellipse cx="-12" cy="-62" rx="13" ry="9" fill="#5a6678"/><ellipse cx="11" cy="-63" rx="12" ry="8" fill="#5a6678"/>
+      <g class="rain" stroke="#bcd3e6" stroke-width="1.5"><line x1="-14" y1="-50" x2="-17" y2="-42"/><line x1="-3" y1="-50" x2="-6" y2="-42"/><line x1="8" y1="-50" x2="5" y2="-42"/><line x1="18" y1="-50" x2="15" y2="-42"/></g>
+      <path d="M2,-60 l-5,9 h5 l-4,9" stroke="#f4d03f" stroke-width="2" fill="none"/></g>` : ""}
+    <g class="${stormy ? "storm" : "bob"}" style="animation-delay:${(idx%7)*0.35}s">
+      <line x1="0" y1="-6" x2="0" y2="-44" stroke="#5b3a1e" stroke-width="2.2"/>
+      ${flag}
+      <path d="M2,-40 Q20,-24 2,-9 z" fill="${s}" stroke="${c}" stroke-width="1.6"/>
+      <path d="M-2,-36 Q-15,-22 -2,-10 z" fill="${s}" stroke="${c}" stroke-width="1.6"/>
+      <path d="M-22,-6 h44 l-8,11 h-28 z" fill="${c}" stroke="#0b2545" stroke-width="1"/>
+      <line x1="-17" y1="-1" x2="17" y2="-1" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+    </g></g>`;
+}
+
+function drawSea(){
+  if(!VOY) return;
+  const W = Math.max(340, $("seaWrap").clientWidth);
+  const narrow = W < 640;
+  const LANE = 62, TOP = 46, PORT = narrow ? 58 : 92, ISLE = narrow ? 70 : 130;
+  const x0 = PORT + 26, x1 = W - ISLE - 14;
+  const xOf = g => g === null ? PORT - 18 : x0 + Math.max(0, Math.min(1, (g - 60) / 40)) * (x1 - x0);
+  const q = $("findShip").value.trim().toLowerCase();
+  let ships = VOY.ships.map((s, i) => ({...s, i, g: grade(s)}));
+  if($("sortBy").value === "grade") ships.sort((a,b) => (b.g ?? -1) - (a.g ?? -1));
+  const n = Math.max(ships.length, 3);
+  const H = TOP + n * LANE + 26;
+  let o = `<defs>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a86c0"/><stop offset="1" stop-color="#0f4c81"/></linearGradient>
+    <linearGradient id="ig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3dfa2"/><stop offset=".35" stop-color="#7cc46b"/><stop offset="1" stop-color="#3f8f4a"/></linearGradient>
+    <pattern id="wv" width="60" height="22" patternUnits="userSpaceOnUse"><path d="M0,11 q15,-8 30,0 t30,0" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="2"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="url(#sg)"/>
+    <g class="wave"><rect x="0" y="0" width="${W+60}" height="${H}" fill="url(#wv)"/></g>`;
+  // lanes
+  for(let k = 0; k < n; k++) if(k % 2) o += `<rect x="${PORT}" y="${TOP + k*LANE}" width="${W-PORT-ISLE}" height="${LANE}" fill="#fff" opacity=".04"/>`;
+  // buoys / milestones
+  [[75,"Passing line"],[85,"Second Mate"],[90,"Chief Mate"],[95,"Captain"]].forEach(([v,l]) => {
+    const x = xOf(v);
+    o += `<line x1="${x}" y1="${TOP-6}" x2="${x}" y2="${H-10}" stroke="${v===75?"#ffd166":"#ffffff"}" stroke-opacity="${v===75?.75:.25}" stroke-width="${v===75?2:1.2}" stroke-dasharray="5 6"/>
+      <circle cx="${x}" cy="${TOP-14}" r="6" fill="${v===75?"#ffd166":"#e63946"}" stroke="#fff" stroke-width="1.5"/>
+      <text x="${x}" y="${TOP-26}" fill="#fff" font-size="${narrow?9:11}" font-weight="700" text-anchor="middle">${narrow ? v : v + " · " + l}</text>`;
+  });
+  // home port
+  o += `<rect x="0" y="0" width="${PORT}" height="${H}" fill="#8b6b4a"/>
+    <rect x="${PORT-12}" y="0" width="12" height="${H}" fill="#6d5237"/>`;
+  for(let y = 10; y < H; y += 18) o += `<line x1="0" y1="${y}" x2="${PORT-12}" y2="${y}" stroke="#6d5237" stroke-width="1.2"/>`;
+  o += `<text x="${PORT/2-6}" y="24" fill="#fff" font-size="${narrow?9:12}" font-weight="800" text-anchor="middle">${narrow?"PORT":"HOME PORT"}</text>`;
+  // island
+  const ix = W - ISLE;
+  o += `<path d="M${ix+18},0 C${ix-8},${H*0.25} ${ix+22},${H*0.5} ${ix-4},${H*0.75} C${ix+10},${H*0.9} ${ix},${H} ${ix+8},${H} L${W},${H} L${W},0 Z" fill="#f3dfa2" opacity=".55"/>
+    <path d="M${ix+30},0 C${ix+8},${H*0.25} ${ix+34},${H*0.5} ${ix+10},${H*0.75} C${ix+22},${H*0.9} ${ix+14},${H} ${ix+20},${H} L${W},${H} L${W},0 Z" fill="url(#ig)"/>`;
+  const cx = ix + ISLE/2 + (narrow ? 8 : 12), cy = Math.max(80, Math.min(H/2, 220));
+  o += `<g transform="translate(${cx},${Math.max(80, cy)}) scale(${narrow?.7:1})">
+      <rect x="-9" y="-54" width="18" height="54" fill="#fff" stroke="#b33" stroke-width="2"/><rect x="-9" y="-40" width="18" height="8" fill="#d64545"/><rect x="-9" y="-20" width="18" height="8" fill="#d64545"/>
+      <rect x="-12" y="-64" width="24" height="10" fill="#0b2545"/><circle cy="-59" r="4" fill="#ffd166"/>
+      <path d="M-12,-66 L0,-76 L12,-66 Z" fill="#0b2545"/></g>
+    <g transform="translate(${cx},${Math.max(80, cy) + (narrow?40:56)})">
+      <text text-anchor="middle" fill="#0b2545" font-size="${narrow?10:14}" font-weight="800">🎓</text>
+      <text y="${narrow?14:20}" text-anchor="middle" fill="#0b2545" font-size="${narrow?7:12}" font-weight="800">GRADUATION</text>
+      <text y="${narrow?25:35}" text-anchor="middle" fill="#0b2545" font-size="${narrow?7:12}" font-weight="800">ISLAND</text></g>`;
+  for(let k = 0; k < Math.ceil(H/140); k++){ const py = 40 + k*140, px = ix + ISLE - 22 - (k%2)*24;
+    if(py < cy - 110 || py > cy + 120) o += `<g transform="translate(${px},${py}) scale(${narrow?.7:1})"><path d="M0,0 q2,-18 -2,-30" stroke="#6d4c2f" stroke-width="3" fill="none"/><path d="M-2,-30 q-14,-4 -20,6 M-2,-30 q12,-8 20,2 M-2,-30 q-6,-12 -16,-12 M-2,-30 q6,-12 16,-10" stroke="#2f7d3b" stroke-width="4" fill="none" stroke-linecap="round"/></g>`; }
+  // ships
+  if(!ships.length) o += `<text x="${W/2}" y="${TOP+80}" fill="#fff" font-size="16" text-anchor="middle">No ships yet. The teacher will add them soon. ⚓</text>`;
+  ships.forEach((s, k) => {
+    const y = TOP + k*LANE + LANE - 12, x = xOf(s.g), r = rankOf(s.g);
+    const hit = q && s.ship_name.toLowerCase().includes(q);
+    const lx = Math.min(Math.max(x, PORT + 30), W - ISLE - 30);
+    o += `<g class="${hit ? "found" : ""}">${shipSVG(x, y, r, s.g, s.i)}</g>
+      <text x="${lx}" y="${y+18}" fill="#fff" font-size="${narrow?10:12}" font-weight="${hit?800:600}" text-anchor="middle" style="paint-order:stroke" stroke="#0b2545" stroke-width="3">${esc(s.ship_name)}${hit?" ◀":""}</text>`;
+  });
+  const svg = $("sea");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = o;
+  svg.querySelectorAll(".ship").forEach(el => el.onclick = () => shipCard(VOY.ships[+el.dataset.i]));
+  // stats
+  const gs = VOY.ships.map(grade).filter(g => g !== null);
+  const avg = gs.length ? gs.reduce((a,b)=>a+b,0)/gs.length : null;
+  $("stats").innerHTML = `<span class="chip">⛵ Ships sailing: ${gs.length}</span><span class="chip">🌊 Fleet average: ${fmt(avg)}</span>
+    <span class="chip">⛈️ In the storm: ${gs.filter(g=>g<75).length}</span><span class="chip">🏝️ Near the island (90+): ${gs.filter(g=>g>=90).length}</span>`;
+  if(q){ const f = svg.querySelector(".found"); if(f) f.scrollIntoView({block:"center", behavior:"smooth"}); }
+}
+
+function shipCard(s){
+  const g = grade(s), r = rankOf(g);
+  const next = g === null ? null : RANKS.slice().reverse().find(x => x.min > g);
+  const scored = AREAS.filter(([k]) => num(s[k]) !== null);
+  const weak = scored.length ? scored.reduce((a,b) => num(s[a[0]]) <= num(s[b[0]]) ? a : b) : null;
+  let tip;
+  if(g === null) tip = "This ship is still in port. It sets sail when the first scores come in.";
+  else if(g < 75) tip = `⛈️ This ship is in a storm. Repair it by working on <b>${weak[1].toLowerCase()}</b>, and talk to your teacher. You need ${fmt(75-g)} more points to pass the storm.`;
+  else if(next) tip = `🧭 ${fmt(next.min - g)} more points to become <b>${next.name}</b>. Best area to improve: <b>${weak[1].toLowerCase()}</b>.`;
+  else tip = "🎓 Captain! This ship is about to dock at Graduation Island. Keep it steady!";
+  $("modalCard").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="muted">Ship's log</div><h2 style="margin:2px 0">⛵ ${esc(s.ship_name)}</h2>
+      <span class="chip" style="background:${r.color};color:#fff">${r.name}</span></div>
+      <div style="text-align:right"><div class="big">${fmt(g)}</div><div class="muted">overall</div></div></div>
+    <div style="margin:14px 0 4px" class="muted">Voyage progress</div>
+    <div class="bar" style="height:16px"><i style="width:${g===null?0:Math.max(0,Math.min(100,(g-60)/40*100))}%;background:linear-gradient(90deg,#1d6fa5,${r.color})"></i></div>
+    <div class="row muted" style="justify-content:space-between;font-size:12px"><span>Home port</span><span>Graduation Island</span></div>
+    <h3>Ship's condition</h3>
+    ${AREAS.map(([k,l]) => { const v = num(s[k]); const cr = v === null ? NORANK : rankOf(v);
+      return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${cr.color}"></i></div><b style="text-align:right">${v ?? "–"}</b></div>`; }).join("")}
+    <p style="background:#f1f6fb;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p>
+    <div style="text-align:right"><button onclick="closeModal()">Close</button></div>`;
+  $("modal").classList.remove("hidden");
+}
+function closeModal(){ $("modal").classList.add("hidden"); }
+$("modal").onclick = e => { if(e.target.id === "modal") closeModal(); };
+
+/* ---------- teacher ---------- */
+let T = null, TPASS = "", ROWS = [];
+async function tLogin(code, pass, quiet){
+  $("tErr").textContent = ""; $("tLogin").disabled = true;
+  try {
+    T = await rpc("voyage_teacher", {p_class: code.trim().toLowerCase(), p_password: pass});
+    TPASS = pass; store.set("voyage_t", JSON.stringify({c: T.class, p: pass}));
+    ROWS = T.ships.map(s => ({...s}));
+    $("loginCard").classList.add("hidden"); $("tPanel").classList.remove("hidden");
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sTitle").value = T.title; $("sTeacher").value = T.teacher || "";
+    renderRows(); show("teacher");
+  } catch(e){ if(!quiet) $("tErr").textContent = e.message; store.del("voyage_t"); }
+  $("tLogin").disabled = false;
+}
+$("tLogin").onclick = () => tLogin($("tCode").value, $("tPass").value);
+$("tPass").onkeydown = e => { if(e.key === "Enter") tLogin($("tCode").value, $("tPass").value); };
+$("tLogout").onclick = () => { T = null; TPASS = ""; ROWS = []; store.del("voyage_t"); $("tPass").value = ""; $("tPanel").classList.add("hidden"); $("loginCard").classList.remove("hidden"); };
+const studentLink = () => location.origin + location.pathname + "?class=" + encodeURIComponent(T.class);
+$("tView").onclick = () => openVoyage(T.class);
+$("tCopy").onclick = async () => {
+  const link = studentLink();
+  try { await navigator.clipboard.writeText(link); $("tCopyMsg").textContent = "Copied! Send this link to your students: " + link; }
+  catch(e){ $("tCopyMsg").textContent = "Send this link to your students: " + link; }
+};
+const COLS = ["oral","quiz","exam","assignment","performance","attendance"];
+function renderRows(){
+  $("tBody").innerHTML = ROWS.map((s, i) => `<tr>
+    <td style="text-align:center;color:#5b6b82">${i+1}</td>
+    <td><input data-i="${i}" data-k="real_name" value="${esc(s.real_name)}" placeholder="Real name"></td>
+    <td><input data-i="${i}" data-k="ship_name" value="${esc(s.ship_name)}" placeholder="Ship name" maxlength="40"></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" max="100" step="any" data-i="${i}" data-k="${k}" value="${s[k] ?? ""}"></td>`).join("")}
+    <td class="g" id="g${i}" style="color:${rankOf(grade(s)).color}">${fmt(grade(s))}</td>
+    <td><button class="red" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")
+    || `<tr><td colspan="11" style="text-align:center;padding:18px" class="muted">No students yet. Click "Add a student" or "Paste from Excel".</td></tr>`;
+  $("tBody").querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    const i = +inp.dataset.i, k = inp.dataset.k;
+    ROWS[i][k] = COLS.includes(k) ? (inp.value === "" ? null : +inp.value) : inp.value;
+    const g = grade(ROWS[i]); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const s = ROWS[+b.dataset.del];
+    if(confirmInline(b, s)) { ROWS.splice(+b.dataset.del, 1); renderRows(); $("tSaveMsg").textContent = "Removed. Click Save all changes to keep this."; }
+  });
+}
+// two-click remove (no browser pop-up)
+function confirmInline(btn){ if(btn.dataset.sure){ return true; } btn.dataset.sure = "1"; btn.textContent = "Sure?"; setTimeout(() => { if(btn.isConnected){ delete btn.dataset.sure; btn.textContent = "✕"; } }, 3000); return false; }
+$("tAdd").onclick = () => { ROWS.push({real_name:"", ship_name:"", oral:null, quiz:null, exam:null, assignment:null, performance:null, attendance:null}); renderRows();
+  const ins = $("tBody").querySelectorAll('input[data-k="real_name"]'); ins[ins.length-1].focus(); };
+const ADJ = ["Silver","Golden","Brave","Swift","Bright","Mighty","Steady","Bold","Noble","Lucky","Blue","Crimson","Iron","Royal","Northern","Southern","Eastern","Coral","Thunder","Morning","Evening","Starry","Rising","Gentle","Wild","Proud","Quiet","Shining","Great","Little"];
+const NOUN = ["Dolphin","Marlin","Albatross","Seagull","Tuna","Whale","Pearl","Compass","Anchor","Horizon","Voyager","Navigator","Mariner","Lighthouse","Tide","Current","Breeze","Lantern","Falcon","Star","Wave","Harbor","Reef","Typhoon","Sunrise","Explorer","Pioneer","Pilot","Seahorse","Manta"];
+$("tNames").onclick = () => {
+  const used = new Set(ROWS.map(s => (s.ship_name||"").trim().toLowerCase()).filter(Boolean)); let n = 0;
+  ROWS.forEach(s => { if((s.ship_name||"").trim()) return; let name, tries = 0;
+    do { name = "MV " + ADJ[Math.floor(Math.random()*ADJ.length)] + " " + NOUN[Math.floor(Math.random()*NOUN.length)]; tries++; } while(used.has(name.toLowerCase()) && tries < 500);
+    used.add(name.toLowerCase()); s.ship_name = name; n++; });
+  renderRows(); $("tSaveMsg").textContent = n ? `Gave ${n} ship name(s). Click Save all changes to keep them.` : "Every student already has a ship name.";
+};
+$("tPasteBtn").onclick = () => $("pasteBox").classList.toggle("hidden");
+$("pasteDo").onclick = () => {
+  const lines = $("pasteArea").value.split(/\r?\n/).map(l => l.split("\t")).filter(c => c.join("").trim());
+  let add = 0, upd = 0;
+  lines.forEach(c => {
+    const real = (c[0]||"").trim(), ship = (c[1]||"").trim();
+    if(/^real/i.test(real) && /ship/i.test(ship)) return; // header row
+    const sc = {}; COLS.forEach((k, j) => { const v = (c[j+2]||"").trim().replace("%",""); sc[k] = v === "" || isNaN(+v) ? null : Math.max(0, Math.min(100, +v)); });
+    let s = ship ? ROWS.find(r => (r.ship_name||"").trim().toLowerCase() === ship.toLowerCase()) : null;
+    if(!s && real) s = ROWS.find(r => (r.real_name||"").trim().toLowerCase() === real.toLowerCase());
+    if(s){ if(real) s.real_name = real; if(ship) s.ship_name = ship; COLS.forEach(k => { if(sc[k] !== null) s[k] = sc[k]; }); upd++; }
+    else { ROWS.push({real_name: real, ship_name: ship, ...sc}); add++; }
+  });
+  renderRows(); $("pasteMsg").textContent = `${add} added, ${upd} updated. Click Save all changes to keep them.`; $("pasteArea").value = "";
+};
+$("tSave").onclick = async () => {
+  $("tSaveMsg").textContent = ""; $("tSaveErr").textContent = "";
+  const bad = ROWS.findIndex(s => !(s.ship_name||"").trim());
+  if(bad >= 0){ $("tSaveErr").textContent = `Row ${bad+1} has no ship name. Type one, or click "Give ship names to empty ones".`; return; }
+  const outside = ROWS.findIndex(s => COLS.some(k => s[k] !== null && s[k] !== undefined && (s[k] < 0 || s[k] > 100)));
+  if(outside >= 0){ $("tSaveErr").textContent = `Row ${outside+1} has a score outside 0 to 100.`; return; }
+  $("tSave").disabled = true; $("tSave").textContent = "Saving…";
+  try {
+    await rpc("voyage_save_all", {p_class: T.class, p_password: TPASS, p_ships: ROWS.map(s => ({id: s.id || "", real_name: s.real_name || "", ship_name: s.ship_name.trim(),
+      ...Object.fromEntries(COLS.map(k => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])]))}))});
+    const fresh = await rpc("voyage_teacher", {p_class: T.class, p_password: TPASS});
+    T = fresh; ROWS = T.ships.map(s => ({...s})); renderRows();
+    $("tSaveMsg").textContent = "✅ Saved! Students can see the new voyage now.";
+  } catch(e){ $("tSaveErr").textContent = e.message; }
+  $("tSave").disabled = false; $("tSave").textContent = "💾 Save all changes";
+};
+$("sSave").onclick = async () => {
+  $("sMsg").textContent = ""; $("sErr").textContent = "";
+  try {
+    const np = $("sPass").value;
+    await rpc("voyage_update_class", {p_class: T.class, p_password: TPASS, p_title: $("sTitle").value, p_teacher: $("sTeacher").value, p_new_password: np});
+    if(np){ TPASS = np; store.set("voyage_t", JSON.stringify({c: T.class, p: np})); $("sPass").value = ""; }
+    T.title = $("sTitle").value.trim() || T.title; T.teacher = $("sTeacher").value.trim();
+    $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
+    $("sMsg").textContent = np ? "✅ Saved. Your new password works from now on." : "✅ Saved.";
+  } catch(e){ $("sErr").textContent = e.message; }
+};
+
+/* ---------- create class ---------- */
+$("cGo").onclick = async () => {
+  $("cErr").textContent = ""; $("cOk").textContent = "";
+  if($("cPass").value !== $("cPass2").value){ $("cErr").textContent = "The two passwords are not the same."; return; }
+  $("cGo").disabled = true;
+  try {
+    const r = await rpc("voyage_create_class", {p_faculty_code: $("cFaculty").value, p_class: $("cCode").value, p_title: $("cTitle").value, p_teacher: $("cTeacher").value, p_password: $("cPass").value});
+    $("cOk").textContent = "✅ Class created! Opening your teacher page…";
+    const p = $("cPass").value; ["cFaculty","cPass","cPass2"].forEach(id => $(id).value = "");
+    $("tCode").value = r.class; await tLogin(r.class, p);
+  } catch(e){ $("cErr").textContent = e.message; }
+  $("cGo").disabled = false;
+};
+
+/* ---------- admin ---------- */
+let APASS = "";
+async function aLoad(){
+  $("aErr").textContent = "";
+  try {
+    const list = await rpc("voyage_admin_list", {p_password: APASS});
+    $("aWrap").classList.remove("hidden");
+    $("aBody").innerHTML = list.map(c => `<tr><td><b>${esc(c.class)}</b></td><td>${esc(c.title)}</td><td>${esc(c.teacher)}</td><td style="text-align:center">${c.ships}</td>
+      <td><div class="row" style="gap:6px"><input placeholder="New password" type="password" data-np="${esc(c.class)}" style="width:150px;padding:6px">
+      <button class="ghost" data-reset="${esc(c.class)}">Reset password</button><button class="red" data-delc="${esc(c.class)}">Delete class</button></div></td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted" style="text-align:center;padding:14px">No classes yet.</td></tr>`;
+    $("aBody").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
+      const c = b.dataset.reset, np = $("aBody").querySelector(`[data-np="${c}"]`).value;
+      try { await rpc("voyage_admin_reset", {p_password: APASS, p_class: c, p_new_password: np}); $("aOk").textContent = `✅ New password set for ${c}. Tell the teacher privately.`; }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+    $("aBody").querySelectorAll("[data-delc]").forEach(b => b.onclick = async () => {
+      if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Click again to delete forever"; return; }
+      try { await rpc("voyage_admin_delete", {p_password: APASS, p_class: b.dataset.delc}); $("aOk").textContent = "Deleted " + b.dataset.delc + "."; aLoad(); }
+      catch(e){ $("aErr").textContent = e.message; }
+    });
+  } catch(e){ $("aErr").textContent = e.message; }
+}
+$("aGo").onclick = () => { APASS = $("aPass").value; aLoad(); };
+
+/* ---------- start ---------- */
+(async function start(){
+  if(params.has("admin")){ show("admin"); return; }
+  if(params.get("class")){ $("homeCode").value = params.get("class"); await openVoyage(params.get("class")); return; }
+  const saved = store.get("voyage_t");
+  if(saved){ try { const s = JSON.parse(saved); await tLogin(s.c, s.p, true); if(T){ return; } } catch(e){} }
+  show("home");
+})();
+</script>
+</body>
+</html>
