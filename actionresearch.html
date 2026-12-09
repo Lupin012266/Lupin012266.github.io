@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action Research Writer · DepEd format</title>
+<style>
+  :root { --ink:#1c2534; --muted:#5d6b80; --navy:#173a5e; --accent:#1f7a8c; --line:#dfe5ee; --bg:#f3f5f9; --red:#c93c3c; --green:#23864a; --amber:#b7791f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); background:linear-gradient(135deg,var(--navy),var(--accent)) top/100% 220px no-repeat, var(--bg); }
+  header { color:#fff; text-align:center; padding:18px 14px 6px; }
+  header .tag { letter-spacing:.18em; font-size:12px; font-weight:700; color:#ffd166; text-transform:uppercase; }
+  header h1 { margin:6px 0 2px; font-size:clamp(26px,4.6vw,40px); font-family:Georgia, serif; }
+  header p { margin:0 auto; opacity:.92; max-width:760px; }
+  main { max-width:1280px; margin:0 auto; padding:10px 12px 30px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(20,40,80,.12); padding:16px 18px; margin:12px 0; }
+  h2 { margin:0 0 8px; font-family:Georgia, serif; color:var(--navy); font-size:21px; }
+  h3 { margin:14px 0 6px; color:var(--navy); font-size:16px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button, .btn { font:inherit; font-weight:700; padding:8px 13px; border-radius:10px; border:none; cursor:pointer; background:var(--accent); color:#fff; display:inline-flex; align-items:center; gap:6px; font-size:14px; }
+  button.ghost, .btn.ghost { background:#e9eef7; color:var(--navy); }
+  button.gold { background:#ffd166; color:#3a2a00; }
+  button.danger { background:#fdeaea; color:var(--red); }
+  button.sm { padding:4px 9px; font-size:13px; border-radius:8px; }
+  input[type=text], input[type=number], textarea, select { font:inherit; padding:8px 10px; border:1.5px solid #c9d3e1; border-radius:9px; width:100%; background:#fff; }
+  textarea { resize:vertical; line-height:1.6; }
+  label.f { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--navy); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:10px 14px; }
+  .modes { display:flex; gap:6px; background:rgba(255,255,255,.18); padding:5px; border-radius:12px; width:max-content; margin:10px auto 0; flex-wrap:wrap; justify-content:center; }
+  .modes button { background:transparent; color:#fff; }
+  .modes button.on { background:#fff; color:var(--navy); }
+  .toolbar { position:sticky; top:0; z-index:20; background:rgba(243,245,249,.96); backdrop-filter:blur(4px); padding:8px 0; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .layout { display:grid; grid-template-columns:280px 1fr; gap:12px; align-items:start; }
+  @media (max-width:860px){ .layout { grid-template-columns:1fr; } #nav { display:none; } #navSel { display:block !important; } }
+  #nav { position:sticky; top:58px; max-height:calc(100vh - 70px); overflow:auto; padding:10px; }
+  .nv { display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:9px; cursor:pointer; font-size:14px; line-height:1.25; }
+  .nv:hover { background:#f0f4fb; } .nv.on { background:#e3ecfb; font-weight:700; color:var(--navy); }
+  .nv.sub { padding-left:24px; font-size:13px; }
+  .dot { width:18px; height:18px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; background:#c9d3e1; }
+  .dot.ok { background:var(--green); } .dot.part { background:var(--amber); }
+  .guide { background:#f2f7ff; border:1px solid #cfe0fb; border-radius:12px; padding:10px 14px; font-size:14px; line-height:1.55; }
+  .guide ul { margin:6px 0 0; padding-left:20px; }
+  .starters { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .starters button { background:#fff; color:var(--navy); border:1.5px solid #cfe0fb; font-weight:600; font-size:12.5px; padding:4px 9px; border-radius:999px; }
+  .meter { font-size:13px; font-weight:700; margin-top:4px; }
+  .meter.ok { color:var(--green); } .meter.warn { color:var(--amber); } .meter.bad { color:var(--red); }
+  .checks { margin:8px 0 0; padding:0; list-style:none; font-size:13.5px; } .checks li { margin:3px 0; }
+  table.ed { width:100%; border-collapse:collapse; font-size:14px; }
+  table.ed th { font-size:12px; color:var(--muted); text-align:left; padding:5px; border-bottom:2px solid var(--line); }
+  table.ed td { padding:3px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.ed input { padding:6px 8px; border-radius:7px; }
+  table.ed td.mo { text-align:center; } table.ed td.mo input { width:18px; height:18px; }
+  .tblock { border:1.5px dashed #c9d3e1; border-radius:12px; padding:10px; margin-top:10px; background:#fbfcfe; }
+  .refitem { padding:8px 10px; border:1px solid var(--line); border-radius:10px; margin:6px 0; display:flex; gap:10px; align-items:flex-start; font-size:14px; }
+  .refitem .t { flex:1; padding-left:2em; text-indent:-2em; }
+  .hidden { display:none !important; }
+  .modal { position:fixed; inset:0; background:rgba(10,20,40,.55); display:flex; align-items:flex-start; justify-content:center; padding:20px 12px; z-index:50; overflow:auto; }
+  .modal > .card { width:100%; max-width:860px; margin:0; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; } .tabs button.on { background:var(--navy); color:#fff; }
+  .res { background:#f6f9f6; border:1px solid #cfe7d6; border-radius:12px; padding:10px 14px; margin-top:10px; font-size:14px; }
+  /* the document */
+  #docWrap { background:#cfd6e0; padding:20px 8px; border-radius:14px; }
+  .page { background:#fff; max-width:820px; margin:0 auto 18px; box-shadow:0 4px 18px rgba(0,0,0,.2); }
+  .doc { padding:1in 1in 1in 1.5in; color:#000; }
+  @media (max-width:700px){ .doc { padding:28px 20px; } }
+  .doc h1, .doc h2, .doc h3 { font-family:inherit; color:#000; }
+  .doc h1 { font-size:1.1em; text-align:center; text-transform:uppercase; margin:0 0 1em; }
+  .doc h2 { font-size:1em; margin:1.2em 0 .5em; }
+  .doc h3 { font-size:1em; margin:1em 0 .4em; font-weight:bold; color:#000; }
+  .doc p { margin:0 0 .8em; text-align:justify; text-indent:.5in; }
+  .doc p.ni { text-indent:0; }
+  .doc table { border-collapse:collapse; width:100%; margin:.4em 0 1em; font-size:.95em; }
+  .doc td, .doc th { border:1px solid #000; padding:3px 6px; vertical-align:top; }
+  .doc th { background:#eee; }
+  .doc .cap { font-weight:bold; margin:.8em 0 .2em; text-indent:0; }
+  .doc .ref { padding-left:.5in; text-indent:-.5in; text-align:left; }
+  .doc .center { text-align:center; text-indent:0; }
+  .doc ol, .doc ul { margin:0 0 .8em; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:12px; }
+  @media print {
+    body { background:#fff; } header, .toolbar, main > :not(#previewSec), footer, .noprint, .modal { display:none !important; }
+    #previewSec { display:block !important; } #docWrap { background:none; padding:0; } .page { box-shadow:none; max-width:none; margin:0; page-break-after:always; break-after:page; }
+    .page:last-child { page-break-after:auto; } .doc { padding:0; }
+  }
+</style>
+<style id="printPage"></style>
+</head>
+<body>
+<header>
+  <div class="tag">📑 For DepEd teaching and non-teaching personnel</div>
+  <h1>Action Research Writer</h1>
+  <p>Write your action research step by step in the DepEd format (DepEd Order No. 16, s. 2017): proposal or completed report, with guides, checks, a work plan, cost tables, APA references and a statistics helper.</p>
+  <div class="modes" id="modes"></div>
+</header>
+<main>
+  <div class="toolbar noprint">
+    <button class="ghost" id="bWrite">✍️ Write</button>
+    <button class="ghost" id="bPreview">👁 Preview and download</button>
+    <button class="ghost" id="bStats">📊 Statistics helper</button>
+    <button class="ghost" id="bSave">💾 Save as file</button>
+    <label class="btn ghost"><input type="file" id="openFile" accept=".json" hidden>📂 Open a saved file</label>
+    <button class="danger" id="bNew">🗑 Start over</button>
+  </div>
+
+  <section id="writeSec">
+    <div class="card" style="margin-top:4px">
+      <div class="row" style="justify-content:space-between">
+        <div><b id="progTxt"></b> <span class="muted">· Your work is saved on this computer as you type.</span></div>
+        <div class="muted" id="totalWords"></div>
+      </div>
+      <div style="height:8px;background:#e9eef7;border-radius:99px;margin-top:8px;overflow:hidden"><div id="progBar" style="height:100%;width:0;background:var(--green);border-radius:99px;transition:.3s"></div></div>
+    </div>
+    <select id="navSel" style="display:none;margin-bottom:8px"></select>
+    <div class="layout">
+      <div class="card" id="nav"></div>
+      <div class="card" id="editor" style="margin-top:0"></div>
+    </div>
+  </section>
+
+  <section id="previewSec" class="hidden">
+    <div class="card noprint">
+      <h2>Preview and download</h2>
+      <div class="grid2">
+        <label class="f">Font<select id="sFont"><option>Arial</option><option>Times New Roman</option><option>Bookman Old Style</option><option>Calibri</option></select></label>
+        <label class="f">Font size<select id="sSize"><option value="11">11</option><option value="12">12</option></select></label>
+        <label class="f">Line spacing<select id="sSpace"><option value="1.15">Single</option><option value="1.5">1.5</option><option value="2">Double</option></select></label>
+        <label class="f">Paper<select id="sPaper"><option value="A4">A4</option><option value="Letter">Short bond (Letter)</option><option value="Long">Long bond (8.5 × 13)</option></select></label>
+      </div>
+      <p class="muted" style="margin:8px 0 0" id="fmtNote"></p>
+      <div class="row" style="margin-top:12px">
+        <button id="dlDoc">⬇️ Download as Word file</button>
+        <button class="ghost" id="printDoc">🖨 Print or save as PDF</button>
+        <a class="btn ghost" href="kopyacheck.html" target="_blank" rel="noopener">🔍 Check for copying in KopyaCheck</a>
+      </div>
+      <p class="muted" style="margin:8px 0 0">In Word, add page numbers with <b>Insert → Page Number</b>. The margins are already set: left 1.5 inches, top, right and bottom 1 inch.</p>
+      <div id="missing" class="res hidden" style="background:#fff8e6;border-color:#f3d27a"></div>
+    </div>
+    <div id="docWrap"><div id="doc"></div></div>
+  </section>
+</main>
+<footer>Action Research Writer · free for teachers and students<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
+
+<div id="statsModal" class="modal hidden"><div class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">📊 Statistics helper</h2><button class="ghost" id="stClose">Close</button></div>
+  <p class="muted">Paste numbers from Excel (one per line, or in columns). The results can be added as a table to the part you are writing.</p>
+  <div class="tabs" id="stTabs">
+    <button data-st="desc" class="on">Mean and SD</button><button data-st="paired">Pretest vs posttest</button><button data-st="likert">Survey (Likert scale)</button><button data-st="freq">Frequency and percent</button>
+  </div>
+  <div id="stBody"></div>
+</div></div>
+
+<script>
+const MODE = "ar";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } } };
+const wc = t => (String(t || "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const SPEC = {
+  fileName: "Action-Research",
+  titleMax: 17,
+  roman: true,
+  fmt: { font: "Arial", size: "11", space: "1.15", paper: "A4" },
+  fmtNote: "Common DepEd format: A4 paper, Arial 11 or 12, single spacing, left margin 1.5 inches, other margins 1 inch. <b>Follow your division's research memo</b> if it asks for something different.",
+  kinds: [
+    { id: "proposal", label: "📝 Action research proposal", sections: ["info","context","questions","innovation","participants","gathering","analysis","workplan","cost","dissemination","references"] },
+    { id: "completed", label: "✅ Completed action research", sections: ["info","abstract","acknowledgment","toc","context","innovation","questions","participants","gathering","ethics","analysis","results","workplan","cost","dissemination","references","financial"] }],
+  infoGuide: "This goes on the <b>title page</b>. DepEd suggests a title in CAPITAL LETTERS of no more than about 16 to 17 words, shown like an upside-down pyramid. Both teaching and non-teaching personnel can use this.",
+  infoFields: [
+    { id: "title", label: "Title of the action research", req: true, wide: true, rows: 2, ph: "IMPROVING THE READING FLUENCY OF GRADE 4 LEARNERS THROUGH PAIRED READING" },
+    { id: "authors", label: "Proponent(s): one per line, with position", req: true, rows: 3, ph: "Juan S. Dela Cruz, Teacher III\nAna R. Santos, Master Teacher I" },
+    { id: "school", label: "School or office", req: true, ph: "Butuan Central Elementary School" },
+    { id: "district", label: "District (optional)", ph: "Butuan City District I" },
+    { id: "division", label: "Schools Division", req: true, ph: "Schools Division of Agusan del Norte" },
+    { id: "region", label: "Region", def: "Caraga Region", ph: "Caraga Region" },
+    { id: "date", label: "Date (month and year)", ph: "March 2027" },
+    { id: "berf", label: "Fund source (optional)", ph: "Basic Education Research Fund (BERF) / SEF / personal" }],
+  titlePage(I, kind){
+    const lines = t => esc(t || "").split("\n").filter(Boolean).map(x => `<p class="center" style="margin:0">${x}</p>`).join("");
+    return `<div style="text-align:center;padding-top:.6in">
+      <p class="center" style="margin:0">Republic of the Philippines</p><p class="center" style="margin:0"><b>Department of Education</b></p>
+      <p class="center" style="margin:0">${esc(I.region || "")}</p><p class="center" style="margin:0">${esc((I.division || "").toUpperCase())}</p>
+      ${I.district ? `<p class="center" style="margin:0">${esc(I.district)}</p>` : ""}<p class="center" style="margin:0"><b>${esc((I.school || "").toUpperCase())}</b></p>
+      <div style="height:1.4in"></div>
+      <p class="center" style="margin:0 auto;max-width:5in;font-weight:bold;text-transform:uppercase;font-size:1.15em">${esc(I.title || "TITLE OF THE ACTION RESEARCH")}</p>
+      <div style="height:.5in"></div><p class="center">${kind === "proposal" ? "An Action Research Proposal" : "A Completed Action Research"}</p>
+      <div style="height:1in"></div><p class="center" style="margin:0 0 .3em">${kind === "proposal" ? "Proponent(s):" : "Researcher(s):"}</p>${lines(I.authors)}
+      <div style="height:.9in"></div>${I.berf ? `<p class="center" style="margin:0">${esc(I.berf)}</p>` : ""}<p class="center" style="margin:0">${esc(I.date || "")}</p></div>`;
+  },
+  workDefault: ["Identify the problem and gather baseline data","Write and submit the action research proposal","Ask permission and get consent from participants","Give the pretest / collect baseline data","Carry out the intervention","Give the posttest / collect data","Analyze the data and write the report","Share the results (LAC session, research forum)"],
+  parts: {
+    info: { title: "Title page", type: "info" },
+    abstract: { title: "Abstract", page: true, noNum: true, min: 120, max: 200,
+      guide: "One paragraph that summarizes the whole research: the problem, the intervention, the participants, how data were gathered and analyzed, the main results, and what they mean. Write it <b>last</b>, after the other parts are done.",
+      tips: ["Keep it to <b>200 words or fewer</b>.", "Use the past tense: what you did and found.", "End with 3 to 5 keywords: <i>Keywords: reading fluency, paired reading, Grade 4</i>."],
+      starters: ["This action research aimed to","The participants were","Data were gathered through","Results showed that","It is recommended that","Keywords:"] },
+    acknowledgment: { title: "Acknowledgment", page: true, noNum: true, min: 40,
+      guide: "Thank the people and offices who helped you: your school head, the division research committee, co-teachers, the participants and their parents, and your family.",
+      starters: ["The researcher wishes to express sincere gratitude to","Special thanks to","Above all, to the Almighty God"] },
+    toc: { title: "Table of contents", type: "toc", page: true, noNum: true },
+    context: { title: "Context and Rationale", nav: "Context and Rationale", min: 250, allowTables: true,
+      guide: "Describe the <b>problem</b> in your class, school or office and <b>why it is important to solve now</b>. Show proof using your own data (scores, reading levels, attendance, survey results). Connect it to DepEd priorities and to what other studies say.",
+      tips: ["Start broad (the issue in general), then narrow down to <b>your</b> learners or office.", "Give real numbers: <i>“Only 12 of 35 learners (34%) reached the instructional level.”</i>", "Cite 2 or more sources as (Author, Year). Add them in <b>References</b>.", "End by saying what this study will do about the problem."],
+      checks: s => [[wc(s.text) >= 250, "At least 250 words"], [/\d/.test(s.text || ""), "Has numbers or data from your setting"], [/\(\s*[A-Z][^()]*,\s*(\d{4}|n\.d\.)\s*\)|[A-Z][a-z]+ \(\d{4}\)/.test(s.text || ""), "Cites at least one source, like (Santos, 2022)"], [/(this|the present) (action )?(research|study)/i.test(s.text || ""), "Says what this research will do"]],
+      starters: ["In the school year","Based on the results of the","This problem is evident in","According to","DepEd, through","This problem needs to be addressed because","Thus, this action research aims to"] },
+    innovation: { title: "Innovation, Intervention and Strategy", titles: { proposal: "Proposed Innovation, Intervention and Strategy" }, nav: "Innovation, Intervention and Strategy", min: 150,
+      guide: "Describe your <b>solution</b>: what the intervention is, how it works step by step, who will do it, how often and for how long, and <b>why you think it will work</b> (cite studies that used something similar).",
+      tips: ["Give your intervention a name if it has one, for example <i>Project BASA</i>.", "Explain the steps clearly so another teacher could copy it.", "Say how many weeks, how many sessions, and how many minutes per session."],
+      starters: ["To address this problem, the researcher will use","The intervention will be done for","Each session will follow these steps:","This strategy was chosen because","Studies have shown that"] },
+    questions: { title: "Action Research Questions", type: "list", minItems: 2, intro: "Opening sentence", introPh: "This action research aims to improve… Specifically, it seeks to answer the following questions:", itemPh: "What is the level of reading fluency of the Grade 4 learners before the intervention?",
+      guide: "Write 2 to 4 <b>specific questions</b> that your data can answer. A common pattern is: the level <b>before</b>, the level <b>after</b>, whether there is a <b>significant difference</b>, and what the participants <b>experienced</b>.",
+      checks: s => { const q = (s.items || []).filter(x => x.trim()); return [[q.length >= 2, "At least 2 questions"], [q.length > 0 && q.every(x => /\?\s*$/.test(x)), "Each one ends with a question mark"], [q.some(x => /differen|effect|improv/i.test(x)), "One question asks about a difference or improvement"]]; } },
+    participants: { title: "Participants and/or Other Sources of Data and Information", nav: "Participants and sources of data", sub: true, groupBefore: "Action Research Methods", min: 60, allowTables: true,
+      guide: "Say <b>who</b> took part and <b>how many</b>, and <b>how they were chosen</b> (for example: all 35 Grade 4 learners of Section Rizal who were at the frustration level). Mention other sources of data such as records, parents or teachers.",
+      starters: ["The participants of this study are","They were chosen through","Other sources of data include"] },
+    gathering: { title: "Data Gathering Methods", nav: "Data gathering methods", sub: true, min: 80,
+      guide: "Explain <b>step by step</b> how you will collect data: the tools (pretest, posttest, reading inventory, survey, interview, observation checklist), when and how you will use them, and the permission you will ask for.",
+      tips: ["Name each instrument and who made it. If you made it, say how it was checked (validated).", "Mention the letter of permission to the school head and the consent of parents."],
+      starters: ["Before the intervention, the researcher will","The instrument used is","After the intervention,","A letter of permission was sent to"] },
+    ethics: { title: "Ethical Issues", nav: "Ethical issues", sub: true, min: 50,
+      guide: "Explain how you protected the participants: permission from the school head, consent from parents and assent from learners, voluntary participation, keeping names and scores private, and making sure no one was harmed or left behind.",
+      starters: ["The researcher secured","Participation was voluntary","The names of the participants were kept confidential"] },
+    analysis: { title: "Data Analysis Plan", nav: "Data analysis plan", sub: true, min: 50,
+      guide: "Say <b>how you will analyze</b> the data for each research question. For example: mean and standard deviation for the scores, a <b>paired t-test</b> to compare pretest and posttest, frequency and percentage, or <b>thematic analysis</b> for interview answers. The 📊 Statistics helper can compute these for you.",
+      starters: ["To answer research question 1, the","Mean and standard deviation were used to","A paired t-test was used to determine","The responses from the interview were analyzed through"] },
+    results: { title: "Discussion of Results and Reflection", nav: "Results and reflection", min: 250, allowTables: true,
+      guide: "Present the results <b>one research question at a time</b>. Add a table for each, then explain what it shows. After the results, write your <b>reflection</b>: what you learned, what worked, what did not, and what you will do next.",
+      tips: ["Click <b>➕ Add a table</b> or use the <b>📊 Statistics helper</b> to make tables.", "Don't just repeat the numbers: explain what they mean for your learners.", "Compare your findings with other studies."],
+      starters: ["Table 1 shows that","This means that","This result is similar to the study of","Upon reflection, the researcher realized that","Based on the findings,"] },
+    workplan: { title: "Action Research Work Plan and Timelines", nav: "Work plan and timelines", type: "work",
+      guide: "List all the activities from start to finish, who will do each one, and the months when they will happen. Keep it realistic.", capTitle: "Work Plan and Timelines" },
+    cost: { title: "Cost Estimates", type: "cost", capTitle: "Cost Estimates", defaults: ["Bond paper (reams)","Printing ink","Reproduction of materials","Communication / internet load","Transportation"],
+      guide: "List the things you need to buy and how much they cost. The total is computed for you." },
+    dissemination: { title: "Plans for Dissemination and Utilization", nav: "Dissemination and utilization", min: 60,
+      guide: "Explain <b>how you will share</b> the results (LAC session, school or division research congress, E-Saliksik, a journal) and <b>how they will be used</b> (other teachers adopting the intervention, the School Improvement Plan, policy suggestions).",
+      starters: ["The results of this action research will be shared through","The findings will be used to","The intervention may be adopted by"] },
+    references: { title: "References", type: "refs", minItems: 3,
+      guide: "Add every source you cited, in <b>APA 7th edition</b> style. Fill in the boxes and the reference is formatted for you. The in-text citation is shown beside each one.", tips: ["Use recent sources (the last 10 years) when you can.", "Every (Author, Year) in your paper must be in this list."] },
+    financial: { title: "Financial Report", type: "cost", capTitle: "Financial Report", srcPh: "BERF / MOOE / personal", defaults: [],
+      guide: "List the <b>actual</b> expenses of the research. Keep the receipts, because these are usually needed when liquidating a research grant (like BERF)." }
+  }
+};
+
+
+const KEY = "research_builder_" + MODE + "_v1";
+let D = { kind: SPEC.kinds[0].id, info: {}, sec: {}, fmt: { ...SPEC.fmt } }, CUR = "info";
+function save(){ store.set(KEY, JSON.stringify(D)); updateProgress(); }
+function load(){ SPEC.infoFields.forEach(f => { if(f.def && D.info[f.id] === undefined) D.info[f.id] = f.def; }); try { const d = JSON.parse(store.get(KEY) || "null"); if(d && d.sec){ D = Object.assign(D, d); SPEC.infoFields.forEach(f => { if(f.def && D.info[f.id] === undefined) D.info[f.id] = f.def; }); D.fmt = { ...SPEC.fmt, ...(d.fmt || {}) }; } } catch(e){} }
+const sections = () => SPEC.kinds.find(k => k.id === D.kind).sections.map(id => SPEC.parts[id] ? { id, ...SPEC.parts[id] } : null).filter(Boolean);
+const S = id => (D.sec[id] = D.sec[id] || {});
+
+/* ---------- completion ---------- */
+function status(p){
+  if(p.type === "info") return SPEC.infoFields.filter(f => f.req).every(f => (D.info[f.id] || "").trim()) ? 2 : (Object.values(D.info).some(v => String(v).trim()) ? 1 : 0);
+  if(p.type === "toc") return 2;
+  const s = D.sec[p.id] || {};
+  if(p.type === "list") { const n = (s.items || []).filter(x => x.trim()).length; return n >= (p.minItems || 1) ? 2 : n ? 1 : 0; }
+  if(p.type === "terms") { const n = (s.rows || []).filter(r => r.t && r.d).length; return n >= 3 ? 2 : n ? 1 : 0; }
+  if(p.type === "work") { const n = (s.rows || []).filter(r => r.a && r.m && r.m.length).length; return n >= 3 ? 2 : n ? 1 : 0; }
+  if(p.type === "cost") { const n = (s.rows || []).filter(r => r.item && +r.qty && +r.cost).length; return n >= 1 ? 2 : 0; }
+  if(p.type === "refs") { const n = (s.refs || []).length; return n >= (p.minItems || 3) ? 2 : n ? 1 : 0; }
+  const w = wc(s.text); return w >= (p.min || 40) ? 2 : w ? 1 : 0;
+}
+function updateProgress(){
+  const ps = sections(), done = ps.filter(p => status(p) === 2).length;
+  $("progTxt").textContent = `${done} of ${ps.length} parts done`; $("progBar").style.width = (done / ps.length * 100) + "%";
+  $("totalWords").textContent = `About ${ps.reduce((a, p) => a + wc((D.sec[p.id] || {}).text), 0)} words written`;
+  $("nav").querySelectorAll(".nv").forEach(el => { const p = ps.find(x => x.id === el.dataset.id); if(!p) return; const st = status(p), d = el.querySelector(".dot"); d.className = "dot " + (st === 2 ? "ok" : st === 1 ? "part" : ""); d.textContent = st === 2 ? "✓" : ""; });
+}
+
+/* ---------- navigation ---------- */
+function renderModes(){
+  $("modes").innerHTML = SPEC.kinds.map(k => `<button class="${D.kind === k.id ? "on" : ""}" data-k="${k.id}">${k.label}</button>`).join("");
+  $("modes").querySelectorAll("button").forEach(b => b.onclick = () => { D.kind = b.dataset.k; if(!sections().some(p => p.id === CUR)) CUR = "info"; save(); renderAll(); });
+}
+function renderNav(){
+  const ps = sections();
+  $("nav").innerHTML = `<div class="muted" style="font-weight:700;margin:0 0 6px 4px">${esc(SPEC.kinds.find(k => k.id === D.kind).label)}</div>` +
+    ps.map(p => `<div class="nv ${p.sub ? "sub" : ""} ${CUR === p.id ? "on" : ""}" data-id="${p.id}"><span class="dot"></span><span>${esc(p.nav || p.title)}</span></div>`).join("");
+  $("nav").querySelectorAll(".nv").forEach(el => el.onclick = () => { CUR = el.dataset.id; renderNav(); renderEditor(); window.scrollTo({ top: $("writeSec").offsetTop - 10, behavior: "smooth" }); });
+  $("navSel").innerHTML = ps.map(p => `<option value="${p.id}" ${CUR === p.id ? "selected" : ""}>${p.sub ? "   " : ""}${esc(p.nav || p.title)}</option>`).join("");
+  $("navSel").onchange = () => { CUR = $("navSel").value; renderNav(); renderEditor(); };
+  updateProgress();
+}
+function gotoNext(dir){ const ps = sections(), i = ps.findIndex(p => p.id === CUR), n = ps[i + dir]; if(n){ CUR = n.id; renderNav(); renderEditor(); window.scrollTo({ top: $("writeSec").offsetTop - 10, behavior: "smooth" }); } }
+
+/* ---------- editor ---------- */
+function guideBox(p){
+  if(!p.guide) return "";
+  return `<div class="guide"><b>💡 What to write</b><br>${p.guide}${p.tips ? `<ul>${p.tips.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}</div>`;
+}
+function meter(p, text){
+  const w = wc(text); if(!p.min && !p.max) return `<div class="meter">${w} words</div>`;
+  let cls = "ok", msg = `${w} words`;
+  if(p.max && w > p.max){ cls = "bad"; msg += ` · too long: the limit is ${p.max} words`; }
+  else if(p.min && w < p.min){ cls = "warn"; msg += ` · aim for at least ${p.min} words`; }
+  else msg += p.max ? ` · within the ${p.max}-word limit ✓` : " ✓";
+  return `<div class="meter ${cls}">${msg}</div>`;
+}
+function autosize(t){ t.style.height = "auto"; t.style.height = Math.max(160, t.scrollHeight + 4) + "px"; }
+function renderEditor(){
+  const ps = sections(), p = ps.find(x => x.id === CUR) || ps[0], i = ps.indexOf(p); CUR = p.id;
+  let h = `<h2>${esc((p.titles && p.titles[D.kind]) || p.title)}</h2>`;
+  if(p.type === "info") h += infoEditor();
+  else if(p.type === "toc") h += `<div class="guide">The table of contents is made automatically from your parts when you preview or download. You don't need to type it.</div>`;
+  else { h += guideBox(p); h += ({ text: textEditor, list: listEditor, terms: termsEditor, work: workEditor, cost: costEditor, refs: refsEditor })[p.type || "text"](p); }
+  h += `<div class="row" style="justify-content:space-between;margin-top:16px"><button class="ghost" id="prevB" ${i === 0 ? "disabled" : ""}>← Back</button><button id="nextB">${i === ps.length - 1 ? "👁 Preview my paper" : "Next part →"}</button></div>`;
+  $("editor").innerHTML = h;
+  $("prevB").onclick = () => gotoNext(-1); $("nextB").onclick = () => i === ps.length - 1 ? showPreview() : gotoNext(1);
+  wireEditor(p);
+}
+/* title page / information */
+function infoEditor(){
+  return `<div class="guide">${SPEC.infoGuide}</div><div class="grid2" style="margin-top:10px">` +
+    SPEC.infoFields.map(f => `<label class="f" ${f.wide ? 'style="grid-column:1/-1"' : ""}>${esc(f.label)}${f.req ? ' <span style="color:var(--red)">*</span>' : ""}${f.rows ? `<textarea data-info="${f.id}" rows="${f.rows}" placeholder="${esc(f.ph || "")}">${esc(D.info[f.id] || f.def || "")}</textarea>` : `<input type="text" data-info="${f.id}" value="${esc(D.info[f.id] ?? f.def ?? "")}" placeholder="${esc(f.ph || "")}">`}${f.id === "title" ? `<span class="meter" id="titleMeter"></span>` : ""}</label>`).join("") + `</div>`;
+}
+function titleCheck(){ const m = $("titleMeter"); if(!m) return; const w = wc(D.info.title), lim = SPEC.titleMax;
+  m.className = "meter " + (!w ? "" : w > lim ? "bad" : "ok"); m.textContent = w ? `${w} words${w > lim ? ` · try to keep the title to ${lim} words or fewer` : " ✓"}` : ""; }
+/* paragraphs + tables */
+function textEditor(p){
+  const s = S(p.id);
+  let h = p.starters ? `<div class="starters" title="Click to add to your text">${p.starters.map((x, k) => `<button data-st="${k}">＋ ${esc(x)}</button>`).join("")}</div>` : "";
+  h += `<textarea id="txt" placeholder="${esc(p.ph || "Start writing here. Press Enter twice to start a new paragraph.")}">${esc(s.text || "")}</textarea><div id="meter">${meter(p, s.text)}</div>`;
+  if(p.checks) h += `<ul class="checks" id="checks"></ul>`;
+  if(p.tables !== false && p.allowTables){
+    h += `<div id="tblocks">${(s.tables || []).map((t, k) => tableBlock(t, k)).join("")}</div><div class="row" style="margin-top:10px"><button class="ghost" id="addT">➕ Add a table</button><button class="ghost" id="statsHere">📊 Use the statistics helper</button></div>`;
+  }
+  return h;
+}
+function tableBlock(t, k){ return `<div class="tblock" data-t="${k}"><div class="row" style="justify-content:space-between"><b>Table ${k + 1}</b><button class="danger sm" data-tdel="${k}">✕ Remove</button></div>
+  <label class="f" style="margin-top:6px">Table title<input type="text" data-tk="cap" data-ti="${k}" value="${esc(t.cap)}" placeholder="Example: Pretest and Posttest Scores of the Learners"></label>
+  <label class="f" style="margin-top:6px">Table data (paste from Excel; the first row is the heading)<textarea data-tk="tsv" data-ti="${k}" rows="4" placeholder="Score&#9;Pretest&#9;Posttest&#10;Mean&#9;12.4&#9;17.8">${esc(t.tsv)}</textarea></label>
+  <label class="f" style="margin-top:6px">Interpretation of the table (what it shows)<textarea data-tk="note" data-ti="${k}" rows="3" placeholder="Table ${k + 1} shows that…">${esc(t.note)}</textarea></label></div>`; }
+/* numbered questions or objectives */
+function listEditor(p){
+  const s = S(p.id); if(!s.items || !s.items.length) s.items = [""];
+  return (p.intro ? `<label class="f" style="margin-top:10px">${esc(p.intro)}<textarea id="txt" rows="3" placeholder="${esc(p.introPh || "")}">${esc(s.text || "")}</textarea></label>` : "") +
+    `<div style="margin-top:10px">${s.items.map((q, k) => `<div class="row" style="margin:6px 0;flex-wrap:nowrap"><b style="width:22px">${k + 1}.</b><input type="text" data-li="${k}" value="${esc(q)}" placeholder="${esc(p.itemPh || "")}"><button class="danger sm" data-ldel="${k}">✕</button></div>`).join("")}</div>
+    <button class="ghost" id="addL">➕ Add another</button><ul class="checks" id="checks"></ul>`;
+}
+/* definition of terms */
+function termsEditor(p){
+  const s = S(p.id); if(!s.rows || !s.rows.length) s.rows = [{ t:"", d:"" }];
+  return `<table class="ed" style="margin-top:10px"><thead><tr><th style="width:28%">Term</th><th>Meaning in this study</th><th></th></tr></thead><tbody>${s.rows.map((r, k) => `<tr><td><input type="text" data-rk="t" data-ri="${k}" value="${esc(r.t)}"></td><td><textarea rows="2" data-rk="d" data-ri="${k}">${esc(r.d)}</textarea></td><td><button class="danger sm" data-rdel="${k}">✕</button></td></tr>`).join("")}</tbody></table>
+    <button class="ghost" id="addR" style="margin-top:8px">➕ Add a term</button>`;
+}
+/* work plan with months */
+function workEditor(p){
+  const s = S(p.id); if(!s.start) s.start = new Date().getMonth(); if(!s.len) s.len = 6; if(!s.rows || !s.rows.length) s.rows = SPEC.workDefault.map(a => ({ a, who: "", m: [] }));
+  const months = [...Array(+s.len)].map((_, k) => MONTHS[(+s.start + k) % 12]);
+  return `<div class="row" style="margin-top:10px"><label class="f" style="width:170px">First month<select id="wStart">${MONTHS.map((m, k) => `<option value="${k}" ${+s.start === k ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <label class="f" style="width:170px">Number of months<select id="wLen">${[3,4,5,6,7,8,9,10,11,12].map(n => `<option ${+s.len === n ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    <div style="overflow-x:auto;margin-top:10px"><table class="ed"><thead><tr><th style="min-width:220px">Activity</th><th style="min-width:130px">Person in charge</th>${months.map(m => `<th style="text-align:center">${m}</th>`).join("")}<th></th></tr></thead><tbody>
+    ${s.rows.map((r, k) => `<tr><td><input type="text" data-wk="a" data-wi="${k}" value="${esc(r.a)}"></td><td><input type="text" data-wk="who" data-wi="${k}" value="${esc(r.who)}" placeholder="Researcher"></td>${months.map((_, j) => `<td class="mo"><input type="checkbox" data-wm="${j}" data-wi="${k}" ${(r.m || []).includes(j) ? "checked" : ""}></td>`).join("")}<td><button class="danger sm" data-wdel="${k}">✕</button></td></tr>`).join("")}
+    </tbody></table></div><button class="ghost" id="addW" style="margin-top:8px">➕ Add an activity</button><p class="muted">Tick the months when each activity happens.</p>`;
+}
+/* cost estimates or financial report */
+function costEditor(p){
+  const s = S(p.id); if(!s.rows || !s.rows.length) s.rows = (p.defaults || []).map(item => ({ item, qty: "", unit: "", cost: "", src: "" }));
+  const tot = s.rows.reduce((a, r) => a + (+r.qty || 0) * (+r.cost || 0), 0);
+  return `<div style="overflow-x:auto;margin-top:10px"><table class="ed"><thead><tr><th style="min-width:200px">Item / expense</th><th>Qty</th><th>Unit</th><th>Unit cost (₱)</th><th>Amount (₱)</th><th style="min-width:120px">Source of fund</th><th></th></tr></thead><tbody>
+    ${s.rows.map((r, k) => `<tr><td><input type="text" data-ck="item" data-ci="${k}" value="${esc(r.item)}"></td><td><input type="number" min="0" data-ck="qty" data-ci="${k}" value="${esc(r.qty)}" style="width:70px"></td><td><input type="text" data-ck="unit" data-ci="${k}" value="${esc(r.unit)}" style="width:80px" placeholder="pcs"></td>
+      <td><input type="number" min="0" step="0.01" data-ck="cost" data-ci="${k}" value="${esc(r.cost)}" style="width:100px"></td><td style="text-align:right;font-weight:700" id="amt${k}">${peso((+r.qty || 0) * (+r.cost || 0))}</td><td><input type="text" data-ck="src" data-ci="${k}" value="${esc(r.src)}" placeholder="${esc(p.srcPh || "MOOE / personal")}"></td><td><button class="danger sm" data-cdel="${k}">✕</button></td></tr>`).join("")}
+    <tr><td colspan="4" style="text-align:right;font-weight:900">TOTAL</td><td style="text-align:right;font-weight:900" id="ctot">${peso(tot)}</td><td colspan="2"></td></tr></tbody></table></div>
+    <button class="ghost" id="addC" style="margin-top:8px">➕ Add an item</button>`;
+}
+const peso = n => "₱" + (+n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/* APA references */
+function refsEditor(p){
+  const s = S(p.id); s.refs = s.refs || [];
+  return `<div class="tblock" style="background:#fff"><b>Add a reference</b>
+    <div class="grid2" style="margin-top:8px"><label class="f">Type of source<select id="rType">
+      <option value="book">Book</option><option value="journal">Journal article</option><option value="web">Website or online article</option><option value="deped">DepEd Order or Memorandum</option><option value="thesis">Thesis or dissertation</option><option value="free">Type it myself</option></select></label></div>
+    <div id="rForm"></div><div class="row" style="margin-top:8px"><button id="rAdd">➕ Add to my references</button><span class="muted" id="rPrev"></span></div></div>
+    <h3>My references (${s.refs.length}) <span class="muted" style="font-weight:400">· sorted A to Z automatically</span></h3>
+    <div id="rList">${sortedRefs(s.refs).map(r => `<div class="refitem"><div class="t">${r.html}</div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="muted" style="font-size:12px;white-space:nowrap">In text: ${esc(r.cite || "")}</span><button class="danger sm" data-rfdel="${r.id}">✕</button></div></div>`).join("") || `<p class="muted">No references yet.</p>`}</div>`;
+}
+const RFORMS = {
+  book: [["authors","Author(s): one per line, Last name, First name Middle name","Dela Cruz, Juan Santos",3],["year","Year","2021"],["title","Title of the book","Teaching reading in the primary grades"],["ed","Edition (leave blank if first)","3"],["pub","Publisher","Rex Book Store"]],
+  journal: [["authors","Author(s): one per line, Last name, First name Middle name","Santos, Ana Reyes",3],["year","Year","2022"],["title","Title of the article","Effects of peer tutoring on reading fluency"],["journal","Journal name","Philippine Journal of Education"],["vol","Volume","10"],["issue","Issue","2"],["pages","Pages","45-58"],["doi","DOI or link (optional)","https://doi.org/10.xxxx"]],
+  web: [["authors","Author(s) or organization: one per line","Department of Education",3],["year","Year","2024"],["date","Month and day (optional)","March 5"],["title","Title of the page or article","Learning recovery plan"],["site","Website name","DepEd"],["url","Link (URL)","https://www.deped.gov.ph/…"]],
+  deped: [["year","Year","2017"],["title","Title of the issuance","Research management guidelines"],["no","Number","DepEd Order No. 16, s. 2017"],["url","Link (optional)","https://www.deped.gov.ph/…"]],
+  thesis: [["authors","Author: Last name, First name Middle name","Reyes, Maria Lopez",2],["year","Year","2020"],["title","Title","Reading comprehension of Grade 6 learners"],["deg","Type","Master's thesis"],["school","School","Caraga State University"],["url","Link (optional)",""]],
+  free: [["text","Type the full reference in APA style","Author, A. A. (Year). Title of work. Publisher.",3],["cite","In-text citation","(Author, Year)"]] };
+function initials(first){ return first.split(/[\s-]+/).filter(Boolean).map(w => w[0].toUpperCase() + ".").join(" "); }
+function authorsAPA(txt){
+  const list = String(txt || "").split(/\n|;/).map(x => x.trim()).filter(Boolean).map(a => { if(!a.includes(",")) return { full: a, last: a }; const [last, first] = a.split(",").map(x => x.trim()); return { full: `${last}, ${initials(first || "")}`.replace(/, $/, ""), last }; });
+  let str = !list.length ? "" : list.length === 1 ? list[0].full : list.length <= 20 ? list.slice(0, -1).map(x => x.full).join(", ") + ", & " + list[list.length - 1].full : list.slice(0, 19).map(x => x.full).join(", ") + ", . . . " + list[list.length - 1].full;
+  const cite = !list.length ? "" : list.length === 1 ? list[0].last : list.length === 2 ? `${list[0].last} & ${list[1].last}` : `${list[0].last} et al.`;
+  return { str, cite, sortKey: list[0] ? list[0].full.toLowerCase() : "" };
+}
+const sentenceCase = t => t.trim().replace(/\.$/, "");
+function buildRef(type, v){
+  const a = authorsAPA(v.authors), Y = v.year || "n.d.", it = t => `<i>${esc(t)}</i>`, dot = s => /[.?!]$/.test(s) ? s : s + ".";
+  let html = "", cite = "", key = "";
+  if(type === "book"){ html = `${esc(dot(a.str))} (${esc(Y)}). ${it(sentenceCase(v.title || ""))}${v.ed ? ` (${esc(v.ed)}${/^\d+$/.test(v.ed) ? ({1:"st",2:"nd",3:"rd"}[+v.ed % 10 > 3 || [11,12,13].includes(+v.ed % 100) ? 0 : +v.ed % 10] || "th") : ""} ed.)` : ""}. ${esc(dot(v.pub || ""))}`; cite = `(${a.cite}, ${Y})`; key = a.sortKey; }
+  if(type === "journal"){ html = `${esc(dot(a.str))} (${esc(Y)}). ${esc(dot(sentenceCase(v.title || "")))} ${it(v.journal || "")}${v.vol ? `, ${it(v.vol)}` : ""}${v.issue ? `(${esc(v.issue)})` : ""}${v.pages ? `, ${esc(v.pages)}` : ""}.${v.doi ? " " + esc(v.doi) : ""}`; cite = `(${a.cite}, ${Y})`; key = a.sortKey; }
+  if(type === "web"){ html = `${esc(dot(a.str))} (${esc(Y)}${v.date ? ", " + esc(v.date) : ""}). ${it(sentenceCase(v.title || ""))}. ${v.site && v.site !== a.str ? esc(dot(v.site)) + " " : ""}${esc(v.url || "")}`; cite = `(${a.cite}, ${Y})`; key = a.sortKey; }
+  if(type === "deped"){ html = `Department of Education. (${esc(Y)}). ${it(sentenceCase(v.title || ""))} (${esc(v.no || "")}).${v.url ? " " + esc(v.url) : ""}`; cite = `(Department of Education [DepEd], ${Y})`; key = "department of education"; }
+  if(type === "thesis"){ html = `${esc(dot(a.str))} (${esc(Y)}). ${it(sentenceCase(v.title || ""))} [${esc(v.deg || "Master's thesis")}, ${esc(v.school || "")}].${v.url ? " " + esc(v.url) : ""}`; cite = `(${a.cite}, ${Y})`; key = a.sortKey; }
+  if(type === "free"){ html = esc(v.text || "").replace(/\*([^*]+)\*/g, "<i>$1</i>"); cite = v.cite || ""; key = (v.text || "").toLowerCase(); }
+  return { html, cite, key };
+}
+const sortedRefs = refs => refs.slice().sort((a, b) => (a.key || "").localeCompare(b.key || ""));
+function renderRForm(){ const t = $("rType").value; $("rForm").innerHTML = `<div class="grid2" style="margin-top:8px">${RFORMS[t].map(([k, l, ph, rows]) => `<label class="f" ${rows ? 'style="grid-column:1/-1"' : ""}>${esc(l)}${rows ? `<textarea data-rf="${k}" rows="${rows}" placeholder="${esc(ph)}"></textarea>` : `<input type="text" data-rf="${k}" placeholder="${esc(ph)}">`}</label>`).join("")}</div>${t === "free" ? '<p class="muted" style="margin:4px 0 0">Put *stars* around words that should be in italics.</p>' : ""}`;
+  $("rForm").querySelectorAll("[data-rf]").forEach(el => el.oninput = refPreview); refPreview(); }
+function refVals(){ const v = {}; $("rForm").querySelectorAll("[data-rf]").forEach(el => v[el.dataset.rf] = el.value.trim()); return v; }
+function refPreview(){ const r = buildRef($("rType").value, refVals()); $("rPrev").innerHTML = r.html.replace(/^[\s.()n.d,]*$/, "") ? "Preview: " + r.html : ""; }
+
+/* wiring events for each kind of editor */
+function wireEditor(p){
+  const s = D.sec[p.id] || {};
+  document.querySelectorAll("[data-info]").forEach(el => el.oninput = () => { D.info[el.dataset.info] = el.value; save(); titleCheck(); });
+  titleCheck();
+  const txt = $("txt");
+  if(txt){ autosize(txt); txt.oninput = () => { S(p.id).text = txt.value; autosize(txt); if($("meter")) $("meter").innerHTML = meter(p, txt.value); runChecks(p); save(); }; }
+  document.querySelectorAll("[data-st]").forEach(b => { if(b.closest("#stTabs")) return; b.onclick = () => { const add = p.starters[+b.dataset.st]; const t = $("txt"); const pos = t.selectionStart ?? t.value.length; const before = t.value.slice(0, pos), after = t.value.slice(pos);
+    const pre = before && !/\s$/.test(before) ? " " : ""; t.value = before + pre + add + " " + after; t.focus(); t.selectionStart = t.selectionEnd = (before + pre + add + " ").length; t.oninput(); }; });
+  // tables
+  if($("addT")) $("addT").onclick = () => { (S(p.id).tables = S(p.id).tables || []).push({ cap:"", tsv:"", note:"" }); save(); renderEditor(); };
+  if($("statsHere")) $("statsHere").onclick = () => openStats();
+  document.querySelectorAll("[data-tk]").forEach(el => el.oninput = () => { S(p.id).tables[+el.dataset.ti][el.dataset.tk] = el.value; save(); });
+  document.querySelectorAll("[data-tdel]").forEach(b => b.onclick = () => { S(p.id).tables.splice(+b.dataset.tdel, 1); save(); renderEditor(); });
+  // list
+  document.querySelectorAll("[data-li]").forEach(el => el.oninput = () => { S(p.id).items[+el.dataset.li] = el.value; save(); runChecks(p); });
+  document.querySelectorAll("[data-ldel]").forEach(b => b.onclick = () => { S(p.id).items.splice(+b.dataset.ldel, 1); save(); renderEditor(); });
+  if($("addL")) $("addL").onclick = () => { S(p.id).items.push(""); save(); renderEditor(); const ins = document.querySelectorAll("[data-li]"); ins[ins.length - 1].focus(); };
+  // terms
+  document.querySelectorAll("[data-rk]").forEach(el => el.oninput = () => { S(p.id).rows[+el.dataset.ri][el.dataset.rk] = el.value; save(); });
+  document.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { S(p.id).rows.splice(+b.dataset.rdel, 1); save(); renderEditor(); });
+  if($("addR")) $("addR").onclick = () => { S(p.id).rows.push({ t:"", d:"" }); save(); renderEditor(); };
+  // work plan
+  if($("wStart")) { $("wStart").onchange = () => { S(p.id).start = +$("wStart").value; save(); renderEditor(); }; $("wLen").onchange = () => { S(p.id).len = +$("wLen").value; S(p.id).rows.forEach(r => r.m = (r.m || []).filter(j => j < +$("wLen").value)); save(); renderEditor(); }; }
+  document.querySelectorAll("[data-wk]").forEach(el => el.oninput = () => { S(p.id).rows[+el.dataset.wi][el.dataset.wk] = el.value; save(); });
+  document.querySelectorAll("[data-wm]").forEach(el => el.onchange = () => { const r = S(p.id).rows[+el.dataset.wi], j = +el.dataset.wm; r.m = r.m || []; if(el.checked){ if(!r.m.includes(j)) r.m.push(j); } else r.m = r.m.filter(x => x !== j); save(); });
+  document.querySelectorAll("[data-wdel]").forEach(b => b.onclick = () => { S(p.id).rows.splice(+b.dataset.wdel, 1); save(); renderEditor(); });
+  if($("addW")) $("addW").onclick = () => { S(p.id).rows.push({ a:"", who:"", m:[] }); save(); renderEditor(); };
+  // cost
+  document.querySelectorAll("[data-ck]").forEach(el => el.oninput = () => { const r = S(p.id).rows[+el.dataset.ci]; r[el.dataset.ck] = el.value; $("amt" + el.dataset.ci).textContent = peso((+r.qty || 0) * (+r.cost || 0)); $("ctot").textContent = peso(S(p.id).rows.reduce((a, r) => a + (+r.qty || 0) * (+r.cost || 0), 0)); save(); });
+  document.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { S(p.id).rows.splice(+b.dataset.cdel, 1); save(); renderEditor(); });
+  if($("addC")) $("addC").onclick = () => { S(p.id).rows.push({ item:"", qty:"", unit:"", cost:"", src:"" }); save(); renderEditor(); };
+  // references
+  if($("rType")){ $("rType").onchange = renderRForm; renderRForm();
+    $("rAdd").onclick = () => { const t = $("rType").value, v = refVals(), r = buildRef(t, v); if(!(v.title || v.text)){ $("rPrev").textContent = "Please type at least the title."; return; }
+      S(p.id).refs.push({ id: Date.now(), type: t, v, ...r }); save(); renderEditor(); };
+    document.querySelectorAll("[data-rfdel]").forEach(b => b.onclick = () => { S(p.id).refs = S(p.id).refs.filter(r => r.id !== +b.dataset.rfdel); save(); renderEditor(); }); }
+  runChecks(p);
+}
+function runChecks(p){
+  const el = $("checks"); if(!el || !p.checks) return;
+  const s = D.sec[p.id] || {}, out = p.checks(s, D).map(([ok, msg]) => `<li>${ok ? "✅" : "⬜"} ${msg}</li>`); el.innerHTML = out.join("");
+}
+
+/* ---------- the document ---------- */
+function paras(text, cls = ""){ return String(text || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p${cls ? ` class="${cls}"` : ""}>${esc(x).replace(/\n/g, "<br>")}</p>`).join(""); }
+function tsvTable(tsv){ const rows = String(tsv || "").split(/\r?\n/).filter(r => r.trim()).map(r => r.split("\t")); if(!rows.length) return "";
+  return `<table><thead><tr>${rows[0].map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map((c, i) => `<td${i && /^[-+]?[\d.,%₱]+$/.test(c.trim()) ? ' style="text-align:center"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+let TBLN = 0;
+function partHTML(p){
+  const s = D.sec[p.id] || {};
+  if(p.type === "list") return paras(s.text) + `<ol>${(s.items || []).filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  if(p.type === "terms") return (s.rows || []).filter(r => r.t || r.d).map(r => `<p><b>${esc(r.t)}.</b> ${esc(r.d)}</p>`).join("");
+  if(p.type === "work"){ const months = [...Array(+(s.len || 6))].map((_, k) => MONTHS[(+(s.start || 0) + k) % 12]); TBLN++;
+    return `<p class="cap">Table ${TBLN}. ${esc(p.capTitle || "Work Plan and Timelines")}</p><table><thead><tr><th>Activity</th><th>Person in charge</th>${months.map(m => `<th>${m}</th>`).join("")}</tr></thead><tbody>${(s.rows || []).filter(r => r.a).map(r => `<tr><td>${esc(r.a)}</td><td>${esc(r.who)}</td>${months.map((_, j) => `<td style="text-align:center;${(r.m || []).includes(j) ? "background:#9db7da" : ""}">${(r.m || []).includes(j) ? "✓" : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+  if(p.type === "cost"){ const rows = (s.rows || []).filter(r => r.item && (r.qty || r.cost)); const tot = rows.reduce((a, r) => a + (+r.qty || 0) * (+r.cost || 0), 0); TBLN++;
+    return `<p class="cap">Table ${TBLN}. ${esc(p.capTitle || "Cost Estimates")}</p><table><thead><tr><th>Item</th><th>Quantity</th><th>Unit cost</th><th>Amount</th><th>Source of fund</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.item)}</td><td style="text-align:center">${esc(r.qty)} ${esc(r.unit)}</td><td style="text-align:right">${peso(r.cost)}</td><td style="text-align:right">${peso((+r.qty || 0) * (+r.cost || 0))}</td><td>${esc(r.src)}</td></tr>`).join("")}
+      <tr><td colspan="3" style="text-align:right"><b>TOTAL</b></td><td style="text-align:right"><b>${peso(tot)}</b></td><td></td></tr></tbody></table>` + paras(s.text); }
+  if(p.type === "refs") return sortedRefs(s.refs || []).map(r => `<p class="ref">${r.html}</p>`).join("");
+  let h = paras(s.text);
+  (s.tables || []).filter(t => t.tsv || t.cap).forEach(t => { TBLN++; h += `<p class="cap">Table ${TBLN}. ${esc(t.cap)}</p>${tsvTable(t.tsv)}${paras(t.note)}`; });
+  return h;
+}
+const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV"];
+function buildDoc(){
+  TBLN = 0; const ps = sections(), I = D.info; let pages = [], body = "", toc = [], num = 0, letter = 0;
+  pages.push(SPEC.titlePage(I, D.kind));
+  ps.forEach(p => {
+    if(p.type === "info") return;
+    if(p.type === "toc"){ if(body) pages.push(body); body = ""; pages.push("__TOC__"); return; }
+    const content = partHTML(p), empty = !content.replace(/<[^>]+>/g, "").trim(), name = (p.titles && p.titles[D.kind]) || p.docTitle || p.title;
+    if(p.page){ if(body) pages.push(body); body = ""; }
+    if(p.groupBefore){ const g = (SPEC.roman ? ROMAN[num++] + ". " : "") + p.groupBefore; body += `<h2>${esc(g)}</h2>`; toc.push({ label: g }); letter = 0; }
+    let label = name;
+    if(p.sub) label = (SPEC.roman ? "abcdefgh"[letter++] + ". " : "") + name;
+    else if(SPEC.roman && !p.noNum) label = ROMAN[num++] + ". " + name;
+    if(p.chapter) body += `<h1>${esc(p.chapter)}<br>${esc(p.chTitle)}</h1><h2>${esc(label)}</h2>`;
+    else if(p.sub) body += `<h3>${esc(label)}</h3>`;
+    else body += p.page && (p.noNum || !SPEC.roman) ? `<h1>${esc(label)}</h1>` : `<h2>${esc(label)}</h2>`;
+    toc.push({ label, p });
+    body += empty ? `<p class="ni" style="color:#b00">[${esc(name)}: not written yet]</p>` : content;
+  });
+  if(body) pages.push(body);
+  const tocHTML = `<h1>Table of Contents</h1>` + toc.map(t => (t.p && t.p.chapter ? `<p class="ni" style="margin:.7em 0 .3em"><b>${esc(t.p.chapter)}: ${esc(t.p.chTitle)}</b></p>` : "") + `<p class="ni" style="margin:0 0 .3em;${(t.p && (t.p.inCh || t.p.sub)) ? "padding-left:.4in" : ""}">${esc(t.label)}</p>`).join("");
+  return pages.map(x => x === "__TOC__" ? tocHTML : x);
+}
+function fmtCSS(){ const f = D.fmt; return `font-family:'${f.font}', Arial, sans-serif; font-size:${f.size}pt; line-height:${f.space};`; }
+function showPreview(){
+  $("writeSec").classList.add("hidden"); $("previewSec").classList.remove("hidden");
+  ["sFont","sSize","sSpace","sPaper"].forEach(id => { const k = { sFont:"font", sSize:"size", sSpace:"space", sPaper:"paper" }[id]; $(id).value = D.fmt[k]; $(id).onchange = () => { D.fmt[k] = $(id).value; save(); showPreview(); }; });
+  $("fmtNote").innerHTML = SPEC.fmtNote;
+  const pages = buildDoc();
+  $("doc").innerHTML = pages.map(pg => `<div class="page"><div class="doc" style="${fmtCSS()}">${pg}</div></div>`).join("");
+  const miss = sections().filter(p => !["info","toc"].includes(p.type) && status(p) === 0).map(p => p.nav || p.title);
+  $("missing").classList.toggle("hidden", !miss.length); $("missing").innerHTML = `<b>Not written yet:</b> ${miss.map(esc).join(" · ")}`;
+  const sz = { A4:"210mm 297mm", Letter:"8.5in 11in", Long:"8.5in 13in" }[D.fmt.paper];
+  $("printPage").textContent = `@page { size:${sz}; margin:1in 1in 1in 1.5in; }`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("printDoc").onclick = () => window.print();
+function wordify(h, f){
+  return h.replace(/<div style="height:([\d.]+)in"><\/div>/g, (m, x) => '<p class="center">&nbsp;</p>'.repeat(Math.max(1, Math.round(+x * 3))))
+    .replace(/<table>/g, '<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%">')
+    .replace(/<(td|th)( colspan="\d+")?( style="([^"]*)")?>/g, (m, t, cs, st, css) => `<${t}${cs || ""} style="border:1px solid #000;padding:2pt 5pt;text-indent:0;text-align:${t === "th" ? "center" : "left"};font-size:${f.size - 1}pt;font-family:'${f.font}';${css || ""}">`)
+    .replace(/<h([123])>/g, (m, n) => `<h${n} style="font-family:'${f.font}';font-size:${f.size}pt;color:#000;${n === "1" ? "text-align:center;text-transform:uppercase;" : ""}">`);
+}
+$("dlDoc").onclick = () => {
+  const f = D.fmt, pages = buildDoc(), sz = { A4:"595.3pt 841.9pt", Letter:"612pt 792pt", Long:"612pt 936pt" }[f.paper];
+  const css = `@page WordSection1 { size:${sz}; margin:72pt 72pt 72pt 108pt; } div.WordSection1 { page:WordSection1; }
+    body { font-family:'${f.font}'; font-size:${f.size}pt; line-height:${f.space == 2 ? "200%" : f.space == 1.5 ? "150%" : "115%"}; }
+    h1 { font-size:${f.size}pt; text-align:center; text-transform:uppercase; font-weight:bold; margin:0 0 12pt; } h2 { font-size:${f.size}pt; font-weight:bold; margin:12pt 0 6pt; } h3 { font-size:${f.size}pt; font-weight:bold; margin:10pt 0 4pt; }
+    p { margin:0 0 8pt; text-align:justify; text-indent:36pt; } p.ni, p.cap, p.center { text-indent:0; } p.center { text-align:center; } p.cap { font-weight:bold; margin-top:8pt; }
+    p.ref { margin-left:36pt; text-indent:-36pt; text-align:left; } table { border-collapse:collapse; width:100%; } td, th { border:1px solid #000; padding:2pt 5pt; font-size:${f.size - 1}pt; vertical-align:top; } th { background:#eeeeee; }`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(D.info.title || "Research")}</title>
+    <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}</style></head><body><div class="WordSection1">${wordify(pages.join(`<br clear="all" style="page-break-before:always">`), f)}</div></body></html>`;
+  const b = new Blob(["﻿", html], { type: "application/msword" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = (D.info.title || SPEC.fileName).replace(/[^\w\- ]+/g, "").trim().slice(0, 60).replace(/\s+/g, "-") + ".doc"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
+/* ---------- toolbar ---------- */
+$("bWrite").onclick = () => { $("previewSec").classList.add("hidden"); $("writeSec").classList.remove("hidden"); renderAll(); };
+$("bPreview").onclick = showPreview;
+$("bSave").onclick = () => { const b = new Blob([JSON.stringify({ app: KEY, ...D }, null, 1)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ((D.info.title || SPEC.fileName).replace(/[^\w\- ]+/g, "").trim().slice(0, 50).replace(/\s+/g, "-") || "research") + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); };
+$("openFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if(!f) return; try { const d = JSON.parse(await f.text()); if(!d.sec) throw 0; delete d.app; D = Object.assign({ kind: SPEC.kinds[0].id, info: {}, sec: {}, fmt: { ...SPEC.fmt } }, d); if(!SPEC.kinds.some(k => k.id === D.kind)) D.kind = SPEC.kinds[0].id; CUR = "info"; save(); renderAll(); } catch(err){ alert("This file could not be opened. Please choose a file saved from this page."); } };
+$("bNew").onclick = () => { const b = $("bNew"); if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to erase everything"; setTimeout(() => { delete b.dataset.sure; b.textContent = "🗑 Start over"; }, 3500); return; }
+  delete b.dataset.sure; b.textContent = "🗑 Start over"; D = { kind: SPEC.kinds[0].id, info: {}, sec: {}, fmt: { ...SPEC.fmt } }; CUR = "info"; save(); $("bWrite").onclick(); };
+
+/* ---------- statistics helper ---------- */
+function nums(t){ return String(t || "").split(/[\s,;]+/).map(x => x.trim()).filter(x => x !== "" && !isNaN(+x)).map(Number); }
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = a => { if(a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
+const r2 = x => (Math.round(x * 100) / 100).toFixed(2);
+function betacf(a, b, x){ let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if(Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for(let m = 1; m <= 200; m++){ const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if(Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if(Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if(Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if(Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if(Math.abs(del - 1) < 3e-12) break; } return h; }
+function lgamma(z){ const g = [76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5]; let x = z, y = z, t = x + 5.5; t -= (x + .5) * Math.log(t); let s = 1.000000000190015; for(const c of g) s += c / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(x, a, b){ if(x <= 0) return 0; if(x >= 1) return 1; const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+const tP = (t, df) => ibeta(df / (df + t * t), df / 2, .5); // two-tailed p
+let ST = "desc", LAST = null;
+function openStats(){ $("statsModal").classList.remove("hidden"); renderStats(); }
+$("bStats").onclick = openStats; $("stClose").onclick = () => $("statsModal").classList.add("hidden");
+$("stTabs").querySelectorAll("button").forEach(b => b.onclick = () => { ST = b.dataset.st; $("stTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderStats(); });
+function renderStats(){
+  LAST = null; const B = $("stBody");
+  if(ST === "desc") B.innerHTML = `<label class="f">Scores<textarea id="s1" rows="6" placeholder="15&#10;18&#10;12&#10;20"></textarea></label><label class="f" style="margin-top:6px">Highest possible score (optional, to get percent)<input type="number" id="s1max" placeholder="20"></label><button id="go" style="margin-top:8px">Compute</button><div id="out"></div>`;
+  if(ST === "paired") B.innerHTML = `<p class="muted" style="margin:0 0 6px">Use this when the <b>same learners</b> took a pretest and a posttest. Keep each learner on the same line in both boxes.</p><div class="grid2"><label class="f">Pretest scores<textarea id="s1" rows="8"></textarea></label><label class="f">Posttest scores<textarea id="s2" rows="8"></textarea></label></div><button id="go" style="margin-top:8px">Compare</button><div id="out"></div>`;
+  if(ST === "likert") B.innerHTML = `<p class="muted" style="margin:0 0 6px">For each statement, type how many respondents chose each answer. One statement per line: <b>Statement · 5 · 4 · 3 · 2 · 1</b> (you can paste from Excel).</p>
+    <label class="f">Scale<select id="lk"><option value="5">5-point: Strongly agree to Strongly disagree</option><option value="4">4-point: Strongly agree to Strongly disagree</option></select></label>
+    <label class="f" style="margin-top:6px">Responses<textarea id="s1" rows="6" placeholder="I enjoy reading books&#9;12&#9;8&#9;3&#9;1&#9;0&#10;I read every day&#9;5&#9;9&#9;6&#9;3&#9;1"></textarea></label><button id="go" style="margin-top:8px">Compute</button><div id="out"></div>`;
+  if(ST === "freq") B.innerHTML = `<p class="muted" style="margin:0 0 6px">Type or paste each respondent's answer, one per line (for example: Male, Female). The tool counts them.</p><label class="f">Answers<textarea id="s1" rows="8" placeholder="Female&#10;Male&#10;Female"></textarea></label><button id="go" style="margin-top:8px">Count</button><div id="out"></div>`;
+  $("go").onclick = computeStats;
+}
+function computeStats(){
+  const O = $("out"); let tsv = "", cap = "", txt = "";
+  if(ST === "desc"){ const a = nums($("s1").value), mx = +$("s1max").value; if(a.length < 2){ O.innerHTML = `<div class="res">Please type at least 2 scores.</div>`; return; }
+    const m = mean(a), s = sd(a); cap = "Descriptive Statistics of the Scores";
+    tsv = `Statistic\tValue\nNumber of learners (n)\t${a.length}\nMean\t${r2(m)}${mx ? `\nMean percentage\t${r2(m / mx * 100)}%` : ""}\nStandard deviation\t${r2(s)}\nLowest score\t${Math.min(...a)}\nHighest score\t${Math.max(...a)}`;
+    txt = `The ${a.length} learners got a mean score of ${r2(m)}${mx ? ` out of ${mx} (${r2(m / mx * 100)}%)` : ""} with a standard deviation of ${r2(s)}. Scores ranged from ${Math.min(...a)} to ${Math.max(...a)}.`; }
+  if(ST === "paired"){ const a = nums($("s1").value), b = nums($("s2").value);
+    if(a.length < 3 || a.length !== b.length){ O.innerHTML = `<div class="res">Please type the same number of pretest and posttest scores (at least 3 each). Now: ${a.length} pretest, ${b.length} posttest.</div>`; return; }
+    const d = a.map((x, i) => b[i] - x), md = mean(d), sdd = sd(d), n = a.length, t = sdd ? md / (sdd / Math.sqrt(n)) : 0, df = n - 1, p = sdd ? tP(Math.abs(t), df) : 1, es = sdd ? md / sdd : 0;
+    const sig = p < .05, pt = p < .001 ? "< .001" : r2(p).replace(/^0/, "");
+    cap = "Comparison of Pretest and Posttest Scores";
+    tsv = `Test\tN\tMean\tSD\tMean difference\tt\tdf\tp-value\tInterpretation\nPretest\t${n}\t${r2(mean(a))}\t${r2(sd(a))}\t${r2(md)}\t${r2(t)}\t${df}\t${pt}\t${sig ? "Significant" : "Not significant"}\nPosttest\t${n}\t${r2(mean(b))}\t${r2(sd(b))}\t\t\t\t\t`;
+    txt = `The mean score ${md >= 0 ? "increased" : "decreased"} from ${r2(mean(a))} in the pretest to ${r2(mean(b))} in the posttest, a mean difference of ${r2(md)}. The paired t-test gave t(${df}) = ${r2(t)}, p ${p < .001 ? "< .001" : "= " + pt}. ${sig ? "Since the p-value is less than .05, the difference is significant. This means the intervention helped improve the learners' scores." : "Since the p-value is not less than .05, the difference is not significant."} The effect size (Cohen's d) is ${r2(es)}, which is ${Math.abs(es) >= .8 ? "large" : Math.abs(es) >= .5 ? "medium" : Math.abs(es) >= .2 ? "small" : "very small"}.`; }
+  if(ST === "likert"){ const k = +$("lk").value, lines = $("s1").value.split(/\r?\n/).map(l => l.split(/\t|·|\|/).map(x => x.trim())).filter(c => c[0] && c.length > k);
+    if(!lines.length){ O.innerHTML = `<div class="res">Please type each statement followed by ${k} numbers.</div>`; return; }
+    const labels = k === 5 ? ["Strongly Agree","Agree","Neutral","Disagree","Strongly Disagree"] : ["Strongly Agree","Agree","Disagree","Strongly Disagree"];
+    const step = (k - 1) / k, ranges = labels.map((l, i) => { const hi = k - i * step, lo = hi - step; return { l, lo: +(i === k - 1 ? 1 : lo + .01).toFixed(2), hi: +hi.toFixed(2) }; });
+    const interp = m => (ranges.find(r => m >= r.lo - 1e-9) || ranges[ranges.length - 1]).l;
+    const rows = lines.map(c => { const cnt = c.slice(1, k + 1).map(Number), n = cnt.reduce((a, b) => a + b, 0), wm = n ? cnt.reduce((a, x, i) => a + x * (k - i), 0) / n : 0; return { st: c[0], wm, n }; });
+    const ov = mean(rows.map(r => r.wm)); cap = "Respondents' Answers to the Survey";
+    tsv = `Statement\tWeighted mean\tInterpretation\n${rows.map(r => `${r.st}\t${r2(r.wm)}\t${interp(r.wm)}`).join("\n")}\nOverall mean\t${r2(ov)}\t${interp(ov)}`;
+    txt = `The overall weighted mean is ${r2(ov)}, interpreted as "${interp(ov)}." The highest is "${rows.reduce((a, b) => a.wm >= b.wm ? a : b).st}" (${r2(Math.max(...rows.map(r => r.wm)))}), and the lowest is "${rows.reduce((a, b) => a.wm <= b.wm ? a : b).st}" (${r2(Math.min(...rows.map(r => r.wm)))}).`;
+    txt += `\n\nScale used: ${ranges.map(r => `${r.lo.toFixed(2)}–${r.hi.toFixed(2)} ${r.l}`).join("; ")}.`; }
+  if(ST === "freq"){ const a = $("s1").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if(!a.length){ O.innerHTML = `<div class="res">Please type the answers first.</div>`; return; }
+    const m = new Map(); a.forEach(x => { const k = x.toLowerCase(); m.set(k, { l: m.get(k)?.l || x, n: (m.get(k)?.n || 0) + 1 }); });
+    const rows = [...m.values()].sort((x, y) => y.n - x.n); cap = "Frequency and Percentage Distribution";
+    tsv = `Answer\tFrequency\tPercentage\n${rows.map(r => `${r.l}\t${r.n}\t${r2(r.n / a.length * 100)}%`).join("\n")}\nTotal\t${a.length}\t100.00%`;
+    txt = `Most respondents answered "${rows[0].l}" (${rows[0].n} or ${r2(rows[0].n / a.length * 100)}%).`; }
+  LAST = { cap, tsv, note: txt };
+  O.innerHTML = `<div class="res"><div style="overflow-x:auto">${tsvTable(tsv).replace("<table", '<table class="ed"')}</div><p style="margin:8px 0 0">${esc(txt).replace(/\n/g, "<br>")}</p>
+    <div class="row" style="margin-top:8px"><button id="ins">➕ Add this table to “${esc((sections().find(p => p.id === CUR) || {}).nav || "this part")}”</button></div><p class="muted" style="margin:6px 0 0">Check the numbers and edit the sentence in your own words. A p-value below .05 usually means a significant difference.</p></div>`;
+  $("ins").onclick = () => { const p = sections().find(x => x.id === CUR); if(!p || (p.type || "text") !== "text" || !p.allowTables){ $("ins").textContent = "Open a part that can have tables (like Results) first, then try again."; return; }
+    (S(p.id).tables = S(p.id).tables || []).push({ ...LAST }); save(); $("statsModal").classList.add("hidden"); renderEditor(); };
+}
+
+function renderAll(){ renderModes(); renderNav(); renderEditor(); }
+load(); renderAll();
+</script>
+</body>
+</html>
