@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakes and Ladders Quiz · Make your own questions</title>
+<style>
+  :root { --bg:#fff7e8; --ink:#2b2d42; --green:#2a9d55; --red:#e63946; --gold:#ffb703; --blue:#1d70c9; --violet:#7b2cbf; --muted:#6b6f80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--bg); min-height:100vh; }
+  .stripe { height:12px; background:repeating-linear-gradient(90deg,#ffd6e0 0 50px,#fff1b8 50px 100px,#c9f2d0 100px 150px,#cde7ff 150px 200px,#e7d9ff 200px 250px,#ffe0c2 250px 300px); }
+  header { text-align:center; padding:12px 12px 0; }
+  header h1 { margin:4px 0 0; font-family:"Arial Black", Arial, sans-serif; font-size:clamp(26px,4.6vw,42px); color:var(--green); }
+  header h1 span { color:var(--violet); }
+  header p { margin:2px 0 0; color:var(--muted); }
+  .tabs { display:flex; gap:8px; justify-content:center; margin:10px 0 0; flex-wrap:wrap; }
+  .tabs button { background:#fff; color:var(--ink); border:2px solid #e1d6c0; }
+  .tabs button.on { background:var(--green); color:#fff; border-color:var(--green); }
+  main { max-width:1200px; margin:0 auto; padding:8px 14px 40px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 4px 18px rgba(43,45,66,.1); padding:16px 18px; margin:12px 0; }
+  button { font:inherit; font-weight:800; border:none; border-radius:12px; padding:10px 16px; cursor:pointer; background:var(--green); color:#fff; }
+  button.ghost { background:#f1ebde; color:var(--ink); }
+  button.red { background:#fde4e6; color:var(--red); }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=text], textarea, select { font:inherit; padding:9px 11px; border-radius:10px; border:1.5px solid #d9cfba; background:#fffdf7; color:var(--ink); }
+  input:focus, textarea:focus { outline:none; border-color:var(--green); }
+  .muted { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .hidden { display:none !important; }
+  h2 { margin:0 0 8px; font-family:"Arial Black", Arial, sans-serif; color:var(--green); font-size:22px; }
+  .qed { border:1px solid #eadfc8; border-radius:12px; padding:12px; margin:10px 0; background:#fffaf0; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .choice { display:flex; gap:8px; align-items:center; } .choice input[type=text] { flex:1; }
+  .choice label { font-weight:900; color:var(--violet); display:flex; gap:4px; align-items:center; cursor:pointer; }
+  @media (max-width:640px){ .choices { grid-template-columns:1fr; } }
+  /* game */
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; align-items:start; }
+  @media (max-width:900px){ .layout { grid-template-columns:1fr; } }
+  #boardWrap { position:relative; width:100%; aspect-ratio:1; border-radius:14px; overflow:hidden; box-shadow:0 6px 22px rgba(43,45,66,.18); background:#fff; }
+  #boardWrap svg { position:absolute; inset:0; width:100%; height:100%; }
+  .token { position:absolute; width:5.2%; height:5.2%; border-radius:50%; border:3px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.35); transform:translate(-50%,-50%); transition:left .22s ease, top .22s ease; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; font-size:clamp(10px,1.3vw,16px); z-index:3; }
+  .token.turn { animation: glow 1s ease-in-out infinite alternate; z-index:4; }
+  @keyframes glow { from { box-shadow:0 0 0 3px rgba(255,183,3,.0), 0 3px 8px rgba(0,0,0,.35); } to { box-shadow:0 0 0 7px rgba(255,183,3,.85), 0 3px 8px rgba(0,0,0,.35); } }
+  .teams .t { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; margin:6px 0; background:#faf6ec; font-weight:800; }
+  .teams .t.on { background:#fff1c2; outline:3px solid var(--gold); }
+  .dot { width:22px; height:22px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.3); flex:none; }
+  .qcard { background:#fff; border:3px solid var(--violet); border-radius:16px; padding:14px; }
+  .qcard .q { font-size:20px; font-weight:900; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; background:#eef4ff; color:var(--ink); border:2px solid #b9c8ee; margin:7px 0; font-size:16px; }
+  .opt:hover:not(:disabled) { background:#dfe9ff; }
+  .opt:disabled { opacity:1; }
+  .opt.right { background:#d8f5e1; border-color:var(--green); }
+  .opt.wrong { background:#fde4e6; border-color:var(--red); }
+  .dice { width:96px; height:96px; border-radius:18px; background:#fff; border:4px solid var(--ink); display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:10px; margin:6px auto; box-shadow:0 5px 0 #2b2d42; }
+  .dice i { width:16px; height:16px; border-radius:50%; background:var(--ink); place-self:center; visibility:hidden; }
+  .dice.roll { animation: shake .12s linear infinite; }
+  @keyframes shake { 0% { transform:rotate(-10deg); } 50% { transform:rotate(10deg) translateY(-4px); } 100% { transform:rotate(-10deg); } }
+  .msg { font-size:18px; font-weight:900; text-align:center; margin:8px 0; min-height:26px; }
+  .confetti { position:fixed; top:-12px; width:10px; height:14px; z-index:50; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(720deg); } }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; } footer a { color:inherit; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <h1>🐍 <span>Snakes</span> &amp; Ladders <span>Quiz</span> 🪜</h1>
+  <p>Answer first, then roll! Type your own question cards.</p>
+  <div class="tabs"><button data-v="play" class="on">▶ Play</button><button data-v="edit">✏️ Make my questions</button><button data-v="help">❓ How to play</button></div>
+</header>
+<main>
+<section id="v-play">
+  <div id="setup" class="card">
+    <h2 id="gTitle"></h2>
+    <p class="muted" id="gInfo"></p>
+    <div class="row"><b>Number of teams:</b>
+      <select id="nTeams"><option>2</option><option selected>3</option><option>4</option></select>
+      <span id="teamNames" class="row"></span>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="go" style="font-size:20px;padding:12px 30px">▶ Start the game</button><button class="ghost" id="snd">🔊 Sound on</button></div>
+  </div>
+  <div id="game" class="layout hidden">
+    <div id="boardWrap"></div>
+    <div>
+      <div class="card teams" id="teams"></div>
+      <div class="card" id="panel"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-edit" class="hidden">
+  <div class="card">
+    <h2>Make my question cards</h2>
+    <p class="muted">Add as many question cards as you like (at least 5). Each card has four choices; tick the correct one. A random unused card is drawn every turn. Saved on this computer only.</p>
+    <div class="row"><b>Game title:</b> <input type="text" id="titleIn" style="flex:1;max-width:520px" placeholder="e.g. English 5 Review"></div>
+    <div id="qList"></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="addQ">➕ Add a question card</button><button id="save">💾 Save my questions</button><span id="msg" style="font-weight:800"></span></div>
+  </div>
+  <div class="card">
+    <h2>Share or back up</h2>
+    <p class="muted">Download your question cards as a file, or open a file from another teacher.</p>
+    <div class="row"><button class="ghost" id="exp">⬇ Download question file</button>
+      <label style="background:#f1ebde;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer">📂 Open a question file<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <button class="red" id="sample">↺ Use the sample questions</button></div>
+  </div>
+</section>
+
+<section id="v-help" class="hidden">
+  <div class="card"><h2>How to play</h2>
+    <ol style="line-height:1.7;font-size:17px">
+      <li>Click <b>Make my questions</b>, type your question cards, and click <b>Save</b>.</li>
+      <li>Choose 2 to 4 teams, type their names, and click <b>Start the game</b>. Everyone starts on square 1.</li>
+      <li>On a team's turn, click <b>Draw a question</b>. The team answers by clicking a choice.</li>
+      <li><b>Correct:</b> the team rolls the dice and its piece moves by itself. <b>Wrong:</b> no roll, next team.</li>
+      <li>Landing at the foot of a ladder climbs it. Landing on a snake's head slides down to its tail.</li>
+      <li>The first team to reach square 100 wins! (A roll that goes past 100 bounces back.)</li>
+    </ol></div>
+</section>
+</main>
+<div class="stripe"></div>
+<footer>Snakes &amp; Ladders Quiz · free for teachers · Built by <a href="https://lupin012266.github.io/">Goldie B. Alaan, RL</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "snakes_ladders_quiz_v1";
+const store = { get(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch(e){ return false; } } };
+const SAMPLE = { title: "Sample Quiz (general knowledge)", teams: ["Team Red", "Team Blue", "Team Green", "Team Yellow"], questions: [
+  { q: "What is the capital city of the Philippines?", c: ["Cebu City", "Manila", "Davao City", "Baguio City"], a: 1 },
+  { q: "How many legs does an insect have?", c: ["4", "6", "8", "10"], a: 1 },
+  { q: "Which is the largest ocean on Earth?", c: ["Atlantic", "Indian", "Pacific", "Arctic"], a: 2 },
+  { q: "What is 9 × 7?", c: ["56", "63", "72", "81"], a: 1 },
+  { q: "Which planet is closest to the sun?", c: ["Mercury", "Venus", "Earth", "Mars"], a: 0 },
+  { q: "What gas do plants take in from the air?", c: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"], a: 2 },
+  { q: "Who is known as the national hero of the Philippines?", c: ["Jose Rizal", "Andres Bonifacio", "Lapu-Lapu", "Emilio Aguinaldo"], a: 0 },
+  { q: "What is the opposite of 'ancient'?", c: ["Old", "Modern", "Broken", "Quiet"], a: 1 },
+  { q: "How many sides does a hexagon have?", c: ["5", "6", "7", "8"], a: 1 },
+  { q: "Water freezes at what temperature in degrees Celsius?", c: ["0", "10", "32", "100"], a: 0 },
+] };
+let DATA = store.get() || JSON.parse(JSON.stringify(SAMPLE));
+const LADDERS = { 4: 14, 9: 31, 21: 42, 28: 56, 51: 67, 72: 91, 80: 99 };
+const SNAKES = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 65, 93: 73, 95: 75, 98: 79 };
+const TCOL = ["#e63946", "#1d70c9", "#2a9d55", "#ffb703"];
+
+function show(v){ ["play","edit","help"].forEach(x => $("v-" + x).classList.toggle("hidden", x !== v)); document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if(v === "edit") renderEd(); if(v === "play") home(); }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- editor ---------- */
+function renderEd(){
+  $("titleIn").value = DATA.title || "";
+  $("qList").innerHTML = DATA.questions.map((it, i) => `<div class="qed"><div class="row" style="justify-content:space-between"><b style="color:var(--violet)">Card ${i + 1}</b><button class="red" data-del="${i}" style="padding:4px 10px">✕ Delete</button></div>
+    <textarea rows="2" style="width:100%;margin-top:6px" data-i="${i}" data-k="q" placeholder="Type the question">${esc(it.q)}</textarea>
+    <div class="choices">${[0,1,2,3].map(k => `<div class="choice"><label title="Correct answer"><input type="radio" name="a${i}" data-i="${i}" data-a="${k}" ${it.a === k ? "checked" : ""}> ${"ABCD"[k]}</label><input type="text" data-i="${i}" data-c="${k}" value="${esc(it.c[k])}" placeholder="Choice ${"ABCD"[k]}"></div>`).join("")}</div></div>`).join("") || `<p class="muted">No question cards yet.</p>`;
+  const L = $("qList");
+  L.querySelectorAll("[data-k]").forEach(el => el.oninput = () => { DATA.questions[+el.dataset.i].q = el.value; dirty(); });
+  L.querySelectorAll("[data-c]").forEach(el => el.oninput = () => { DATA.questions[+el.dataset.i].c[+el.dataset.c] = el.value; dirty(); });
+  L.querySelectorAll("[data-a]").forEach(el => el.onchange = () => { DATA.questions[+el.dataset.i].a = +el.dataset.a; dirty(); });
+  L.querySelectorAll("[data-del]").forEach(el => el.onclick = () => { DATA.questions.splice(+el.dataset.del, 1); renderEd(); dirty(); });
+}
+function dirty(){ $("msg").textContent = "Not saved yet"; $("msg").style.color = "var(--red)"; }
+$("titleIn").oninput = () => { DATA.title = $("titleIn").value; dirty(); };
+$("addQ").onclick = () => { DATA.questions.push({ q: "", c: ["", "", "", ""], a: 0 }); renderEd(); dirty(); };
+function bad(){ if(DATA.questions.length < 5) return "Add at least 5 question cards."; const i = DATA.questions.findIndex(it => !it.q.trim() || it.c.some(c => !String(c).trim())); return i >= 0 ? `Card ${i + 1} is missing the question or a choice.` : ""; }
+$("save").onclick = () => { const b = bad(); if(b){ $("msg").textContent = b; $("msg").style.color = "var(--red)"; return; } $("msg").textContent = store.set(DATA) ? "✅ Saved! Click Play to start." : "Could not save in this browser."; $("msg").style.color = "var(--green)"; };
+$("exp").onclick = () => { const b = new Blob([JSON.stringify({ game: "snakes-ladders-quiz", ...DATA }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (DATA.title || "snakes-ladders-questions").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("imp").onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if(!Array.isArray(d.questions)) throw 0;
+  DATA = { title: String(d.title || "My quiz"), teams: Array.isArray(d.teams) ? d.teams.slice(0, 4).map(String) : SAMPLE.teams.slice(), questions: d.questions.map(x => ({ q: String(x.q || ""), c: [0,1,2,3].map(k => String((x.c || [])[k] || "")), a: [0,1,2,3].includes(x.a) ? x.a : 0 })) };
+  store.set(DATA); renderEd(); $("msg").textContent = "✅ Question file opened and saved."; $("msg").style.color = "var(--green)"; } catch(err){ $("msg").textContent = "That file is not a Snakes & Ladders question file."; $("msg").style.color = "var(--red)"; } }; r.readAsText(f); e.target.value = ""; };
+$("sample").onclick = () => { const b = $("sample"); if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to replace your questions"; setTimeout(() => { delete b.dataset.sure; b.textContent = "↺ Use the sample questions"; }, 3500); return; } delete b.dataset.sure; b.textContent = "↺ Use the sample questions"; DATA = JSON.parse(JSON.stringify(SAMPLE)); store.set(DATA); renderEd(); $("msg").textContent = "Sample questions loaded."; };
+
+/* ---------- board (original drawing) ---------- */
+const S = 1000, CELL = S / 10;
+function pos(n){ const r = Math.floor((n - 1) / 10), c = (n - 1) % 10, col = r % 2 === 0 ? c : 9 - c; return [col * CELL + CELL / 2, S - (r * CELL + CELL / 2)]; }
+function boardSVG(){
+  const pal = ["#ffd6e0", "#fff1b8", "#c9f2d0", "#cde7ff", "#e7d9ff", "#ffe0c2"]; let o = `<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let n = 1; n <= 100; n++){ const [x, y] = pos(n), r = Math.floor((n - 1) / 10), c = (n - 1) % 10; o += `<rect x="${x - CELL / 2}" y="${y - CELL / 2}" width="${CELL}" height="${CELL}" fill="${pal[(r + c) % 6]}" stroke="#fff" stroke-width="3"/>`; }
+  for(const [a, b] of Object.entries(LADDERS)){ const [x1, y1] = pos(+a), [x2, y2] = pos(b), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * 16, ny = dx / L * 16;
+    o += `<g stroke-linecap="round"><line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#7a4a1f" stroke-width="10"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#7a4a1f" stroke-width="10"/><line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#c98a4b" stroke-width="5"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#c98a4b" stroke-width="5"/>`;
+    const rungs = Math.max(3, Math.round(L / 40)); for(let k = 1; k < rungs; k++){ const t = k / rungs, x = x1 + dx * t, y = y1 + dy * t; o += `<line x1="${x + nx}" y1="${y + ny}" x2="${x - nx}" y2="${y - ny}" stroke="#7a4a1f" stroke-width="6"/>`; } o += `</g>`; }
+  const sc = [["#2a9d55", "#9be07a"], ["#e63946", "#ffb3b8"], ["#7b2cbf", "#d8b4fe"], ["#f77f00", "#ffd29d"], ["#0096c7", "#9ae6ff"], ["#d00070", "#ffb3da"], ["#3a5a40", "#a3c9a8"], ["#b5179e", "#f7aef8"]]; let k = 0;
+  for(const [h, t] of Object.entries(SNAKES)){ const [x1, y1] = pos(+h), [x2, y2] = pos(t), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, waves = Math.max(2, Math.round(L / 110)); let d = `M${x1},${y1}`;
+    for(let i = 1; i <= 50; i++){ const tt = i / 50, w = Math.sin(tt * Math.PI * waves) * 28 * (1 - tt * .4); d += ` L${x1 + dx * tt + nx * w},${y1 + dy * tt + ny * w}`; }
+    const [c1, c2] = sc[k++ % sc.length], ang = Math.atan2(dy, dx) * 180 / Math.PI + 180;
+    o += `<path d="${d}" stroke="#1d1d2b" stroke-width="25" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c1}" stroke-width="19" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c2}" stroke-width="5" fill="none" stroke-dasharray="9 14" stroke-linecap="round"/>
+      <g transform="translate(${x1},${y1}) rotate(${ang})"><path d="M19,0 l14,-4 m-14,4 l14,4" stroke="#e63946" stroke-width="3" stroke-linecap="round"/><ellipse rx="21" ry="17" fill="${c1}" stroke="#1d1d2b" stroke-width="3"/><circle cx="6" cy="-7" r="5" fill="#fff"/><circle cx="6" cy="7" r="5" fill="#fff"/><circle cx="8" cy="-7" r="2.5" fill="#1d1d2b"/><circle cx="8" cy="7" r="2.5" fill="#1d1d2b"/></g>`; }
+  for(let n = 1; n <= 100; n++){ const [x, y] = pos(n); o += `<text x="${x - CELL / 2 + 7}" y="${y - CELL / 2 + 24}" font-family="Arial" font-weight="900" font-size="21" fill="#3b3b5c" stroke="#fff" stroke-width="4" paint-order="stroke">${n}</text>`; }
+  o += `<text x="${pos(1)[0]}" y="${pos(1)[1] + 34}" font-family="Arial" font-weight="900" font-size="18" text-anchor="middle" fill="#2a9d55">START</text><text x="${pos(100)[0]}" y="${pos(100)[1] + 34}" font-family="Arial" font-weight="900" font-size="18" text-anchor="middle" fill="#e63946">FINISH</text><text x="${pos(100)[0]}" y="${pos(100)[1] + 8}" font-size="32" text-anchor="middle">🏆</text>`;
+  return o + `</svg>`;
+}
+
+/* ---------- game ---------- */
+let G = null, sound = true, AC = null;
+function tone(f, d, type = "sine", v = .15, w = 0){ if(!sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch(e){} }
+$("snd").onclick = () => { sound = !sound; $("snd").textContent = sound ? "🔊 Sound on" : "🔇 Sound off"; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function teamInputs(){ const n = +$("nTeams").value, names = DATA.teams || SAMPLE.teams; $("teamNames").innerHTML = Array.from({ length: n }, (_, i) => `<span class="dot" style="background:${TCOL[i]}"></span><input type="text" id="tn${i}" value="${esc(names[i] || "Team " + (i + 1))}" style="width:150px">`).join(""); }
+$("nTeams").onchange = teamInputs;
+function home(){ $("gTitle").textContent = DATA.title || "Snakes & Ladders Quiz"; const b = bad(); $("gInfo").textContent = b ? b + " Click “Make my questions”." : `${DATA.questions.length} question cards ready.`; $("go").disabled = !!b; teamInputs(); $("setup").classList.remove("hidden"); $("game").classList.add("hidden"); }
+$("go").onclick = () => { const n = +$("nTeams").value; const names = Array.from({ length: n }, (_, i) => $("tn" + i).value.trim() || "Team " + (i + 1)); DATA.teams = names.concat((DATA.teams || []).slice(n)); store.set(DATA);
+  G = { teams: names.map((nm, i) => ({ nm, pos: 1, col: TCOL[i] })), turn: 0, deck: [], busy: false };
+  $("boardWrap").innerHTML = boardSVG() + G.teams.map((t, i) => `<div class="token" id="tok${i}" style="background:${t.col}">${i + 1}</div>`).join("");
+  $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); G.teams.forEach((_, i) => place(i)); renderTeams(); turnPanel(); };
+function place(i){ const t = G.teams[i], [x, y] = pos(t.pos), same = G.teams.map((u, j) => u.pos === t.pos ? j : -1).filter(j => j >= 0), k = same.indexOf(i), off = (k - (same.length - 1) / 2) * 2.2;
+  const el = $("tok" + i); el.style.left = (x / S * 100 + off) + "%"; el.style.top = (y / S * 100 + (k % 2 ? 1.5 : -1.5) * (same.length > 1 ? 1 : 0)) + "%"; }
+function renderTeams(){ $("teams").innerHTML = G.teams.map((t, i) => `<div class="t ${i === G.turn ? "on" : ""}"><span class="dot" style="background:${t.col}"></span><span style="flex:1">${esc(t.nm)}</span><span>Square ${t.pos}</span></div>`).join("");
+  G.teams.forEach((_, i) => $("tok" + i).classList.toggle("turn", i === G.turn)); }
+function drawCard(){ if(!G.deck.length){ G.deck = DATA.questions.map((_, i) => i); for(let i = G.deck.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]]; } } return G.deck.pop(); }
+function turnPanel(){ const t = G.teams[G.turn];
+  $("panel").innerHTML = `<div class="msg" style="color:${t.col}">${esc(t.nm)}'s turn!</div><p class="muted" style="text-align:center;margin-top:0">Answer the question correctly to earn a dice roll.</p><div class="row" style="justify-content:center"><button id="draw" style="font-size:20px;padding:12px 26px">❓ Draw a question</button></div>`;
+  $("draw").onclick = askQ; }
+function askQ(){ const qi = drawCard(), it = DATA.questions[qi], t = G.teams[G.turn]; tone(660, .12, "triangle", .1);
+  $("panel").innerHTML = `<div class="qcard"><div class="muted" style="color:${t.col};font-weight:900">${esc(t.nm)} answers:</div><div class="q">${esc(it.q)}</div>${it.c.map((c, k) => `<button class="opt" data-k="${k}"><b style="color:var(--violet)">${"ABCD"[k]}.</b> ${esc(c)}</button>`).join("")}</div><div id="after"></div>`;
+  $("panel").querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k; $("panel").querySelectorAll(".opt").forEach(x => x.disabled = true); $("panel").querySelector(`[data-k="${it.a}"]`).classList.add("right");
+    if(k === it.a){ [523, 659, 784].forEach((f, j) => tone(f, .25, "triangle", .14, j * .1));
+      $("after").innerHTML = `<div class="msg" style="color:var(--green)">✔ Correct! Roll the dice!</div><div class="dice" id="dice">${"<i></i>".repeat(9)}</div><div class="row" style="justify-content:center"><button id="roll" style="font-size:20px">🎲 Roll</button></div>`;
+      showFace(1); $("roll").onclick = roll;
+    } else { b.classList.add("wrong"); tone(196, .5, "sawtooth", .1);
+      $("after").innerHTML = `<div class="msg" style="color:var(--red)">✖ Not this time! No roll.</div><div class="row" style="justify-content:center"><button id="nextT">Next team ▶</button></div>`; $("nextT").onclick = nextTurn; }
+  }); }
+const FACES = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function showFace(n){ $("dice").querySelectorAll("i").forEach((d, i) => d.style.visibility = FACES[n].includes(i) ? "visible" : "hidden"); }
+async function roll(){ $("roll").disabled = true; const d = $("dice"); d.classList.add("roll"); for(let k = 0; k < 12; k++){ showFace(1 + Math.floor(Math.random() * 6)); tone(300 + Math.random() * 300, .05, "square", .05); await sleep(70); }
+  const n = 1 + Math.floor(Math.random() * 6); showFace(n); d.classList.remove("roll"); $("roll").outerHTML = `<div class="msg">You rolled ${n}!</div>`; await sleep(500); await move(n); }
+async function move(n){ const i = G.turn, t = G.teams[i]; let target = t.pos + n, bounce = target > 100 ? target - 100 : 0;
+  for(let s = 0; s < n; s++){ t.pos += (t.pos < 100 && !(bounce && t.pos === 100)) ? 1 : -1; if(t.pos > 100) t.pos = 99; place(i); renderTeams(); tone(500 + s * 60, .07, "triangle", .08); await sleep(260); }
+  if(bounce){ t.pos = 100 - bounce; place(i); renderTeams(); }
+  let note = "";
+  if(LADDERS[t.pos]){ note = `🪜 Ladder! Climb up from ${t.pos} to ${LADDERS[t.pos]}!`; await sleep(250); [523, 659, 784, 1047].forEach((f, j) => tone(f, .18, "triangle", .12, j * .08)); t.pos = LADDERS[t.pos]; place(i); renderTeams(); }
+  else if(SNAKES[t.pos]){ note = `🐍 Snake! Slide down from ${t.pos} to ${SNAKES[t.pos]}.`; await sleep(250); [784, 659, 523, 392].forEach((f, j) => tone(f, .2, "sawtooth", .07, j * .09)); t.pos = SNAKES[t.pos]; place(i); renderTeams(); }
+  await sleep(400);
+  if(t.pos === 100) return win(i);
+  $("after").insertAdjacentHTML("beforeend", `${note ? `<div class="msg">${note}</div>` : ""}<div class="row" style="justify-content:center"><button id="nextT">Next team ▶</button></div>`); $("nextT").onclick = nextTurn; }
+function nextTurn(){ G.turn = (G.turn + 1) % G.teams.length; renderTeams(); turnPanel(); }
+function win(i){ const t = G.teams[i]; [523, 659, 784, 1047, 1319].forEach((f, j) => tone(f, .3, "triangle", .16, j * .11));
+  $("panel").innerHTML = `<div style="text-align:center"><div style="font-size:80px">🏆</div><div class="msg" style="font-size:28px;color:${t.col}">${esc(t.nm)} reached 100 and wins!</div><div class="row" style="justify-content:center;margin-top:10px"><button id="again">↺ Play again</button></div></div>`;
+  $("again").onclick = home; const cs = TCOL.concat(["#7b2cbf", "#fff"]);
+  for(let k = 0; k < 110; k++){ const d = document.createElement("div"); d.className = "confetti"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cs[k % cs.length]; d.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); } }
+home();
+</script>
+</body>
+</html>

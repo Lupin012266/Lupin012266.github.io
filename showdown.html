@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Answers Showdown · Make your own team game</title>
+<style>
+  :root { --bg:#3b0a57; --bg2:#561a7e; --tile:#1747a6; --line:#8fc8ff; --gold:#ffc93c; --muted:#e2c9f5; --red:#e5383b; --ink:#2a0640; --green:#2ebd6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:#fff; min-height:100vh;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 30px, transparent 30px 90px), radial-gradient(circle at 50% 0%, #6c1f96, var(--bg) 60%); }
+  .bulbs { height:14px; background: radial-gradient(circle, var(--gold) 4px, transparent 5px) 0 0/28px 14px repeat-x; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { filter:brightness(.55); } }
+  header { text-align:center; padding:12px 12px 2px; }
+  header h1 { margin:2px 0 0; font-family:"Arial Black", Arial, sans-serif; font-size:clamp(30px,5vw,50px); color:var(--gold); text-shadow:0 4px 0 #2a0640; line-height:1; }
+  header .s2 { font-family:"Arial Black", Arial, sans-serif; letter-spacing:.35em; font-size:clamp(16px,2.6vw,24px); }
+  .tabs { display:flex; gap:8px; justify-content:center; margin:12px 0 0; flex-wrap:wrap; }
+  .tabs button { background:rgba(255,255,255,.12); color:#fff; }
+  .tabs button.on { background:var(--gold); color:var(--ink); }
+  main { max-width:1180px; margin:0 auto; padding:8px 14px 40px; }
+  .card { background:rgba(34,3,52,.85); border:2px solid rgba(255,201,60,.5); border-radius:16px; padding:16px 18px; margin:12px 0; }
+  button { font:inherit; font-weight:800; border:none; border-radius:12px; padding:10px 16px; cursor:pointer; background:var(--gold); color:var(--ink); }
+  button.ghost { background:rgba(255,255,255,.14); color:#fff; }
+  button.red { background:rgba(229,56,59,.25); color:#ffb3b5; }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=text], input[type=number], textarea { font:inherit; padding:9px 11px; border-radius:10px; border:1.5px solid #7a3fa3; background:#24053a; color:#fff; }
+  input:focus, textarea:focus { outline:none; border-color:var(--gold); }
+  .muted { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .hidden { display:none !important; }
+  h2 { margin:0 0 8px; font-family:"Arial Black", Arial, sans-serif; color:var(--gold); font-size:22px; }
+  .red-ed { border:1px solid #6b2f91; border-radius:12px; padding:12px; margin:10px 0; background:rgba(86,26,126,.45); }
+  .ans { display:grid; grid-template-columns: 26px 1fr 90px; gap:8px; align-items:center; margin:6px 0; }
+  /* game */
+  .scores { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:stretch; }
+  .team { background:var(--tile); border:3px solid var(--line); border-radius:16px; text-align:center; padding:8px; transition:.2s; }
+  .team.on { border-color:var(--gold); box-shadow:0 0 18px rgba(255,201,60,.7); }
+  .team .nm { font-weight:900; font-size:18px; color:var(--gold); }
+  .team .sc { font-family:"Arial Black", Arial, sans-serif; font-size:44px; }
+  .bank { background:#220334; border:3px solid var(--gold); border-radius:16px; text-align:center; padding:8px 18px; min-width:140px; }
+  .bank .sc { font-family:"Arial Black", Arial, sans-serif; font-size:40px; color:var(--gold); }
+  .q { background:#fff; color:var(--ink); border:4px solid var(--gold); border-radius:18px; text-align:center; font-size:clamp(20px,2.8vw,30px); font-weight:900; padding:14px; margin:14px 0; }
+  .board { background:#220334; border:4px solid var(--gold); border-radius:22px; padding:14px; display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:column; gap:12px; }
+  @media (max-width:700px){ .board { grid-template-columns:1fr; grid-auto-flow:row; } .scores { grid-template-columns:1fr 1fr; } .bank { grid-column:1 / -1; order:-1; } }
+  .tile { position:relative; height:74px; perspective:800px; cursor:pointer; }
+  .tile .in { position:absolute; inset:0; transition: transform .6s; transform-style:preserve-3d; }
+  .tile.open .in { transform: rotateX(180deg); }
+  .tile .f, .tile .b { position:absolute; inset:0; backface-visibility:hidden; border-radius:10px; display:flex; align-items:center; }
+  .tile .f { background:linear-gradient(#3a72e6,#1f4fbf); border:3px solid var(--gold); justify-content:center; font-family:"Arial Black", Arial, sans-serif; font-size:38px; }
+  .tile .b { transform: rotateX(180deg); background:var(--tile); border:3px solid var(--line); justify-content:space-between; }
+  .tile .b span { padding:0 14px; font-weight:900; font-size:clamp(15px,1.8vw,21px); text-transform:uppercase; }
+  .tile .b strong { background:#0e2f75; height:100%; min-width:80px; display:flex; align-items:center; justify-content:center; font-family:"Arial Black", Arial, sans-serif; font-size:30px; color:var(--gold); border-left:3px solid var(--line); border-radius:0 8px 8px 0; }
+  .tile.empty { cursor:default; } .tile.empty .f { background:#2b0a40; border-color:#4b1d6b; font-size:0; }
+  .strikes { display:flex; gap:10px; align-items:center; }
+  .strike { width:58px; height:58px; border-radius:12px; border:3px solid #7a3fa3; display:flex; align-items:center; justify-content:center; font-family:"Arial Black", Arial, sans-serif; font-size:40px; color:transparent; background:#2b0a40; }
+  .strike.on { color:#fff; background:var(--red); border-color:#fff; }
+  #bigX { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:40; }
+  #bigX span { font-family:"Arial Black", Arial, sans-serif; color:var(--red); font-size:min(40vw,360px); text-shadow:0 0 0 #fff, 0 10px 40px rgba(0,0,0,.6); -webkit-text-stroke:10px #fff; animation: pop .9s ease forwards; }
+  @keyframes pop { 0% { transform:scale(.3); opacity:0; } 25% { transform:scale(1.1); opacity:1; } 75% { opacity:1; } 100% { transform:scale(1); opacity:0; } }
+  .confetti { position:fixed; top:-12px; width:10px; height:14px; z-index:50; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(720deg); } }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; } footer a { color:inherit; }
+</style>
+</head>
+<body>
+<div class="bulbs"></div>
+<header>
+  <h1>TOP ANSWERS</h1><div class="s2">SHOWDOWN</div>
+  <div class="tabs"><button data-v="play" class="on">▶ Play</button><button data-v="edit">✏️ Make my rounds</button><button data-v="help">❓ How to play</button></div>
+</header>
+<main>
+<section id="v-play">
+  <div id="start" class="card" style="text-align:center">
+    <h2 id="gTitle" style="font-size:30px"></h2>
+    <p class="muted" id="gInfo"></p>
+    <div class="row" style="justify-content:center"><b>Team names:</b> <input type="text" id="t1" style="width:200px"> <b>vs</b> <input type="text" id="t2" style="width:200px"></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button id="go" style="font-size:22px;padding:14px 34px">▶ Start the show</button><button class="ghost" id="snd">🔊 Sound on</button></div>
+  </div>
+  <div id="game" class="hidden">
+    <div class="scores">
+      <div class="team" id="team0"><div class="nm" id="n0"></div><div class="sc" id="s0">0</div><div class="row" style="justify-content:center"><button class="ghost" data-ctrl="0" style="padding:4px 10px;font-size:13px">Give control</button></div></div>
+      <div class="bank"><div class="muted">ROUND <span id="rNum"></span> POINTS</div><div class="sc" id="bank">0</div></div>
+      <div class="team" id="team1"><div class="nm" id="n1"></div><div class="sc" id="s1">0</div><div class="row" style="justify-content:center"><button class="ghost" data-ctrl="1" style="padding:4px 10px;font-size:13px">Give control</button></div></div>
+    </div>
+    <div class="q" id="qText"></div>
+    <div class="board" id="board"></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <div class="strikes"><b style="color:var(--muted)">STRIKES</b><div class="strike" id="x0">X</div><div class="strike" id="x1">X</div><div class="strike" id="x2">X</div><button class="red" id="wrong" style="font-size:18px">✖ Wrong answer</button></div>
+      <div class="row">
+        <button id="award0">Give points to <span id="a0"></span></button>
+        <button id="award1">Give points to <span id="a1"></span></button>
+        <button class="ghost" id="revealAll">Show all answers</button>
+        <button class="ghost" id="nextR">Next round ▶</button>
+      </div>
+    </div>
+    <p class="muted">Click a numbered tile when its answer is said. Click “✖ Wrong answer” for a strike. At the end of the round, give the round points to the team that won them.</p>
+  </div>
+  <div id="final" class="card hidden" style="text-align:center">
+    <div style="font-size:90px">🏆</div><h2 style="font-size:40px" id="winTxt"></h2><p id="finalScores" style="font-size:22px;font-weight:800"></p>
+    <button id="again">↺ Play again</button>
+  </div>
+</section>
+
+<section id="v-edit" class="hidden">
+  <div class="card">
+    <h2>Make my rounds</h2>
+    <p class="muted">Each round has one question and up to 8 top answers with points. Put the most popular answer first. Saved on this computer only.</p>
+    <div class="row"><b>Game title:</b> <input type="text" id="titleIn" style="flex:1;max-width:520px" placeholder="e.g. Filipino 8 Showdown"></div>
+    <div id="rList"></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="addR">➕ Add a round</button><button id="save">💾 Save my rounds</button><span id="msg" style="font-weight:800"></span></div>
+  </div>
+  <div class="card">
+    <h2>Share or back up</h2>
+    <p class="muted">Download your rounds as a file to keep, or give it to another teacher to open here.</p>
+    <div class="row"><button class="ghost" id="exp">⬇ Download rounds file</button>
+      <label style="background:rgba(255,255,255,.14);padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer">📂 Open a rounds file<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <button class="red" id="sample">↺ Use the sample rounds</button></div>
+  </div>
+</section>
+
+<section id="v-help" class="hidden">
+  <div class="card"><h2>How to play</h2>
+    <ol style="line-height:1.7;font-size:17px">
+      <li>Click <b>Make my rounds</b>. For each round, type a question like “Name a fruit that is yellow” and its top answers with points. Click <b>Save</b>.</li>
+      <li>Form two teams, type their names, and click <b>Start the show</b>.</li>
+      <li>One player from each team faces off. The first to give an answer on the board wins control for their team. Click <b>Give control</b>.</li>
+      <li>The team in control guesses the hidden answers. Click a tile when its answer is said. Each wrong guess is a strike.</li>
+      <li>After 3 strikes, the other team gets one chance to steal. Give the round points to the winning team.</li>
+      <li>After the last round, the team with more points wins the Showdown!</li>
+    </ol></div>
+</section>
+</main>
+<div id="bigX" class="hidden"><span>X</span></div>
+<div class="bulbs"></div>
+<footer>Top Answers Showdown · free for teachers · Built by <a href="https://lupin012266.github.io/">Goldie B. Alaan, RL</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "top_answers_showdown_v1";
+const store = { get(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch(e){ return false; } } };
+const SAMPLE = { title: "Sample Showdown", teams: ["Team Araw", "Team Buwan"], rounds: [
+  { q: "Name a fruit that is yellow.", a: [["Banana", 38], ["Mango", 30], ["Pineapple", 14], ["Lemon", 10], ["Jackfruit (langka)", 8]] },
+  { q: "Name something you bring to school every day.", a: [["Bag", 30], ["Notebook", 24], ["Pen or pencil", 20], ["Water bottle", 14], ["Snacks or baon", 8], ["Umbrella", 4]] },
+  { q: "Name a job that helps people in the community.", a: [["Doctor or nurse", 32], ["Teacher", 26], ["Police officer", 18], ["Firefighter", 14], ["Barangay health worker", 10]] },
+] };
+let DATA = store.get() || JSON.parse(JSON.stringify(SAMPLE));
+if(!DATA.teams) DATA.teams = ["Team 1", "Team 2"];
+
+function show(v){ ["play","edit","help"].forEach(x => $("v-" + x).classList.toggle("hidden", x !== v)); document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if(v === "edit") renderEd(); if(v === "play") home(); }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- editor ---------- */
+function renderEd(){
+  $("titleIn").value = DATA.title || "";
+  $("rList").innerHTML = DATA.rounds.map((r, i) => `<div class="red-ed"><div class="row" style="justify-content:space-between"><b style="color:var(--gold)">Round ${i + 1}</b><button class="red" data-delr="${i}" style="padding:4px 10px">✕ Delete round</button></div>
+    <textarea rows="2" style="width:100%;margin-top:6px" data-q="${i}" placeholder="Question, e.g. Name a fruit that is yellow.">${esc(r.q)}</textarea>
+    ${r.a.map(([t, p], k) => `<div class="ans"><b style="color:var(--gold)">${k + 1}</b><input type="text" data-r="${i}" data-k="${k}" value="${esc(t)}" placeholder="Answer"><input type="number" min="0" data-r="${i}" data-p="${k}" value="${p}" placeholder="Points"></div>`).join("")}
+    <div class="row"><button class="ghost" data-adda="${i}" style="padding:5px 12px" ${r.a.length >= 8 ? "disabled" : ""}>➕ Answer</button><button class="ghost" data-dela="${i}" style="padding:5px 12px" ${r.a.length <= 2 ? "disabled" : ""}>➖ Remove last answer</button></div></div>`).join("") || `<p class="muted">No rounds yet.</p>`;
+  const R = $("rList");
+  R.querySelectorAll("[data-q]").forEach(el => el.oninput = () => { DATA.rounds[+el.dataset.q].q = el.value; dirty(); });
+  R.querySelectorAll("[data-k]").forEach(el => el.oninput = () => { DATA.rounds[+el.dataset.r].a[+el.dataset.k][0] = el.value; dirty(); });
+  R.querySelectorAll("[data-p]").forEach(el => el.oninput = () => { DATA.rounds[+el.dataset.r].a[+el.dataset.p][1] = Math.max(0, +el.value || 0); dirty(); });
+  R.querySelectorAll("[data-adda]").forEach(el => el.onclick = () => { DATA.rounds[+el.dataset.adda].a.push(["", 0]); renderEd(); dirty(); });
+  R.querySelectorAll("[data-dela]").forEach(el => el.onclick = () => { DATA.rounds[+el.dataset.dela].a.pop(); renderEd(); dirty(); });
+  R.querySelectorAll("[data-delr]").forEach(el => el.onclick = () => { DATA.rounds.splice(+el.dataset.delr, 1); renderEd(); dirty(); });
+}
+function dirty(){ $("msg").textContent = "Not saved yet"; $("msg").style.color = "#ffb3b5"; }
+$("titleIn").oninput = () => { DATA.title = $("titleIn").value; dirty(); };
+$("addR").onclick = () => { DATA.rounds.push({ q: "", a: [["", 0], ["", 0], ["", 0], ["", 0], ["", 0]] }); renderEd(); dirty(); };
+function bad(){ for(let i = 0; i < DATA.rounds.length; i++){ const r = DATA.rounds[i]; if(!r.q.trim()) return `Round ${i + 1} has no question.`; if(r.a.some(([t]) => !String(t).trim())) return `Round ${i + 1} has an empty answer.`; } return DATA.rounds.length ? "" : "Add at least one round."; }
+$("save").onclick = () => { const b = bad(); if(b){ $("msg").textContent = b; $("msg").style.color = "#ffb3b5"; return; } $("msg").textContent = store.set(DATA) ? "✅ Saved! Click Play to start." : "Could not save in this browser."; $("msg").style.color = "#7cf0a8"; };
+$("exp").onclick = () => { const b = new Blob([JSON.stringify({ game: "top-answers-showdown", ...DATA }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (DATA.title || "showdown-rounds").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("imp").onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if(!Array.isArray(d.rounds)) throw 0;
+  DATA = { title: String(d.title || "My Showdown"), teams: Array.isArray(d.teams) ? d.teams.slice(0, 2).map(String) : ["Team 1", "Team 2"], rounds: d.rounds.map(x => ({ q: String(x.q || ""), a: (x.a || []).slice(0, 8).map(([t, p]) => [String(t || ""), Math.max(0, +p || 0)]) })) };
+  store.set(DATA); renderEd(); $("msg").textContent = "✅ Rounds file opened and saved."; $("msg").style.color = "#7cf0a8"; } catch(err){ $("msg").textContent = "That file is not a Showdown rounds file."; $("msg").style.color = "#ffb3b5"; } }; r.readAsText(f); e.target.value = ""; };
+$("sample").onclick = () => { const b = $("sample"); if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to replace your rounds"; setTimeout(() => { delete b.dataset.sure; b.textContent = "↺ Use the sample rounds"; }, 3500); return; } delete b.dataset.sure; b.textContent = "↺ Use the sample rounds"; DATA = JSON.parse(JSON.stringify(SAMPLE)); store.set(DATA); renderEd(); $("msg").textContent = "Sample rounds loaded."; };
+
+/* ---------- game ---------- */
+let G = null, sound = true, AC = null;
+function tone(f, d, type = "sine", v = .15, w = 0){ if(!sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch(e){} }
+const ding = () => { tone(988, .25, "triangle", .18); tone(1319, .35, "triangle", .14, .12); };
+const buzz = () => { tone(110, .7, "sawtooth", .2); tone(117, .7, "square", .1); };
+$("snd").onclick = () => { sound = !sound; $("snd").textContent = sound ? "🔊 Sound on" : "🔇 Sound off"; };
+function home(){ $("gTitle").textContent = DATA.title || "Top Answers Showdown"; $("gInfo").textContent = DATA.rounds.length ? `${DATA.rounds.length} round${DATA.rounds.length > 1 ? "s" : ""}` : "No rounds yet. Click “Make my rounds”.";
+  $("t1").value = DATA.teams[0]; $("t2").value = DATA.teams[1]; $("go").disabled = !!bad(); $("start").classList.remove("hidden"); $("game").classList.add("hidden"); $("final").classList.add("hidden"); }
+$("go").onclick = () => { DATA.teams = [$("t1").value.trim() || "Team 1", $("t2").value.trim() || "Team 2"]; store.set(DATA);
+  G = { r: 0, score: [0, 0], ctrl: -1 }; $("n0").textContent = $("a0").textContent = DATA.teams[0]; $("n1").textContent = $("a1").textContent = DATA.teams[1];
+  $("start").classList.add("hidden"); $("game").classList.remove("hidden"); round(); };
+function round(){
+  const r = DATA.rounds[G.r]; G.open = new Set(); G.bank = 0; G.x = 0; G.awarded = false; G.ctrl = -1;
+  $("rNum").textContent = `${G.r + 1}/${DATA.rounds.length}`; $("qText").textContent = r.q; $("bank").textContent = 0;
+  const slots = Math.max(4, r.a.length + (r.a.length % 2)), half = slots / 2;
+  $("board").style.gridTemplateRows = `repeat(${half}, auto)`;
+  $("board").innerHTML = Array.from({ length: slots }, (_, k) => k < r.a.length
+    ? `<div class="tile" data-k="${k}"><div class="in"><div class="f">${k + 1}</div><div class="b"><span>${esc(r.a[k][0])}</span><strong>${r.a[k][1]}</strong></div></div></div>`
+    : `<div class="tile empty"><div class="in"><div class="f"></div></div></div>`).join("");
+  $("board").querySelectorAll(".tile[data-k]").forEach(t => t.onclick = () => openTile(+t.dataset.k));
+  [0, 1, 2].forEach(k => $("x" + k).classList.remove("on")); paint();
+  $("nextR").textContent = G.r < DATA.rounds.length - 1 ? "Next round ▶" : "Final scores 🏆";
+}
+function openTile(k, quiet){ if(G.open.has(k)) return; G.open.add(k); $("board").querySelector(`[data-k="${k}"]`).classList.add("open");
+  if(!G.awarded){ G.bank += DATA.rounds[G.r].a[k][1]; $("bank").textContent = G.bank; } if(!quiet) ding(); }
+function paint(){ [0, 1].forEach(t => { $("s" + t).textContent = G.score[t]; $("team" + t).classList.toggle("on", G.ctrl === t); $("award" + t).disabled = G.awarded || G.bank === 0; }); }
+document.querySelectorAll("[data-ctrl]").forEach(b => b.onclick = () => { G.ctrl = +b.dataset.ctrl; paint(); tone(660, .15, "square", .08); });
+$("wrong").onclick = () => { if(G.x < 3){ $("x" + G.x).classList.add("on"); G.x++; } buzz(); $("bigX").classList.remove("hidden"); const sp = $("bigX").firstElementChild; sp.textContent = "X".repeat(Math.max(1, G.x)); sp.style.animation = "none"; void sp.offsetWidth; sp.style.animation = ""; setTimeout(() => $("bigX").classList.add("hidden"), 950); };
+[0, 1].forEach(t => $("award" + t).onclick = () => { if(G.awarded) return; G.score[t] += G.bank; G.awarded = true; G.ctrl = t; paint(); [523, 659, 784].forEach((f, k) => tone(f, .25, "triangle", .15, k * .1)); });
+$("revealAll").onclick = () => { DATA.rounds[G.r].a.forEach((_, k) => openTile(k, true)); tone(784, .3, "triangle", .12); };
+$("nextR").onclick = () => { if(G.r < DATA.rounds.length - 1){ G.r++; round(); } else finish(); };
+function finish(){ $("game").classList.add("hidden"); $("final").classList.remove("hidden"); const [a, b] = G.score, T = DATA.teams;
+  $("winTxt").textContent = a === b ? "IT'S A TIE!" : `${a > b ? T[0] : T[1]} WINS THE SHOWDOWN!`; $("finalScores").textContent = `${T[0]}: ${a}  ·  ${T[1]}: ${b}`;
+  [523, 659, 784, 1047].forEach((f, k) => tone(f, .3, "triangle", .16, k * .11)); const cs = ["#ffc93c","#2ebd6b","#8fc8ff","#e5383b","#fff","#c77dff"];
+  for(let i = 0; i < 110; i++){ const d = document.createElement("div"); d.className = "confetti"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cs[i % cs.length]; d.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); } }
+$("again").onclick = home;
+home();
+</script>
+</body>
+</html>
