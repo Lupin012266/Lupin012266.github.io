@@ -93,7 +93,7 @@
     <h2>How the voyage works</h2>
     <p>Each student sails a ship with a secret ship name. The better the grades, the closer the ship gets to <b>Graduation Island</b> and the higher its rank. Ships below the passing line sail in a storm until their grades improve.</p>
     <div class="legend" id="legendHome"></div>
-    <p class="muted">Grade = Major exams 35% + Progressive assignments 30% (quizzes, oral recitation, assignments) + Performance tasks 25% + Attendance 10%, following the MMACI grading system.</p>
+    <p class="muted">Grade = Major exams 35% + Progressive assignments 30% (quizzes, oral recitation, assignments) + Performance tasks 25% + Attendance 10%.</p>
   </div>
 </section>
 
@@ -124,7 +124,7 @@
       <button id="tLogin">Log in</button>
     </div>
     <p class="err" id="tErr"></p>
-    <p class="muted">No class yet? Click <b>New class</b> above. You need the faculty code from the program chair.</p>
+    <p class="muted">No class yet? Click <b>New class</b> above. It is free for all teachers.</p>
   </div>
 
   <div id="tPanel" class="hidden">
@@ -182,9 +182,8 @@
 <section id="v-create" class="hidden">
   <div class="card">
     <h2>Create a new class voyage</h2>
-    <p class="muted">For MMACI faculty. Ask the program chair for the faculty code.</p>
+    <p class="muted">Free for all teachers. Choose a class code and your own password.</p>
     <div style="display:grid;gap:10px;max-width:520px">
-      <input id="cFaculty" type="password" placeholder="Faculty code">
       <input id="cCode" placeholder="Class code (small letters, numbers, dashes), e.g. eng101-bsmt1a">
       <input id="cTitle" placeholder="Class title, e.g. English 101 · BSMT 1-A">
       <input id="cTeacher" placeholder="Your name, e.g. Juan Dela Cruz">
@@ -208,7 +207,7 @@
 
 <div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
 </main>
-<footer>Voyage to Graduation Island · made for Merchant Marine Academy of Caraga, Inc. faculty<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
+<footer>Voyage to Graduation Island · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="color:inherit;font-weight:600">Goldie B. Alaan, RL</a></footer>
 
 <script>
 const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
@@ -521,9 +520,9 @@ $("cGo").onclick = async () => {
   if($("cPass").value !== $("cPass2").value){ $("cErr").textContent = "The two passwords are not the same."; return; }
   $("cGo").disabled = true;
   try {
-    const r = await rpc("voyage_create_class", {p_faculty_code: $("cFaculty").value, p_class: $("cCode").value, p_title: $("cTitle").value, p_teacher: $("cTeacher").value, p_password: $("cPass").value});
+    const r = await rpc("voyage_create_class", {p_faculty_code: "", p_class: $("cCode").value, p_title: $("cTitle").value, p_teacher: $("cTeacher").value, p_password: $("cPass").value});
     $("cOk").textContent = "✅ Class created! Opening your teacher page…";
-    const p = $("cPass").value; ["cFaculty","cPass","cPass2"].forEach(id => $(id).value = "");
+    const p = $("cPass").value; ["cPass","cPass2"].forEach(id => $(id).value = "");
     $("tCode").value = r.class; await tLogin(r.class, p);
   } catch(e){ $("cErr").textContent = e.message; }
   $("cGo").disabled = false;
