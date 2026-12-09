@@ -41,6 +41,8 @@
   .boat svg { flex:none; }
   #finish { position:absolute; top:0; bottom:0; width:14px; background:repeating-linear-gradient(#fff 0 10px,#111 10px 20px); opacity:.85; }
   #count { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:min(30vw,180px); font-weight:900; color:#fff; text-shadow:0 6px 24px rgba(0,0,0,.4); pointer-events:none; }
+  .fn { color:#fff; font-weight:800; text-shadow:0 1px 3px #0b2545, 0 0 2px #0b2545; background:rgba(11,37,69,.45); padding:1px 8px; border-radius:999px; }
+  .lead .fn { background:#ffd166; color:#0b2545; text-shadow:none; }
   .wake { position:absolute; right:100%; top:50%; height:4px; width:40px; transform:translateY(-50%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.7)); border-radius:4px; }
   /* winner */
   .modal { position:fixed; inset:0; background:rgba(5,20,40,.65); display:flex; align-items:center; justify-content:center; padding:16px; z-index:30; }
@@ -147,6 +149,8 @@ function renderHist(){
   $("hist").innerHTML = CALLED.map(n => `<li>${esc(n)}</li>`).join("");
   $("histEmpty").classList.toggle("hidden", CALLED.length > 0);
 }
+// first name: "Ana Cruz" -> Ana; "Cruz, Ana Marie" -> Ana
+function firstName(n){ const s = n.includes(",") ? n.split(",")[1].trim() : n.trim(); return s.split(/\s+/)[0] || n; }
 function laneH(n){ return n <= 8 ? 64 : n <= 16 ? 46 : n <= 28 ? 34 : 26; }
 function boatSVG(c, s){ return `<svg width="${s*1.15}" height="${s}" viewBox="-24 -48 48 56"><line x1="0" y1="-6" x2="0" y2="-44" stroke="#5b3a1e" stroke-width="2.4"/><path d="M2,-44 l11,4 l-11,4z" fill="${c}"/>
   <path d="M2,-40 Q20,-24 2,-9 z" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M-2,-36 Q-15,-22 -2,-10 z" fill="#fff" stroke="${c}" stroke-width="2"/>
@@ -157,19 +161,20 @@ function renderTrack(){
   const W = $("track").clientWidth, nw = Math.round(W < 500 ? W * .42 : Math.min(230, Math.max(110, W * .24)));
   $("track").style.setProperty("--nw", nw + "px");
   const fs = h >= 46 ? (W < 500 ? 13 : 17) : h >= 34 ? (W < 500 ? 12 : 15) : (W < 500 ? 11 : 13);
-  $("lanes").innerHTML = list.length ? list.map((name, i) => `<div class="lane" id="l${i}" style="height:${h}px"><div class="lname" style="font-size:${fs}px" title="${esc(name)}"><span>${esc(name)}</span></div><div class="water"><div class="boat" id="b${i}">${boatSVG(COLORS[i % COLORS.length], Math.min(44, h - 6))}</div></div></div>`).join("")
+  $("lanes").innerHTML = list.length ? list.map((name, i) => `<div class="lane" id="l${i}" style="height:${h}px"><div class="lname" style="font-size:${fs}px" title="${esc(name)}"><span>${esc(name)}</span></div><div class="water"><div class="boat" id="b${i}"><span class="fn" style="font-size:${fs}px">${esc(firstName(name))}</span>${boatSVG(COLORS[i % COLORS.length], Math.min(44, h - 6))}</div></div></div>`).join("")
     : `<div class="lane" style="height:120px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px">${NAMES.length ? "Everyone has been called! Click “Bring back everyone”." : "Add the students' names above, then click “Use these names”."}</div>`;
   BOATS = list.map((name, i) => ({name, el: $("b" + i), lane: $("l" + i)}));
+  BOATS.forEach(b => b.w = b.el.offsetWidth);
   BOATW = Math.min(44, h - 6) * 1.15;
   layoutLines(nw);
-  BOATS.forEach(b => b.el.style.transform = `translate(${START}px,-50%)`);
+  BOATS.forEach(b => { b.span = Math.max(20, FIN - b.w); b.el.style.transform = `translate(${START}px,-50%)`; });
   $("go").disabled = list.length < 1;
   $("raceInfo").textContent = list.length ? `${list.length} ship${list.length > 1 ? "s" : ""} ready` : "";
 }
 let START = 6, FIN = 600, BOATW = 40;
 function layoutLines(nw){
   const W = $("track").clientWidth, waterW = W - nw;
-  START = 6; FIN = waterW - 16 - BOATW;          // boat's left edge when its bow touches the finish
+  START = 4; FIN = waterW - 16;                  // the ship's bow touches the finish line here
   $("finish").style.left = (W - 16) + "px";
 }
 function renderAll(){ renderChips(); renderHist(); renderTrack(); }
@@ -223,18 +228,18 @@ async function race(){
   BOATS.forEach((b, i) => { b.T = i === win ? D : D * (1.06 + rnd() * .3); b.p = makeProfile(b.T); });
   for(const c of ["3","2","1"]){ $("count").textContent = c; tone(660, .15, "square", .08); await sleep(700); }
   $("count").textContent = "GO!"; horn(); setTimeout(() => $("count").textContent = "", 600);
-  const span = FIN - START, t0 = performance.now();
+  const t0 = performance.now();
   await new Promise(done => {
     function frame(now){
       const t = (now - t0) / 1000; let lead = null, best = -1;
       BOATS.forEach(b => { const x = b.p(t); b.x = x; if(x > best){ best = x; lead = b; } });
-      BOATS.forEach(b => { const px = START + b.x * span; b.el.style.transform = `translate(${px}px,-50%)`; b.lane.classList.toggle("lead", b === lead); });
+      BOATS.forEach(b => { const px = START + b.x * (b.span - START); b.el.style.transform = `translate(${px}px,-50%)`; b.lane.classList.toggle("lead", b === lead); });
       if(t < D) requestAnimationFrame(frame); else done();
     }
     requestAnimationFrame(frame);
   });
   const w = BOATS[win];
-  w.el.style.transform = `translate(${START + span}px,-50%)`; BOATS.forEach(b => b.lane.classList.toggle("lead", b === w));
+  w.el.style.transform = `translate(${w.span}px,-50%)`; BOATS.forEach(b => b.lane.classList.toggle("lead", b === w));
   fanfare(); confetti();
   CALLED.push(w.name); save(); renderChips(); renderHist();
   await sleep(500);
