@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Legends · Battle quiz game</title>
+<style>
+  :root { --bg:#0d1030; --panel:#161b4a; --gold:#ffd166; --blue:#3a86ff; --red:#ef476f; --muted:#aab2e6; --green:#2ebd6b; --ink:#0d1030; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:#fff; min-height:100vh;
+    background:
+      radial-gradient(circle at 0% 40%, rgba(58,134,255,.28), transparent 38%), radial-gradient(circle at 100% 40%, rgba(239,71,111,.28), transparent 38%),
+      repeating-linear-gradient(60deg, rgba(255,255,255,.025) 0 2px, transparent 2px 40px), repeating-linear-gradient(-60deg, rgba(255,255,255,.025) 0 2px, transparent 2px 40px),
+      linear-gradient(#070a1f, #0f1438 60%, #070a1f); }
+  .frame { border:2px solid transparent; border-radius:14px; background: linear-gradient(#121741, #0b0f2c) padding-box, linear-gradient(135deg, #ffe7a3, #b8862b 40%, #ffd166 60%, #7a5418) border-box; }
+  .emblem { width:150px; height:150px; margin:0 auto; filter: drop-shadow(0 0 22px rgba(255,209,102,.55)); animation: float 3s ease-in-out infinite alternate; }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+  .logo { font-family:"Arial Black", Arial, sans-serif; font-size:clamp(34px,7vw,72px); line-height:.95; letter-spacing:.02em;
+    background: linear-gradient(#fff8dc, #ffd166 45%, #b8862b 55%, #ffe7a3); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 4px 0 #3a2508) drop-shadow(0 0 18px rgba(255,209,102,.35)); }
+  .logo small { display:block; font-size:.38em; letter-spacing:.5em; margin-top:6px; }
+  .role { display:inline-block; font-size:10px; font-weight:900; letter-spacing:.08em; padding:2px 7px; border-radius:999px; background:#2b3170; color:#cfd6ff; margin-top:3px; }
+  .hcell { width:112px !important; padding:8px 4px 6px !important; background:linear-gradient(#1c2259, #10143a) !important; border:2px solid #2c3478 !important; transition:.15s; }
+  .hcell:hover { transform: translateY(-3px); border-color:#ffd166 !important; }
+  .hcell.sel { border-color:#ffd166 !important; box-shadow: 0 0 16px rgba(255,209,102,.6); background:linear-gradient(#3a2f12, #1a1530) !important; }
+  .hcell .hn { font-size:13px; font-weight:900; } .hcell .ht { font-size:10px; color:var(--muted); line-height:1.2; }
+  .topbar { position:absolute; left:0; right:0; top:0; z-index:6; display:grid; grid-template-columns:1fr auto 1fr; gap:8px; padding:8px 10px; background:linear-gradient(rgba(5,7,25,.85), rgba(5,7,25,0)); pointer-events:none; }
+  .tb { display:flex; align-items:center; gap:8px; font-weight:900; font-size:clamp(11px,1.4vw,15px); }
+  .tb.r { justify-content:flex-end; text-align:right; }
+  .hpbar { width:clamp(70px,12vw,150px); height:12px; border-radius:6px; background:#1b1f45; border:2px solid #000; overflow:hidden; }
+  .hpbar i { display:block; height:100%; transition: width .5s; }
+  .clock { background:rgba(5,7,25,.9); border:2px solid #b8862b; border-radius:10px; padding:2px 14px; text-align:center; font-weight:900; font-size:13px; color:#ffd166; }
+  .feed { position:absolute; right:10px; top:56px; z-index:6; display:flex; flex-direction:column; gap:5px; align-items:flex-end; pointer-events:none; }
+  .feed div { background:rgba(5,7,25,.85); border-left:4px solid #ffd166; padding:4px 10px; border-radius:6px; font-size:13px; font-weight:800; animation: slidein .3s ease; }
+  @keyframes slidein { from { transform: translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+  #titleScreen { text-align:center; padding:30px 16px; }
+  header { text-align:center; padding:14px 12px 0; }
+  header .tag { letter-spacing:.2em; font-size:12px; color:var(--gold); font-weight:800; }
+  header h1 { margin:2px 0; }
+  header p { margin:0; color:var(--muted); }
+  .tabs { display:flex; gap:8px; justify-content:center; margin:10px 0 0; flex-wrap:wrap; }
+  .tabs button { background:rgba(255,255,255,.1); color:#fff; }
+  .tabs button.on { background:var(--gold); color:var(--ink); }
+  main { max-width:1200px; margin:0 auto; padding:8px 14px 40px; }
+  .card { border:2px solid transparent; border-radius:16px; padding:16px 18px; margin:12px 0; background: linear-gradient(rgba(18,23,65,.95), rgba(11,15,44,.95)) padding-box, linear-gradient(135deg, #ffe7a3, #b8862b 40%, #ffd166 60%, #7a5418) border-box; }
+  button.gold3d { background: linear-gradient(#ffe7a3, #ffd166 45%, #c8932e); color:#2a1a04; box-shadow: 0 4px 0 #7a5418, 0 0 18px rgba(255,209,102,.4); text-transform:uppercase; letter-spacing:.06em; }
+  button { font:inherit; font-weight:800; border:none; border-radius:12px; padding:10px 16px; cursor:pointer; background:var(--gold); color:var(--ink); }
+  button.ghost { background:rgba(255,255,255,.12); color:#fff; }
+  button.red { background:rgba(239,71,111,.2); color:#ffb3c4; }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=text], textarea { font:inherit; padding:9px 11px; border-radius:10px; border:1.5px solid #3a4294; background:#0b0f2c; color:#fff; }
+  input:focus, textarea:focus { outline:none; border-color:var(--gold); }
+  .muted { color:var(--muted); font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .hidden { display:none !important; }
+  h2 { margin:0 0 8px; font-family:"Arial Black", Arial, sans-serif; color:var(--gold); font-size:22px; }
+  .qed { border:1px solid #2f3780; border-radius:12px; padding:12px; margin:10px 0; background:rgba(27,33,92,.6); }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .choice { display:flex; gap:8px; align-items:center; } .choice input[type=text] { flex:1; }
+  .choice label { font-weight:900; color:var(--gold); display:flex; gap:4px; align-items:center; cursor:pointer; }
+  @media (max-width:640px){ .choices { grid-template-columns:1fr; } }
+  /* hero picker */
+  .pick { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .pick { grid-template-columns:1fr; } }
+  .side { border-radius:14px; padding:12px; }
+  .side.b { background:rgba(58,134,255,.15); border:2px solid var(--blue); } .side.r { background:rgba(239,71,111,.15); border:2px solid var(--red); }
+  .heroes { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .hcell { width:78px; text-align:center; background:rgba(255,255,255,.06); border:2px solid transparent; border-radius:10px; padding:4px 2px; cursor:pointer; font-size:11px; font-weight:800; }
+  .hcell.sel { border-color:var(--gold); background:rgba(255,209,102,.18); }
+  .hcell svg { display:block; margin:0 auto; }
+  /* arena */
+  #arena { position:relative; width:100%; aspect-ratio: 16 / 7.2; border-radius:16px; overflow:hidden; border:3px solid #b8862b; box-shadow: 0 0 0 2px #000, 0 10px 40px rgba(0,0,0,.6); }
+  #arena > svg { position:absolute; inset:0; width:100%; height:100%; }
+  .hero-on { position:absolute; transform:translate(-50%,-100%); transition: left .35s ease, top .35s ease; z-index:3; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+  .hero-on .bobber { animation: idle 1.4s ease-in-out infinite alternate; }
+  @keyframes idle { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  .hero-on.turn::after { content:"▼"; position:absolute; left:50%; top:-26px; transform:translateX(-50%); color:var(--gold); font-size:22px; animation: idle .6s ease-in-out infinite alternate; }
+  .hero-on.flip svg { transform: scaleX(-1); }
+  .tw { cursor:default; }
+  .tw.target { cursor:pointer; animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { filter: drop-shadow(0 0 0 #ffd166); } to { filter: drop-shadow(0 0 14px #ffd166); } }
+  .bolt { position:absolute; width:26px; height:26px; border-radius:50%; z-index:5; pointer-events:none; transform:translate(-50%,-50%); }
+  .boom { position:absolute; z-index:6; pointer-events:none; transform:translate(-50%,-50%); font-size:58px; animation: boom .7s ease-out forwards; }
+  @keyframes boom { from { transform:translate(-50%,-50%) scale(.3); opacity:1; } to { transform:translate(-50%,-50%) scale(1.8); opacity:0; } }
+  .shout { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); z-index:7; font-family:"Arial Black", Arial, sans-serif; font-size:clamp(26px,5vw,54px); color:#fff; text-shadow:0 0 18px var(--gold), 0 4px 0 #000; pointer-events:none; animation: shout 1.6s ease forwards; white-space:nowrap; }
+  @keyframes shout { 0% { opacity:0; transform:translate(-50%,-50%) scale(.5); } 15% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-60%) scale(1); } }
+  .hud { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:10px 0; }
+  .tcard { border-radius:14px; padding:8px 12px; font-weight:900; display:flex; justify-content:space-between; align-items:center; }
+  .tcard.b { background:rgba(58,134,255,.2); border:2px solid var(--blue); } .tcard.r { background:rgba(239,71,111,.2); border:2px solid var(--red); }
+  .tcard.on { box-shadow:0 0 18px rgba(255,209,102,.8); border-color:var(--gold); }
+  .qcard { background:var(--panel); border:2.5px solid var(--gold); border-radius:16px; padding:14px; }
+  .qcard .q { font-size:clamp(18px,2.3vw,24px); font-weight:900; margin:4px 0 10px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px){ .opts { grid-template-columns:1fr; } .hud { grid-template-columns:1fr 1fr; } .hud .mid { grid-column:1 / -1; order:-1; } }
+  .opt { text-align:left; background:#202868; color:#fff; border:2px solid #4b55b5; font-size:17px; min-height:54px; }
+  .opt:hover:not(:disabled) { border-color:var(--gold); }
+  .opt:disabled { opacity:1; }
+  .opt.right { background:#1e7a48; border-color:var(--green); } .opt.wrong { background:#8a2440; border-color:var(--red); }
+  .timer { font-family:"Arial Black", Arial, sans-serif; font-size:26px; color:var(--gold); }
+  .msg { font-size:19px; font-weight:900; text-align:center; margin:8px 0; }
+  #victory { position:fixed; inset:0; background:rgba(5,6,25,.82); z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; }
+  #victory .box { text-align:center; animation: shout 0s; }
+  .confetti { position:fixed; top:-12px; width:10px; height:14px; z-index:50; pointer-events:none; animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(720deg); } }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; } footer a { color:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="logo" style="font-size:clamp(26px,4.5vw,44px)">CLASSROOM LEGENDS<small>BATTLE QUIZ</small></h1>
+  <div class="tabs"><button data-v="play" class="on">▶ Play</button><button data-v="edit">✏️ Make my questions</button><button data-v="help">❓ How to play</button></div>
+</header>
+<main>
+<section id="v-play">
+  <div id="titleScreen" class="card">
+    <svg class="emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#7a5418"/></linearGradient>
+  <linearGradient id="eb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a86ff"/><stop offset=".5" stop-color="#1b2366"/><stop offset="1" stop-color="#ef476f"/></linearGradient></defs>
+  <path d="M100,8 L178,38 Q176,128 100,192 Q24,128 22,38z" fill="url(#eg)" stroke="#3a2508" stroke-width="5"/>
+  <path d="M100,24 L164,48 Q160,122 100,174 Q40,122 36,48z" fill="url(#eb)" stroke="#ffe7a3" stroke-width="3"/>
+  <path d="M60,92 Q80,82 98,92 L98,140 Q80,130 60,140z" fill="#fff" stroke="#3a2508" stroke-width="3"/><path d="M140,92 Q120,82 102,92 L102,140 Q120,130 140,140z" fill="#f4f1de" stroke="#3a2508" stroke-width="3"/>
+  <path d="M100,30 L106,82 L100,92 L94,82z" fill="#e8edf5" stroke="#3a2508" stroke-width="3"/><rect x="84" y="80" width="32" height="7" rx="3" fill="#ffd166" stroke="#3a2508" stroke-width="2.5"/>
+  <path d="M100,150 l5,10 l11,1 l-8,7 l3,11 l-11,-6 l-11,6 l3,-11 l-8,-7 l11,-1z" fill="#ffd166" stroke="#3a2508" stroke-width="2"/></svg>
+    <div class="logo" style="margin-top:10px">CLASSROOM<br>LEGENDS<small>BATTLE QUIZ</small></div>
+    <p class="muted" style="font-size:16px;margin:14px 0 18px">Answer right to attack! Destroy the enemy towers and core to win.</p>
+    <button class="gold3d" id="toSelect" style="font-size:22px;padding:14px 40px">▶ Start</button>
+    <p class="muted" id="tsInfo" style="margin-top:12px"></p>
+  </div>
+  <div id="setup" class="card hidden">
+    <h2 id="gTitle" style="text-align:center;letter-spacing:.06em">CHOOSE YOUR HERO</h2><p class="muted" id="gInfo" style="text-align:center"></p>
+    <div class="pick">
+      <div class="side b"><div class="row"><b style="color:#9cc2ff">⚔ BLUE TEAM</b><input type="text" id="tn0" style="flex:1"></div><div class="muted" style="margin-top:6px">Choose your hero:</div><div class="heroes" id="pick0"></div></div>
+      <div class="side r"><div class="row"><b style="color:#ff9fb6">⚔ RED TEAM</b><input type="text" id="tn1" style="flex:1"></div><div class="muted" style="margin-top:6px">Choose your hero:</div><div class="heroes" id="pick1"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:center"><button id="go" class="gold3d" style="font-size:22px;padding:14px 34px">🔒 Lock in &amp; battle</button><button class="ghost" id="snd">🔊 Sound on</button></div>
+  </div>
+  <div id="game" class="hidden">
+    <div id="arena"></div>
+    <div class="hud">
+      <div class="tcard b" id="tc0"></div>
+      <div class="mid" style="text-align:center"><div class="muted">TURN</div><div style="font-weight:900;font-size:20px" id="turnName"></div></div>
+      <div class="tcard r" id="tc1"></div>
+    </div>
+    <div id="panel"></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="ghost" id="quit" style="padding:6px 12px">⌂ Quit battle</button></div>
+  </div>
+</section>
+
+<section id="v-edit" class="hidden">
+  <div class="card">
+    <h2>Make my questions</h2>
+    <p class="muted">Add your own questions (at least 6). Each has four choices; tick the correct one. A random question is drawn every turn. Saved on this computer only.</p>
+    <div class="row"><b>Game title:</b> <input type="text" id="titleIn" style="flex:1;max-width:520px" placeholder="e.g. Araling Panlipunan 9 Battle"></div>
+    <div id="qList"></div>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="addQ">➕ Add a question</button><button id="save">💾 Save my questions</button><span id="msg" style="font-weight:800"></span></div>
+  </div>
+  <div class="card">
+    <h2>Share or back up</h2>
+    <p class="muted">Download your questions as a file, or open a file from another teacher.</p>
+    <div class="row"><button class="ghost" id="exp">⬇ Download question file</button>
+      <label style="background:rgba(255,255,255,.12);padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer">📂 Open a question file<input type="file" id="imp" accept=".json,application/json" hidden></label>
+      <button class="red" id="sample">↺ Use the sample questions</button></div>
+  </div>
+</section>
+
+<section id="v-help" class="hidden">
+  <div class="card"><h2>How to play</h2>
+    <ol style="line-height:1.7;font-size:17px">
+      <li>Click <b>Make my questions</b>, type your questions, and click <b>Save</b>.</li>
+      <li>Form two teams. Each team types its name and picks a hero, then click <b>Enter the arena</b>.</li>
+      <li>On your turn, click <b>Draw a question</b>. You have 30 seconds to answer.</li>
+      <li><b>Correct:</b> your hero attacks! Click an enemy tower to destroy it. When all 3 enemy towers are down, attack the <b>core</b> (it takes 3 hits).</li>
+      <li><b>Wrong or time is up:</b> the other team may <b>steal</b> the question for a free attack.</li>
+      <li>The first team to destroy the enemy core wins the battle!</li>
+    </ol></div>
+</section>
+</main>
+<div id="victory" class="hidden"></div>
+<footer>Classroom Legends · free for teachers · original heroes and artwork · Built by <a href="https://lupin012266.github.io/">Goldie B. Alaan, RL</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Original hero portraits for Hero Dash (designed for this page; not based on any game's characters)
+const HERO_LIST = [
+  {name:"Kaelith", title:"Keeper of the dawn", bg:["#ffb347","#8c1c13"], ring:"#ffd166", skin:"#f2c9a5", eye:"#2b6cb0", armor:"#e9b949", hairB:"", glow:false},
+  {name:"Vorrak", title:"Breaker of storms", bg:["#3a6ea5","#0d1b2a"], ring:"#7df9ff", skin:"#86a17a", eye:"#ffe14d", armor:"#4a3b2f", glow:true},
+  {name:"Dalisay", title:"Pearl of the deep tide", bg:["#4fd1c5","#0b3c5d"], ring:"#9ff3ea", skin:"#c98d62", eye:"#1fb5a8", armor:"#2c8c99", glow:false},
+  {name:"Ignar", title:"Flame of the forge", bg:["#ff7b29","#2b0b0b"], ring:"#ff9f43", skin:"#efc39f", eye:"#ff7b00", armor:"#7a1f1f", glow:true},
+  {name:"Sable", title:"Blade of the moon", bg:["#5a6b9a","#0b0f24"], ring:"#cfd8ff", skin:"#e9d3c3", eye:"#c9d6ff", armor:"#1e2440", glow:true},
+  {name:"Talon", title:"Hawk-eyed ranger", bg:["#7bc47f","#123d22"], ring:"#c6f6a8", skin:"#d9a679", eye:"#2f855a", armor:"#3d5a2a", glow:false},
+  {name:"Bato", title:"Stone colossus", bg:["#c8a165","#3b2a17"], ring:"#f6d28b", skin:"#8b8176", eye:"#5ef2ff", armor:"#6b5d4f", glow:true},
+  {name:"Liora", title:"Bloom of mercy", bg:["#d4f5a0","#2f6b3a"], ring:"#fff3a8", skin:"#f3d2b6", eye:"#38a169", armor:"#f4f1e6", glow:false},
+  {name:"Kidlat", title:"Thunder of the islands", bg:["#9f7aea","#1a0f3d"], ring:"#ffe066", skin:"#b97e55", eye:"#ffd23f", armor:"#9c6b30", glow:true},
+  {name:"Umbra", title:"Shade of the void", bg:["#6b3fa0","#07020f"], ring:"#c77dff", skin:"#5b5466", eye:"#d68bff", armor:"#2a1840", glow:true},
+  {name:"Rook", title:"Iron sentinel", bg:["#8fb3d9","#1c2b3a"], ring:"#e2ecf5", skin:"#9aa9b8", eye:"#ff3b3b", armor:"#566573", glow:true},
+  {name:"Bagwis", title:"Wings of the haribon", bg:["#87ceeb","#1f4e79"], ring:"#f6e05e", skin:"#b8865b", eye:"#b7791f", armor:"#a0522d", glow:false}
+];
+
+function heroPortrait(i, size, uid, rawArt){
+  const h = HERO_LIST[i % HERO_LIST.length], id = "h" + uid;
+  const st = 'stroke="#140a24" stroke-width="1.6" stroke-linejoin="round"';
+  const bg = `<defs><radialGradient id="${id}g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${h.bg[0]}"/><stop offset="1" stop-color="${h.bg[1]}"/></radialGradient>
+    <clipPath id="${id}c"><circle cx="50" cy="50" r="46"/></clipPath>
+    <filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}g)"/>`;
+  const shoulders = (c, extra = "") => `<path d="M8,100 Q12,76 34,72 L50,78 L66,72 Q88,76 92,100Z" fill="${c}" ${st}/>
+    <path d="M14,86 Q16,72 32,70 Q30,80 22,90Z" fill="${c}" ${st} opacity=".95"/><path d="M86,86 Q84,72 68,70 Q70,80 78,90Z" fill="${c}" ${st} opacity=".95"/>${extra}`;
+  const neck = `<path d="M43,66 h14 v10 h-14z" fill="${h.skin}" ${st}/>`;
+  const face = (rx = 16, ry = 19) => `<ellipse cx="50" cy="51" rx="${rx}" ry="${ry}" fill="${h.skin}" ${st}/>`;
+  const eyes = (y = 52) => `<g ${h.glow ? `filter="url(#${id}f)"` : ""}><path d="M39,${y} q4,-3.6 8,0 q-4,2.6 -8,0z" fill="#fff"/><path d="M53,${y} q4,-3.6 8,0 q-4,2.6 -8,0z" fill="#fff"/>
+    <circle cx="43.3" cy="${y - .5}" r="2" fill="${h.eye}"/><circle cx="56.7" cy="${y - .5}" r="2" fill="${h.eye}"/></g>
+    <path d="M38,${y - 5} l9,1.6" stroke="#140a24" stroke-width="2" stroke-linecap="round"/><path d="M62,${y - 5} l-9,1.6" stroke="#140a24" stroke-width="2" stroke-linecap="round"/>`;
+  const mouth = `<path d="M46,63 q4,1.6 8,0" stroke="#140a24" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M50,55 l-1.5,4 h3" stroke="#140a24" stroke-width="1" fill="none" opacity=".5"/>`;
+  let art = "";
+  switch(h.name){
+    case "Kaelith": art = shoulders(h.armor, `<circle cx="50" cy="86" r="6" fill="#fff3c4" ${st}/>`) + neck + face() + eyes() + mouth +
+      `<path d="M31,56 Q28,26 50,23 Q72,26 69,56 L64,58 Q64,37 50,36 Q36,37 36,58Z" fill="${h.armor}" ${st}/><path d="M48,36 h4 v10 h-4z" fill="#c9971c" ${st}/>
+       <g fill="#fff3c4" ${st}><path d="M50,6 l3,12 h-6z"/><path d="M36,10 l7,10 l-5,2z"/><path d="M64,10 l-7,10 l5,2z"/></g><circle cx="50" cy="22" r="5" fill="#ffd166" ${st}/>`; break;
+    case "Vorrak": art = shoulders(h.armor, `<g fill="#cfd8dc" ${st}><path d="M20,74 l-6,-10 l10,4z"/><path d="M80,74 l6,-10 l-10,4z"/></g>`) + neck + face(19, 19) + eyes(50) +
+      `<path d="M42,62 q8,4 16,0" stroke="#140a24" stroke-width="2" fill="none"/><g fill="#fffbe6" ${st}><path d="M43,63 l1,-6 l3,5z"/><path d="M57,63 l-1,-6 l-3,5z"/></g>
+       <path d="M42,30 Q50,12 58,30 Q54,34 50,33 Q46,34 42,30z" fill="#1d1d1d" ${st}/><path d="M60,44 l4,10" stroke="#5c2a2a" stroke-width="1.6"/>
+       <path d="M80,12 l-8,14 h6 l-6,14" stroke="#7df9ff" stroke-width="2.4" fill="none" filter="url(#${id}f)"/>`; break;
+    case "Dalisay": art = `<path d="M30,40 Q20,70 16,96 L84,96 Q80,70 70,40 Q60,26 50,27 Q40,26 30,40z" fill="#22b3a6" ${st}/>` + shoulders(h.armor, `<path d="M30,84 q6,-6 12,0 q6,-6 12,0 q6,-6 12,0" stroke="#9ff3ea" stroke-width="2" fill="none"/>`) + neck + face() + eyes() + mouth +
+      `<path d="M33,48 Q34,30 50,29 Q66,30 67,48 Q60,38 50,40 Q40,38 33,48z" fill="#2fd1c2" ${st}/><g fill="#fff" ${st}><circle cx="40" cy="30" r="2.6"/><circle cx="50" cy="26" r="3.2"/><circle cx="60" cy="30" r="2.6"/></g>
+       <circle cx="34" cy="60" r="2.2" fill="#fff" ${st}/><g fill="#fff" opacity=".5"><circle cx="18" cy="36" r="2"/><circle cx="82" cy="28" r="2.6"/><circle cx="86" cy="44" r="1.5"/></g>`; break;
+    case "Ignar": art = shoulders(h.armor, `<path d="M40,84 l10,-8 l10,8 l-10,8z" fill="#ff9f43" ${st}/>`) + neck + face() + eyes() + mouth +
+      `<path d="M32,46 L28,24 L38,32 L40,14 L48,28 L54,10 L58,28 L66,16 L66,32 L74,26 L68,46 Q60,36 50,37 Q40,36 32,46z" fill="#ff6a00" ${st}/><path d="M38,40 L42,26 L48,34 L54,22 L58,34 L64,28 L62,40 Q56,36 50,37 Q44,36 38,40z" fill="#ffd166"/>
+       <g fill="#ffb347" filter="url(#${id}f)"><circle cx="20" cy="40" r="1.8"/><circle cx="80" cy="56" r="1.6"/><circle cx="76" cy="30" r="1.4"/></g>`; break;
+    case "Sable": art = `<path d="M24,96 Q22,50 30,34 Q50,14 70,34 Q78,50 76,96z" fill="#1e2440" ${st}/>` + shoulders(h.armor) + neck + face() + eyes() +
+      `<path d="M34,56 Q50,62 66,56 L64,66 Q50,74 36,66z" fill="#0f1326" ${st}/><path d="M34,45 Q50,39 66,45 L66,41 Q50,35 34,41z" fill="#3b4a7a" ${st}/>
+       <path d="M47,41 a4,4 0 1 0 6,-1 a3,3 0 1 1 -6,1z" fill="#cfd8ff"/><path d="M32,40 Q36,28 50,27 Q64,28 68,40 Q60,30 50,31 Q40,30 32,40z" fill="#2b3358" ${st}/>
+       <path d="M80,14 a8,8 0 1 0 6,12 a6,6 0 1 1 -6,-12z" fill="#e6ecff" opacity=".85"/>`; break;
+    case "Talon": art = `<path d="M26,96 Q24,52 32,36 Q50,18 68,36 Q76,52 74,96z" fill="#2f5d2a" ${st}/>` + shoulders(h.armor, `<path d="M22,74 L74,100" stroke="#6b4423" stroke-width="5"/>`) + neck + face() + eyes() + mouth +
+      `<path d="M34,46 Q38,36 50,35 Q62,36 66,46 Q58,40 50,42 Q42,40 34,46z" fill="#6b4423" ${st}/><path d="M33,44 Q34,28 50,26 Q66,28 67,44 Q60,32 50,32 Q40,32 33,44z" fill="#3d7a36" ${st}/>
+       <path d="M66,34 Q80,20 82,8 Q72,18 64,30z" fill="#f6e7c1" ${st}/><path d="M66,32 L80,12" stroke="#a0522d" stroke-width="1"/>`; break;
+    case "Bato": art = shoulders(h.armor, `<path d="M18,80 l8,-8 l8,6z M66,78 l8,-6 l8,8z" fill="#8b8176" ${st}/>`) +
+      `<path d="M30,40 L40,26 L60,24 L72,38 L70,62 L58,72 L42,72 L30,62z" fill="#8b8176" ${st}/><path d="M40,26 L46,40 L60,24 M30,62 L44,58 L42,72 M72,38 L60,46 L70,62" stroke="#5b5148" stroke-width="1.4" fill="none"/>
+       <g filter="url(#${id}f)"><path d="M38,50 l8,-2 l-1,5 l-7,0z" fill="${h.eye}"/><path d="M62,50 l-8,-2 l1,5 l7,0z" fill="${h.eye}"/></g><path d="M44,64 h12" stroke="#3b332c" stroke-width="2.4"/>
+       <path d="M34,32 q6,-4 10,0 q-4,3 -10,0z M58,28 q6,-3 9,2 q-5,1 -9,-2z" fill="#5a8f3e"/><path d="M48,20 l4,-10 l4,10 l-4,4z" fill="#5ef2ff" ${st} filter="url(#${id}f)"/>`; break;
+    case "Liora": art = `<path d="M30,44 Q20,74 22,96 L78,96 Q80,74 70,44z" fill="#a0703a" ${st}/>` + shoulders(h.armor, `<path d="M38,78 q12,8 24,0" stroke="#7bc47f" stroke-width="3" fill="none"/>`) + neck + face() + eyes() +
+      `<path d="M46,63 q4,2.6 8,0" stroke="#140a24" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M33,48 Q34,30 50,29 Q66,30 67,48 Q60,36 48,38 Q40,40 33,48z" fill="#b07d42" ${st}/>
+       <g ${st}><path d="M34,32 q-6,-6 0,-10 q4,4 0,10z" fill="#48bb78"/><path d="M66,32 q6,-6 0,-10 q-4,4 0,10z" fill="#48bb78"/><path d="M44,27 q-2,-8 6,-8 q0,6 -6,8z" fill="#68d391"/><path d="M56,27 q2,-8 -6,-8 q0,6 6,8z" fill="#68d391"/></g>
+       <g fill="#fff" ${st}><circle cx="40" cy="28" r="2.6"/><circle cx="60" cy="28" r="2.6"/></g><circle cx="40" cy="28" r="1" fill="#f6e05e"/><circle cx="60" cy="28" r="1" fill="#f6e05e"/>
+       <g fill="#fff3a8" opacity=".9"><path d="M18,30 l1.5,4 l4,1.5 l-4,1.5 l-1.5,4 l-1.5,-4 l-4,-1.5 l4,-1.5z"/><path d="M82,50 l1,3 l3,1 l-3,1 l-1,3 l-1,-3 l-3,-1 l3,-1z"/></g>`; break;
+    case "Kidlat": art = shoulders(h.armor, `<path d="M36,74 L50,96 L64,74" stroke="#ffd23f" stroke-width="2" fill="none"/>`) + neck + face() + eyes() + mouth +
+      `<path d="M32,46 L30,30 L38,34 L38,22 L46,30 L50,16 L54,30 L62,22 L62,34 L70,30 L68,46 Q60,38 50,38 Q40,38 32,46z" fill="#111" ${st}/><path d="M33,42 Q50,36 67,42 L67,46 Q50,40 33,46z" fill="#d62828" ${st}/>
+       <path d="M33,44 L22,52 L26,44 L18,46z" fill="#d62828" ${st}/><path d="M60,56 l3,3 l-2,1 l3,3" stroke="#ffd23f" stroke-width="1.4" fill="none"/>
+       <path d="M84,18 l-7,12 h5 l-5,12" stroke="#ffe066" stroke-width="2.4" fill="none" filter="url(#${id}f)"/>`; break;
+    case "Umbra": art = `<path d="M18,96 Q16,48 30,30 Q50,8 70,30 Q84,48 82,96z" fill="#1a0b2e" ${st}/>` + shoulders(h.armor, `<circle cx="50" cy="86" r="5" fill="#c77dff" filter="url(#${id}f)"/>`) +
+      `<ellipse cx="50" cy="53" rx="15" ry="18" fill="#0d0618"/>` + `<g filter="url(#${id}f)"><path d="M40,52 q4,-3 8,0 q-4,2 -8,0z M52,52 q4,-3 8,0 q-4,2 -8,0z" fill="${h.eye}"/></g>
+       <path d="M32,50 Q32,24 50,22 Q68,24 68,50 Q62,32 50,32 Q38,32 32,50z" fill="#2a1840" ${st}/><g fill="#fff"><circle cx="40" cy="28" r=".9"/><circle cx="58" cy="26" r="1.1"/><circle cx="64" cy="36" r=".8"/><circle cx="36" cy="38" r=".7"/></g>
+       <g fill="#c77dff" opacity=".8" filter="url(#${id}f)"><circle cx="18" cy="30" r="2"/><circle cx="84" cy="62" r="1.6"/></g>`; break;
+    case "Rook": art = shoulders(h.armor, `<path d="M30,82 h40" stroke="#ff3b3b" stroke-width="2" filter="url(#${id}f)"/><g fill="#7f8c99" ${st}><rect x="12" y="74" width="16" height="10" rx="3"/><rect x="72" y="74" width="16" height="10" rx="3"/></g>`) +
+      `<path d="M44,66 h12 v10 h-12z" fill="#7f8c99" ${st}/><path d="M32,52 Q32,26 50,24 Q68,26 68,52 L66,64 Q50,74 34,64z" fill="#9aa9b8" ${st}/><path d="M36,46 h28 l-2,10 h-24z" fill="#1c2b3a" ${st}/>
+       <path d="M39,51 h22" stroke="${h.eye}" stroke-width="3" stroke-linecap="round" filter="url(#${id}f)"/><path d="M50,24 v-12" stroke="#140a24" stroke-width="2"/><circle cx="50" cy="11" r="3" fill="#ff3b3b" filter="url(#${id}f)"/>
+       <path d="M42,62 h16 M44,66 h12" stroke="#566573" stroke-width="1.4"/>`; break;
+    default: art = `<g ${st}><path d="M50,30 L22,8 L30,30z" fill="#7b4a2a"/><path d="M50,30 L78,8 L70,30z" fill="#7b4a2a"/><path d="M50,30 L14,22 L28,36z" fill="#fff"/><path d="M50,30 L86,22 L72,36z" fill="#fff"/><path d="M50,30 L36,4 L40,30z" fill="#a0522d"/><path d="M50,30 L64,4 L60,30z" fill="#a0522d"/></g>` +
+      shoulders(h.armor, `<path d="M30,84 l20,-6 l20,6" stroke="#f6e05e" stroke-width="2.4" fill="none"/>`) + neck + face() + eyes() + mouth +
+      `<path d="M33,46 Q34,32 50,31 Q66,32 67,46 Q58,38 50,40 Q42,38 33,46z" fill="#2b1d14" ${st}/><path d="M33,40 Q50,33 67,40 L67,44 Q50,37 33,44z" fill="#f6e05e" ${st}/>
+       <path d="M38,58 l5,0 M57,58 l5,0" stroke="#e53e3e" stroke-width="1.8"/>`;
+  }
+  if(rawArt) return {art, filter: `<filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`};
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${h.name}, ${h.title}">${bg}<g clip-path="url(#${id}c)">${art}</g>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="${h.ring}" stroke-width="4"/><circle cx="50" cy="50" r="48.5" fill="none" stroke="#140a24" stroke-width="1.6"/></svg>`;
+}
+
+// full-body hero: the portrait's head and shoulders on top, then a body, swinging arms and walking legs
+const BODY = {Kaelith:["#e9b949","#fff3c4","#8c5a12"], Vorrak:["#4a3b2f","#86a17a","#2a1f18"], Dalisay:["#2c8c99","#9ff3ea","#0b3c5d"], Ignar:["#7a1f1f","#ff9f43","#2b0b0b"],
+  Sable:["#1e2440","#3b4a7a","#0b0f24"], Talon:["#3d5a2a","#a0703a","#2a1a0e"], Bato:["#6b5d4f","#8b8176","#3b2a17"], Liora:["#f4f1e6","#7bc47f","#8a6a3a"],
+  Kidlat:["#9c6b30","#d62828","#2a1a0e"], Umbra:["#2a1840","#c77dff","#07020f"], Rook:["#566573","#9aa9b8","#1c2b3a"], Bagwis:["#a0522d","#f6e05e","#3b2412"]};
+function heroFigure(i, height, uid){
+  const h = HERO_LIST[i % HERO_LIST.length], id = "h" + uid, p = heroPortrait(i, 0, uid, true), b = BODY[h.name];
+  const st = 'stroke="#140a24" stroke-width="2" stroke-linejoin="round"';
+  const skin = h.name === "Bato" ? "#8b8176" : h.name === "Rook" ? "#9aa9b8" : h.name === "Umbra" ? "#2a1840" : h.skin;
+  const arm = (x, cls) => `<g class="${cls}" style="transform-origin:${x}px 78px"><path d="M${x - 5},76 h10 v20 h-10z" fill="${b[0]}" ${st}/><circle cx="${x}" cy="99" r="5" fill="${skin}" ${st}/></g>`;
+  const leg = (x, cls) => `<g class="${cls}" style="transform-origin:${x}px 104px"><path d="M${x - 6},102 h12 v22 h-12z" fill="${b[2]}" ${st}/><path d="M${x - 8},122 h17 q3,0 3,4 v4 h-20z" fill="#2a1a10" ${st}/></g>`;
+  return `<svg class="hero" width="${Math.round(height * .78)}" height="${height}" viewBox="0 -4 100 140" role="img" aria-label="${h.name}, ${h.title}" overflow="visible">
+    <defs>${p.filter}<clipPath id="${id}top"><rect x="-10" y="-20" width="120" height="98"/></clipPath></defs>
+    <ellipse cx="50" cy="132" rx="26" ry="5" fill="#000" opacity=".3"/>
+    ${leg(42, "legB")}${arm(24, "armB")}
+    <path d="M28,74 h44 l-3,32 h-38z" fill="${b[0]}" ${st}/><path d="M31,96 h38 v7 h-38z" fill="${b[1]}" ${st}/><path d="M44,80 l6,8 l6,-8" stroke="${b[1]}" stroke-width="3" fill="none"/>
+    ${leg(58, "legF")}
+    <g clip-path="url(#${id}top)">${p.art}</g>
+    ${arm(76, "armF")}
+  </svg>`;
+}
+
+const KEY = "classroom_legends_v1";
+const store = { get(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }, set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch(e){ return false; } } };
+const SAMPLE = { title: "Sample Battle (general knowledge)", teams: ["Team Araw", "Team Buwan"], heroes: [8, 3], questions: [
+  { q: "What is the capital city of the Philippines?", c: ["Cebu City", "Manila", "Davao City", "Baguio City"], a: 1 },
+  { q: "How many continents are there on Earth?", c: ["5", "6", "7", "8"], a: 2 },
+  { q: "What is the largest planet in our solar system?", c: ["Earth", "Saturn", "Jupiter", "Neptune"], a: 2 },
+  { q: "What do bees make?", c: ["Milk", "Honey", "Silk", "Wax paper"], a: 1 },
+  { q: "What is 15 + 27?", c: ["32", "42", "52", "41"], a: 1 },
+  { q: "Which is the national bird of the Philippines?", c: ["Maya", "Philippine eagle", "Kalaw", "Tarictic"], a: 1 },
+  { q: "What is the main gas in the air we breathe?", c: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], a: 2 },
+  { q: "Which word is a noun?", c: ["Run", "Happy", "Teacher", "Quickly"], a: 2 },
+  { q: "How many minutes are in one hour?", c: ["30", "60", "90", "100"], a: 1 },
+  { q: "Which organ pumps blood through the body?", c: ["Lungs", "Brain", "Heart", "Liver"], a: 2 },
+] };
+let DATA = store.get() || JSON.parse(JSON.stringify(SAMPLE));
+if(!DATA.heroes) DATA.heroes = [8, 3]; if(!DATA.teams) DATA.teams = ["Blue Team", "Red Team"];
+
+function show(v){ ["play","edit","help"].forEach(x => $("v-" + x).classList.toggle("hidden", x !== v)); document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); if(v === "edit") renderEd(); if(v === "play") home(); }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- editor ---------- */
+function renderEd(){
+  $("titleIn").value = DATA.title || "";
+  $("qList").innerHTML = DATA.questions.map((it, i) => `<div class="qed"><div class="row" style="justify-content:space-between"><b style="color:var(--gold)">Question ${i + 1}</b><button class="red" data-del="${i}" style="padding:4px 10px">✕ Delete</button></div>
+    <textarea rows="2" style="width:100%;margin-top:6px" data-i="${i}" data-k="q" placeholder="Type the question">${esc(it.q)}</textarea>
+    <div class="choices">${[0,1,2,3].map(k => `<div class="choice"><label title="Correct answer"><input type="radio" name="a${i}" data-i="${i}" data-a="${k}" ${it.a === k ? "checked" : ""}> ${"ABCD"[k]}</label><input type="text" data-i="${i}" data-c="${k}" value="${esc(it.c[k])}" placeholder="Choice ${"ABCD"[k]}"></div>`).join("")}</div></div>`).join("") || `<p class="muted">No questions yet.</p>`;
+  const L = $("qList");
+  L.querySelectorAll("[data-k]").forEach(el => el.oninput = () => { DATA.questions[+el.dataset.i].q = el.value; dirty(); });
+  L.querySelectorAll("[data-c]").forEach(el => el.oninput = () => { DATA.questions[+el.dataset.i].c[+el.dataset.c] = el.value; dirty(); });
+  L.querySelectorAll("[data-a]").forEach(el => el.onchange = () => { DATA.questions[+el.dataset.i].a = +el.dataset.a; dirty(); });
+  L.querySelectorAll("[data-del]").forEach(el => el.onclick = () => { DATA.questions.splice(+el.dataset.del, 1); renderEd(); dirty(); });
+}
+function dirty(){ $("msg").textContent = "Not saved yet"; $("msg").style.color = "#ffb3c4"; }
+$("titleIn").oninput = () => { DATA.title = $("titleIn").value; dirty(); };
+$("addQ").onclick = () => { DATA.questions.push({ q: "", c: ["", "", "", ""], a: 0 }); renderEd(); dirty(); };
+function bad(){ if(DATA.questions.length < 6) return "Add at least 6 questions."; const i = DATA.questions.findIndex(it => !it.q.trim() || it.c.some(c => !String(c).trim())); return i >= 0 ? `Question ${i + 1} is missing the question or a choice.` : ""; }
+$("save").onclick = () => { const b = bad(); if(b){ $("msg").textContent = b; $("msg").style.color = "#ffb3c4"; return; } $("msg").textContent = store.set(DATA) ? "✅ Saved! Click Play to start." : "Could not save in this browser."; $("msg").style.color = "#7cf0a8"; };
+$("exp").onclick = () => { const b = new Blob([JSON.stringify({ game: "classroom-legends", ...DATA }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = (DATA.title || "classroom-legends-questions").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$("imp").onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if(!Array.isArray(d.questions)) throw 0;
+  DATA = { title: String(d.title || "My battle"), teams: Array.isArray(d.teams) ? d.teams.slice(0, 2).map(String) : ["Blue Team", "Red Team"], heroes: Array.isArray(d.heroes) ? d.heroes.slice(0, 2).map(n => Math.abs(+n || 0) % 12) : [8, 3],
+    questions: d.questions.map(x => ({ q: String(x.q || ""), c: [0,1,2,3].map(k => String((x.c || [])[k] || "")), a: [0,1,2,3].includes(x.a) ? x.a : 0 })) };
+  store.set(DATA); renderEd(); $("msg").textContent = "✅ Question file opened and saved."; $("msg").style.color = "#7cf0a8"; } catch(err){ $("msg").textContent = "That file is not a Classroom Legends question file."; $("msg").style.color = "#ffb3c4"; } }; r.readAsText(f); e.target.value = ""; };
+$("sample").onclick = () => { const b = $("sample"); if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Click again to replace your questions"; setTimeout(() => { delete b.dataset.sure; b.textContent = "↺ Use the sample questions"; }, 3500); return; } delete b.dataset.sure; b.textContent = "↺ Use the sample questions"; DATA = JSON.parse(JSON.stringify(SAMPLE)); store.set(DATA); renderEd(); $("msg").textContent = "Sample questions loaded."; };
+
+/* ---------- setup ---------- */
+let G = null, sound = true, AC = null, qTimer = null;
+function tone(f, d, type = "sine", v = .15, w = 0){ if(!sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + w, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); } catch(e){} }
+$("snd").onclick = () => { sound = !sound; $("snd").textContent = sound ? "🔊 Sound on" : "🔇 Sound off"; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ROLES = ["Fighter","Tank","Mage","Mage","Assassin","Marksman","Tank","Support","Fighter","Mage","Tank","Marksman"];
+function pickers(){ [0, 1].forEach(t => { $("pick" + t).innerHTML = HERO_LIST.map((h, i) => `<div class="hcell ${DATA.heroes[t] === i ? "sel" : ""}" data-t="${t}" data-h="${i}">${heroFigure(i, 96, "p" + t + "_" + i)}<div class="hn">${h.name}</div><div class="ht">${h.title}</div><span class="role">${ROLES[i].toUpperCase()}</span></div>`).join("");
+  $("pick" + t).querySelectorAll(".hcell").forEach(c => c.onclick = () => { DATA.heroes[+c.dataset.t] = +c.dataset.h; pickers(); tone(700, .08, "triangle", .08); }); }); }
+function home(){ const b = bad(); $("gInfo").textContent = (DATA.title ? DATA.title + " · " : "") + (b ? b + " Click “Make my questions”." : `${DATA.questions.length} questions ready.`); $("go").disabled = !!b;
+  $("tsInfo").textContent = (DATA.title || "") + (b ? (DATA.title ? " · " : "") + b : "");
+  $("tn0").value = DATA.teams[0]; $("tn1").value = DATA.teams[1]; pickers(); $("titleScreen").classList.remove("hidden"); $("setup").classList.add("hidden"); $("game").classList.add("hidden"); clearInterval(qTimer); }
+$("toSelect").onclick = () => { $("titleScreen").classList.add("hidden"); $("setup").classList.remove("hidden"); [262, 330, 392, 523].forEach((f, k) => tone(f, .18, "sawtooth", .07, k * .08)); };
+$("quit").onclick = home;
+
+/* ---------- arena map ---------- */
+// positions in percent of the arena box
+const TW = { 0: [[17, 18], [21, 50], [17, 82]], 1: [[83, 18], [79, 50], [83, 82]] }, CORE = { 0: [6, 50], 1: [94, 50] }, HSPOT = { 0: [31, 62], 1: [69, 62] };
+function arenaSVG(){
+  const W = 1600, H = 720, P = ([x, y]) => [x / 100 * W, y / 100 * H];
+  let o = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6f4a"/><stop offset=".5" stop-color="#2f8f5b"/><stop offset="1" stop-color="#1d5f43"/></linearGradient>
+    <linearGradient id="rv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2ec4ff" stop-opacity=".0"/><stop offset=".5" stop-color="#2ec4ff" stop-opacity=".7"/><stop offset="1" stop-color="#2ec4ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bb"><stop offset="0" stop-color="#3a86ff" stop-opacity=".55"/><stop offset="1" stop-color="#3a86ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="rb"><stop offset="0" stop-color="#ef476f" stop-opacity=".55"/><stop offset="1" stop-color="#ef476f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#gr)"/>`;
+  let seed = 9; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for(let k = 0; k < 70; k++){ const x = r() * W, y = r() * H; o += `<circle cx="${x}" cy="${y}" r="${10 + r() * 22}" fill="#185a3b" opacity=".55"/><circle cx="${x - 4}" cy="${y - 5}" r="${6 + r() * 12}" fill="#2a9a63" opacity=".5"/>`; }
+  // river
+  o += `<path d="M${W * .5 - 90},0 C${W * .5 + 60},${H * .3} ${W * .5 - 60},${H * .7} ${W * .5 + 90},${H}" stroke="#1ea7e0" stroke-width="70" fill="none" opacity=".7"/><path d="M${W * .5 - 90},0 C${W * .5 + 60},${H * .3} ${W * .5 - 60},${H * .7} ${W * .5 + 90},${H}" stroke="#bdf0ff" stroke-width="4" fill="none" stroke-dasharray="20 30" opacity=".6"/>`;
+  // lanes
+  const lane = (pts) => `<path d="${pts}" stroke="#c9a66b" stroke-width="62" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${pts}" stroke="#e2c58e" stroke-width="44" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  const [c0, c1] = [P(CORE[0]), P(CORE[1])];
+  o += lane(`M${c0[0]},${c0[1]} L${W * .12},${H * .12} L${W * .88},${H * .12} L${c1[0]},${c1[1]}`) + lane(`M${c0[0]},${c0[1]} L${c1[0]},${c1[1]}`) + lane(`M${c0[0]},${c0[1]} L${W * .12},${H * .88} L${W * .88},${H * .88} L${c1[0]},${c1[1]}`);
+  // bridges over the river
+  [[.5, .12], [.5, .5], [.5, .88]].forEach(([x, y]) => { o += `<rect x="${W * x - 70}" y="${H * y - 30}" width="140" height="60" rx="6" fill="#8b5a2b" stroke="#5a3a1a" stroke-width="4"/>${[0,1,2,3,4,5].map(k => `<line x1="${W * x - 60 + k * 24}" y1="${H * y - 30}" x2="${W * x - 60 + k * 24}" y2="${H * y + 30}" stroke="#5a3a1a" stroke-width="3"/>`).join("")}`; });
+  // bases glow
+  o += `<circle cx="${c0[0]}" cy="${c0[1]}" r="190" fill="url(#bb)"/><circle cx="${c1[0]}" cy="${c1[1]}" r="190" fill="url(#rb)"/>`;
+  return o + `<g id="structs"></g></svg>`;
+}
+function towerSVG(t, k, hp){ const W = 1600, H = 720, [x, y] = [TW[t][k][0] / 100 * W, TW[t][k][1] / 100 * H], col = t ? "#ef476f" : "#3a86ff", alive = hp > 0;
+  if(!alive) return `<g><ellipse cx="${x}" cy="${y + 18}" rx="40" ry="12" fill="#000" opacity=".3"/><path d="M${x - 34},${y + 16} l12,-22 l10,10 l12,-18 l14,16 l10,-8 l10,22z" fill="#6b6f80" stroke="#2b2d42" stroke-width="3"/></g>`;
+  return `<g class="tw" data-t="${t}" data-k="${k}"><ellipse cx="${x}" cy="${y + 26}" rx="42" ry="12" fill="#000" opacity=".35"/>
+    <path d="M${x - 30},${y + 24} L${x - 22},${y - 46} L${x + 22},${y - 46} L${x + 30},${y + 24}z" fill="#d9dbe8" stroke="#2b2d42" stroke-width="4"/>
+    <path d="M${x - 22},${y - 10} h44" stroke="#aab0c8" stroke-width="4"/><path d="M${x - 34},${y - 46} h68 v-14 h-10 v8 h-10 v-8 h-10 v8 h-8 v-8 h-10 v8 h-10 v-8 h-10z" fill="#c3c7da" stroke="#2b2d42" stroke-width="4"/>
+    <circle cx="${x}" cy="${y - 78}" r="15" fill="${col}" stroke="#fff" stroke-width="4"/><circle cx="${x}" cy="${y - 78}" r="26" fill="${col}" opacity=".25"/>
+    <rect x="${x - 15}" y="${y - 22}" width="30" height="36" rx="15" fill="#2b2d42"/></g>`; }
+function coreSVG(t, hp){ const W = 1600, H = 720, [x, y] = [CORE[t][0] / 100 * W, CORE[t][1] / 100 * H], col = t ? "#ef476f" : "#3a86ff", lite = t ? "#ffb3c4" : "#b3d1ff";
+  if(hp <= 0) return `<g><path d="M${x - 50},${y + 40} l18,-40 l16,18 l16,-34 l18,30 l14,-12 l16,38z" fill="#6b6f80" stroke="#2b2d42" stroke-width="4"/></g>`;
+  const bars = [0, 1, 2].map(k => `<rect x="${x - 44 + k * 30}" y="${y + 58}" width="26" height="10" rx="3" fill="${k < hp ? col : "#2b2d42"}" stroke="#fff" stroke-width="2"/>`).join("");
+  return `<g class="tw" data-t="${t}" data-k="core"><ellipse cx="${x}" cy="${y + 44}" rx="70" ry="16" fill="#000" opacity=".35"/><path d="M${x - 60},${y + 40} L${x - 40},${y + 10} L${x + 40},${y + 10} L${x + 60},${y + 40}z" fill="#c3c7da" stroke="#2b2d42" stroke-width="4"/>
+    <path d="M${x},${y - 80} L${x + 34},${y - 20} L${x},${y + 30} L${x - 34},${y - 20}z" fill="${col}" stroke="#fff" stroke-width="5"/><path d="M${x},${y - 80} L${x + 12},${y - 20} L${x},${y + 30} L${x - 12},${y - 20}z" fill="${lite}" opacity=".7"/>
+    <circle cx="${x}" cy="${y - 20}" r="70" fill="${col}" opacity=".15"/>${bars}</g>`; }
+function drawStructs(targetTeam){ const g = document.querySelector("#structs"); let o = "";
+  [0, 1].forEach(t => { G.tw[t].forEach((hp, k) => o += towerSVG(t, k, hp)); o += coreSVG(t, G.core[t]); }); g.innerHTML = o;
+  if(targetTeam !== undefined){ const allDown = G.tw[targetTeam].every(h => h <= 0);
+    g.querySelectorAll(`.tw[data-t="${targetTeam}"]`).forEach(el => { const isCore = el.dataset.k === "core"; if(isCore !== allDown) return; el.classList.add("target"); el.onclick = () => attack(targetTeam, el.dataset.k); }); } }
+
+/* ---------- game ---------- */
+$("go").onclick = () => { DATA.teams = [$("tn0").value.trim() || "Blue Team", $("tn1").value.trim() || "Red Team"]; store.set(DATA);
+  G = { turn: 0, tw: [[1, 1, 1], [1, 1, 1]], core: [3, 3], deck: [], hits: [0, 0] };
+  $("arena").innerHTML = arenaSVG() + `<div class="topbar"><div class="tb" id="tb0"></div><div class="clock" id="clock"></div><div class="tb r" id="tb1"></div></div><div class="feed" id="feed"></div>` + [0, 1].map(t => `<div class="hero-on ${t ? "flip" : ""}" id="h${t}" style="left:${HSPOT[t][0]}%;top:${HSPOT[t][1]}%"><div class="bobber">${heroFigure(DATA.heroes[t], 120, "a" + t)}</div></div>`).join("");
+  $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); drawStructs(); hud(); turnPanel(); tone(392, .2, "sawtooth", .08); tone(523, .3, "sawtooth", .08, .18); };
+function feed(txt, col){ const f = $("feed"); if(!f) return; const d = document.createElement("div"); d.style.borderLeftColor = col || "#ffd166"; d.textContent = txt; f.prepend(d); while(f.children.length > 4) f.lastChild.remove(); setTimeout(() => d.remove(), 6000); }
+function hud(){ G.round = G.round || 1; $("clock").innerHTML = `ROUND ${G.round}<br><span style="color:#fff">${esc(DATA.teams[G.turn])}</span>`;
+  [0, 1].forEach(t => { const tw = G.tw[t].filter(h => h > 0).length, hp = (tw + G.core[t]) / 6 * 100, col = t ? "#ef476f" : "#3a86ff";
+    const bar = `<div class="hpbar"><i style="width:${hp}%;background:linear-gradient(90deg, ${col}, ${t ? "#ffb3c4" : "#b3d1ff"})"></i></div>`, nm = `<span>${esc(DATA.teams[t])}</span>`, st = `<span>🏰${tw} 💎${G.core[t]}</span>`;
+    $("tb" + t).innerHTML = t ? st + bar + nm : nm + bar + st; });
+  [0, 1].forEach(t => { const tw = G.tw[t].filter(h => h > 0).length;
+  $("tc" + t).innerHTML = `<span>${esc(DATA.teams[t])}<br><small style="color:var(--muted)">${HERO_LIST[DATA.heroes[t]].name}, ${HERO_LIST[DATA.heroes[t]].title}</small></span><span style="text-align:right">🏰 ${tw}/3<br>💎 ${G.core[t]}/3</span>`;
+  $("tc" + t).classList.toggle("on", G.turn === t); $("h" + t).classList.toggle("turn", G.turn === t); }); $("turnName").textContent = DATA.teams[G.turn]; }
+function draw(){ if(!G.deck.length){ G.deck = DATA.questions.map((_, i) => i); for(let i = G.deck.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]]; } } return G.deck.pop(); }
+function turnPanel(){ clearInterval(qTimer); $("panel").innerHTML = `<div class="card" style="text-align:center"><div class="msg">${esc(DATA.teams[G.turn])}, it's your turn!</div><button id="drawQ" class="gold3d" style="font-size:20px;padding:12px 28px">⚔ Draw a question</button></div>`; $("drawQ").onclick = () => ask(G.turn, draw(), false); }
+function ask(team, qi, steal){
+  const it = DATA.questions[qi]; let t = steal ? 15 : 30; clearInterval(qTimer); tone(660, .12, "triangle", .1);
+  $("panel").innerHTML = `<div class="qcard"><div class="row" style="justify-content:space-between"><b style="color:${team ? "#ff9fb6" : "#9cc2ff"}">${steal ? "STEAL! " : ""}${esc(DATA.teams[team])} answers</b><span class="timer" id="tmr">${t}</span></div>
+    <div class="q">${esc(it.q)}</div><div class="opts">${it.c.map((c, k) => `<button class="opt" data-k="${k}"><b style="color:var(--gold)">${"ABCD"[k]}.</b> ${esc(c)}</button>`).join("")}</div><div id="after"></div></div>`;
+  const done = (k) => { clearInterval(qTimer); const btns = $("panel").querySelectorAll(".opt"); btns.forEach(b => b.disabled = true); btns[it.a].classList.add("right"); if(k >= 0 && k !== it.a) btns[k].classList.add("wrong");
+    if(k === it.a){ [523, 659, 784].forEach((f, j) => tone(f, .2, "triangle", .14, j * .09)); $("after").innerHTML = `<div class="msg" style="color:#7cf0a8">✔ Correct! ${esc(DATA.teams[team])}, click an enemy ${G.tw[1 - team].every(h => h <= 0) ? "CORE" : "TOWER"} to attack!</div>`; drawStructs(1 - team); G.attacker = team; }
+    else { tone(196, .5, "sawtooth", .1); const other = 1 - team; feed(`${DATA.teams[team]} missed the question`, "#8a8fb8");
+      $("after").innerHTML = `<div class="msg" style="color:#ffb3c4">${k < 0 ? "⏰ Time is up!" : "✖ Wrong answer!"}</div><div class="row" style="justify-content:center">${steal ? "" : `<button id="stealB">⚡ ${esc(DATA.teams[other])} steals</button>`}<button class="ghost" id="nextB">Next turn ▶</button></div>`;
+      if($("stealB")) $("stealB").onclick = () => ask(other, qi, true); $("nextB").onclick = nextTurn; } };
+  $("panel").querySelectorAll(".opt").forEach(b => b.onclick = () => done(+b.dataset.k));
+  qTimer = setInterval(() => { t--; if($("tmr")) $("tmr").textContent = t; if(t <= 5 && t > 0) tone(880, .06, "square", .05); if(t <= 0) done(-1); }, 1000);
+}
+function shout(text, color){ const d = document.createElement("div"); d.className = "shout"; d.textContent = text; if(color) d.style.textShadow = `0 0 18px ${color}, 0 4px 0 #000`; $("arena").appendChild(d); setTimeout(() => d.remove(), 1700); }
+async function attack(t, k){
+  const a = G.attacker; document.querySelectorAll("#structs .tw").forEach(el => { el.classList.remove("target"); el.onclick = null; });
+  const pt = k === "core" ? CORE[t] : TW[t][+k], hero = $("h" + a);
+  // hero dashes forward, then casts
+  hero.style.left = (a ? 58 : 42) + "%"; tone(300, .25, "sawtooth", .08); await sleep(380);
+  const b = document.createElement("div"); b.className = "bolt"; const col = a ? "#ef476f" : "#3a86ff";
+  b.style.background = `radial-gradient(circle, #fff, ${col})`; b.style.boxShadow = `0 0 20px 8px ${col}`; b.style.left = (a ? 58 : 42) + "%"; b.style.top = "48%"; $("arena").appendChild(b);
+  b.animate([{ left: b.style.left, top: "48%" }, { left: pt[0] + "%", top: (pt[1] - 6) + "%" }], { duration: 520, easing: "ease-in" }); for(let s = 0; s < 6; s++) tone(500 + s * 90, .06, "square", .05, s * .07);
+  await sleep(520); b.remove();
+  const boom = document.createElement("div"); boom.className = "boom"; boom.textContent = "💥"; boom.style.left = pt[0] + "%"; boom.style.top = (pt[1] - 6) + "%"; $("arena").appendChild(boom); setTimeout(() => boom.remove(), 800);
+  tone(90, .5, "sawtooth", .22); tone(60, .6, "square", .14);
+  if(k === "core") G.core[t]--; else G.tw[t][+k] = 0;
+  drawStructs(); hud(); hero.style.left = HSPOT[a][0] + "%";
+  if(k !== "core") shout("TOWER DESTROYED!", col); else if(G.core[t] > 0) shout(`CORE HIT! ${G.core[t]} LEFT`, col);
+  feed(`${HERO_LIST[DATA.heroes[a]].name} (${DATA.teams[a]}) ${k === "core" ? "hit the enemy core" : "destroyed a tower"}`, col);
+  await sleep(900);
+  if(G.core[t] <= 0) return victory(a);
+  $("after").innerHTML = `<div class="row" style="justify-content:center;margin-top:8px"><button id="nextB">Next turn ▶</button></div>`; $("nextB").onclick = nextTurn; }
+function nextTurn(){ G.turn = 1 - G.turn; if(G.turn === 0) G.round++; hud(); turnPanel(); }
+function victory(a){ clearInterval(qTimer); [523, 659, 784, 1047, 1319].forEach((f, j) => tone(f, .35, "triangle", .16, j * .12));
+  const v = $("victory"); v.classList.remove("hidden");
+  v.innerHTML = `<div class="box"><div class="logo" style="font-size:clamp(48px,9vw,96px)">VICTORY!</div>
+    ${heroFigure(DATA.heroes[a], 200, "v")}<div style="font-size:28px;font-weight:900;margin-top:6px">${esc(DATA.teams[a])} destroyed the enemy core!</div>
+    <div class="muted" style="font-size:16px">${HERO_LIST[DATA.heroes[a]].name}, ${HERO_LIST[DATA.heroes[a]].title}</div><div class="row" style="justify-content:center;margin-top:14px"><button id="again">↺ New battle</button></div></div>`;
+  $("again").onclick = () => { v.classList.add("hidden"); home(); };
+  const cs = ["#ffd166", "#3a86ff", "#ef476f", "#2ebd6b", "#fff"]; for(let k = 0; k < 120; k++){ const d = document.createElement("div"); d.className = "confetti"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cs[k % cs.length]; d.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); } }
+home();
+</script>
+</body>
+</html>
