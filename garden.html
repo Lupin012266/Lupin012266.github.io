@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Garden · Watch your grades grow</title>
+<style>
+  :root { --green:#2a9d55; --dark:#1f4d2c; --ink:#2b2d42; --muted:#5f6b5f; --sun:#ffd166; --red:#e63946; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); background:linear-gradient(#bfe9ff, #e8f7ff 260px, #f4fbef 260px); min-height:100vh; }
+  header { text-align:center; padding:18px 12px 4px; }
+  header .tag { letter-spacing:.18em; font-size:12px; color:var(--green); font-weight:800; }
+  header h1 { margin:4px 0; font-family:"Arial Black", Arial, sans-serif; font-weight:900; font-size:clamp(30px,5vw,48px); color:var(--dark); }
+  header p { margin:0; color:#3f5a46; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin:10px 0 0; flex-wrap:wrap; }
+  .tabs a, .tabs button { font:inherit; font-weight:800; padding:10px 16px; border-radius:12px; border:none; background:#fff; color:var(--dark); text-decoration:none; cursor:pointer; box-shadow:0 2px 0 rgba(0,0,0,.08); }
+  .tabs .on { background:var(--green); color:#fff; }
+  main { max-width:1150px; margin:0 auto; padding:10px 14px 40px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 4px 18px rgba(31,77,44,.12); padding:16px 18px; margin:12px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select { font:inherit; padding:10px 12px; border:1.5px solid #cfe3cf; border-radius:10px; }
+  button { font:inherit; font-weight:800; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--green); color:#fff; }
+  .muted { color:var(--muted); font-size:14px; }
+  .err { color:var(--red); font-weight:700; min-height:1.2em; }
+  .hidden { display:none !important; }
+  h2 { margin:0 0 8px; font-family:"Arial Black", Arial, sans-serif; font-weight:900; color:var(--dark); font-size:22px; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; background:#f1f8ee; border-radius:999px; padding:5px 11px; font-size:13px; font-weight:700; }
+  /* garden */
+  #garden { position:relative; border-radius:18px; overflow:hidden; box-shadow:0 6px 24px rgba(31,77,44,.25); padding:170px 18px 26px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.25), transparent 60%), linear-gradient(#5fb8f0, #a9dcf7 120px, #dff3ff 175px, #8cc96a 176px, #6fb552 40%, #4f9a3d); }
+  #garden::after { content:""; position:absolute; inset:176px 0 0 0; pointer-events:none; opacity:.35;
+    background: repeating-linear-gradient(95deg, rgba(40,90,30,.25) 0 2px, transparent 2px 7px), repeating-linear-gradient(85deg, rgba(160,220,120,.18) 0 1px, transparent 1px 9px); }
+  #plots { z-index:1; }
+  #sky { position:absolute; left:0; right:0; top:0; height:182px; pointer-events:none; }
+  .cloud { position:absolute; animation: drift linear infinite; }
+  @keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(1300px); } }
+  #plots { position:relative; display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:0 4px; }
+  .plot { text-align:center; cursor:pointer; border-radius:14px; padding:4px 2px 6px; transition:.15s; }
+  .plot:hover, .plot.found { background:rgba(255,255,255,.35); }
+  .plot.found { outline:3px solid var(--sun); }
+  .plot svg { display:block; margin:0 auto; overflow:visible; }
+  .tree .bend { transform-box: view-box; animation: bend var(--t) ease-in-out infinite alternate; }
+  @keyframes bend { from { transform: rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)); } }
+  .tree .bob { transform-box: fill-box; animation: bob 1.8s ease-in-out infinite alternate; } @keyframes bob { to { transform: translateY(2px); } }
+  .tree .bob2 { animation: bob 2.4s ease-in-out infinite alternate; }
+  .tree .twinkle { transform-box: fill-box; transform-origin:center; animation: tw 1.6s ease-in-out infinite alternate; } @keyframes tw { from { opacity:.35; transform: scale(.7); } to { opacity:1; transform: scale(1.15); } }
+  .tree .drop { animation: drop .7s linear infinite; } @keyframes drop { from { transform: translateY(-4px); opacity:1; } to { transform: translateY(12px); opacity:0; } }
+  .tree .fall { transform-box: fill-box; animation: leaf 6s linear infinite; opacity:0; }
+  @keyframes leaf { 0% { transform: translate(0,0) rotate(0); opacity:0; } 10% { opacity:1; } 50% { transform: translate(14px,60px) rotate(200deg); } 90% { opacity:1; } 100% { transform: translate(-6px,120px) rotate(420deg); opacity:0; } }
+  .tree .blade { transform-box: view-box; animation: blade 1.8s ease-in-out infinite alternate; } @keyframes blade { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  .tree .fly { animation: fly 7s ease-in-out infinite; } @keyframes fly { 0% { transform: translate(20px,70px); } 25% { transform: translate(110px,40px); } 50% { transform: translate(125px,95px); } 75% { transform: translate(40px,110px); } 100% { transform: translate(20px,70px); } }
+  .tree .flap { transform-box: fill-box; transform-origin:center; animation: flap .25s ease-in-out infinite alternate; } @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+  .bird { position:absolute; animation: birds linear infinite; } @keyframes birds { from { transform: translateX(-60px); } to { transform: translateX(1300px); } }
+  .bird path { animation: wing .4s ease-in-out infinite alternate; transform-origin:center; transform-box: fill-box; } @keyframes wing { to { transform: scaleY(.4); } }
+  .nm { font-weight:800; font-size:13px; color:#163a22; background:rgba(255,255,255,.85); border-radius:999px; padding:2px 8px; display:inline-block; margin-top:2px; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .modal { position:fixed; inset:0; background:rgba(15,40,20,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:20; }
+  .modal .card { max-width:440px; width:100%; margin:0; max-height:92vh; overflow:auto; }
+  .bar { height:12px; background:#e8f1e5; border-radius:8px; overflow:hidden; } .bar > i { display:block; height:100%; border-radius:8px; }
+  .area { display:grid; grid-template-columns:130px 1fr 62px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
+  .big { font-size:40px; font-weight:900; color:var(--dark); line-height:1; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; } footer a { color:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">🌱 CLASS PERFORMANCE GARDEN</div>
+  <h1>Class Garden</h1>
+  <p id="subtitle">Every student is a tree. Good grades help it grow and bear fruit!</p>
+  <div class="tabs"><button class="on" id="tabFind">🔎 Find a class</button><a href="voyage.html" id="tabTeacher">👩‍🏫 Teacher: enter scores</a></div>
+</header>
+<main>
+<section id="v-home">
+  <div class="card">
+    <h2>Find your class garden</h2>
+    <p class="muted">Type the class code your teacher gave you.</p>
+    <div class="row"><input id="code" placeholder="Class code" style="flex:1;min-width:220px"><button id="goBtn">🌳 Open garden</button></div>
+    <p class="err" id="err"></p>
+  </div>
+  <div class="card">
+    <h2>How the garden grows</h2>
+    <p>Each student has a tree with a secret name. As grades go up, the tree grows from a little seed to a big tree full of fruit. A tree below the passing grade needs watering (more effort) until the grades improve.</p>
+    <div class="legend" id="legendHome"></div>
+    <p class="muted"><b>For teachers:</b> the garden uses the same classes as <a href="voyage.html">Voyage to Graduation Island</a>. Create a class and type the scores there, then share this page with the same class code.</p>
+  </div>
+</section>
+<section id="v-garden" class="hidden">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="gTitle" style="margin:0"></h2><div class="muted" id="gInfo"></div></div>
+      <div class="row"><input id="find" placeholder="🔍 Find my tree" style="width:190px"><select id="sort"><option value="name">Sort: by name</option><option value="grade">Sort: by growth</option></select></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="row" style="gap:8px;margin-top:6px" id="stats"></div>
+  </div>
+  <div id="garden"><div id="sky"></div><div id="plots"></div></div>
+  <p class="muted" style="text-align:center">Tap a tree to see how it is growing. Tree names are secret, so only you know which tree is yours.</p>
+</section>
+<div id="modal" class="modal hidden"><div class="card" id="mcard"></div></div>
+</main>
+<footer>Class Garden · free for teachers<br>Built by <a href="https://lupin012266.github.io/" style="font-weight:600">Goldie B. Alaan, RL</a></footer>
+
+<script>
+const SB_URL = "https://muvvvljnuzjjjwcwehsm.supabase.co";
+const SB_KEY = "sb_publishable_ROpGYcFf0_hdMjV32IrJgA_YQFoXRXm";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function rpc(fn, body){ let r; try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) }); } catch(e){ throw new Error("No internet connection. Please try again."); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){} if(!r.ok) throw new Error((j && j.message) || "Connection problem. Please try again."); return j; }
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+function pctOf(f, k, tot){ const v = num(f[k]), t = num(tot && tot[k]); return (v === null || !t) ? null : Math.min(100, v / t * 100); }
+function grade(f, tot){ const P = k => pctOf(f, k, tot), prog = ["oral","quiz","assignment"].map(P).filter(v => v !== null);
+  const parts = [[P("exam"),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[P("performance"),25],[P("attendance"),10]].filter(p => p[0] !== null);
+  if(!parts.length) return null; const w = parts.reduce((a,p)=>a+p[1],0); return parts.reduce((a,p)=>a+p[0]*p[1],0)/w; }
+const fmt = g => g === null ? "–" : (Math.round(g*10)/10).toFixed(1);
+const AREAS = [["oral","Oral recitation"],["quiz","Quizzes"],["exam","Major exams"],["assignment","Assignments"],["performance","Performance tasks"],["attendance","Attendance"]];
+const STAGES = [
+  {min:95, name:"Golden fruit tree", color:"#e0a800", emoji:"🍊"},
+  {min:90, name:"Blooming tree", color:"#d6457a", emoji:"🌸"},
+  {min:85, name:"Big tree", color:"#2a9d55", emoji:"🌳"},
+  {min:80, name:"Young tree", color:"#4cb36b", emoji:"🌲"},
+  {min:75, name:"Sapling", color:"#8bc34a", emoji:"🌿"},
+  {min:0,  name:"Needs watering", color:"#b07b3a", emoji:"💧"}];
+const SEED = {name:"Seed", color:"#9a8f80", emoji:"🌰"};
+const stageOf = g => g === null ? SEED : STAGES.find(s => g >= s.min);
+const treeName = n => String(n || "").replace(/^MV\s+/i, "");
+$("legendHome").innerHTML = $("legend").innerHTML = STAGES.slice().reverse().map(s => `<span class="chip"><span>${s.emoji}</span>${s.name} ${s.min ? s.min + "+" : "(below 75)"}</span>`).join("");
+
+/* ---------- the trees: grown from branches, animated by the wind (original drawings) ---------- */
+let TID = 0;
+function rng(seed){ let x = (seed * 7919 + 17) % 233280; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+// one leafy clump at a branch tip, shaded with the tree's own gradient
+function clump(id, x, y, R, r, flowers, fruits){
+  let o = "";
+  for(let i = 0; i < 9; i++){ const a = r() * 6.28, d = r() * R * .6; o += `<circle cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d * .8).toFixed(1)}" r="${(R * (.45 + r() * .3)).toFixed(1)}" fill="url(#${id}L${i % 3})"/>`; }
+  for(let i = 0; i < 6; i++){ const a = r() * 6.28, d = r() * R * .7, lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d * .8;
+    o += `<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="3" ry="1.6" fill="${r() < .6 ? "#a8e07a" : "#2c6e2e"}" opacity=".7" transform="rotate(${(r() * 180).toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})"/>`; }
+  if(flowers) for(let i = 0; i < 4; i++){ const fx = x + (r() - .5) * R * 1.3, fy = y + (r() - .5) * R; o += `<g transform="translate(${fx.toFixed(1)},${fy.toFixed(1)})"><g class="twinkle" style="animation-delay:${(r() * 2).toFixed(2)}s">${[0, 72, 144, 216, 288].map(q => `<ellipse rx="3" ry="2" cx="2.6" fill="#ffc8dc" transform="rotate(${q})"/>`).join("")}<circle r="1.5" fill="#ffd166"/></g></g>`; }
+  if(fruits) for(let i = 0; i < 2; i++){ const fx = x + (r() - .5) * R * 1.2, fy = y + r() * R * .6; o += `<g class="bob" style="animation-delay:${(r() * 2).toFixed(2)}s"><path d="M${fx.toFixed(1)},${(fy - 5).toFixed(1)} l1,-3" stroke="#3d6b2a" stroke-width="1.2"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="4.8" fill="url(#${id}F)"/></g>`; }
+  return o;
+}
+// recursive branches; every branch is its own group that bends a little in the wind, so the tips move the most
+function branch(id, x, y, len, ang, depth, w, r, opt){
+  const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len, bend = (r() - .5) * len * .25;
+  const mx = (x + ex) / 2 + Math.cos(ang + 1.57) * bend, my = (y + ey) / 2 + Math.sin(ang + 1.57) * bend;
+  let o = `<g class="bend" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;--a:${(1.2 + (opt.max - depth) * .6).toFixed(1)}deg;--t:${(2.4 + r() * 1.4).toFixed(2)}s;animation-delay:-${(r() * 3).toFixed(2)}s">`;
+  o += `<path d="M${x.toFixed(1)},${y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="url(#${id}T)" stroke-width="${w.toFixed(1)}" fill="none" stroke-linecap="round"/>`;
+  if(depth > 0){ const n = depth > 2 ? 2 + (r() < .4 ? 1 : 0) : 2;
+    for(let i = 0; i < n; i++){ const spread = .3 + r() * .18, na = ang + (n === 2 ? (i ? spread : -spread) : (i - 1) * spread) + (r() - .5) * .2;
+      o += branch(id, ex, ey, len * (.68 + r() * .1), na, depth - 1, Math.max(1.2, w * .66), r, opt); } }
+  if(depth <= 1) o += clump(id, ex, ey, opt.leaf * (depth === 0 ? 1 : 1.15), r, opt.flowers, opt.fruits);
+  return o + `</g>`;
+}
+function defsFor(id, pal){
+  return `<defs><linearGradient id="${id}T" x1="0" x2="1"><stop offset="0" stop-color="#3d2614"/><stop offset=".5" stop-color="#7a5232"/><stop offset="1" stop-color="#4a2f1a"/></linearGradient>
+    ${pal.map((c, i) => `<radialGradient id="${id}L${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join("")}
+    <radialGradient id="${id}F" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff1b0"/><stop offset=".4" stop-color="#ffb703"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs>`;
+}
+const GREEN = [["#b8f08a", "#5cb85c", "#1f5e2b"], ["#9be07a", "#3f9a48", "#18501f"], ["#c9f59a", "#6cc35e", "#2a6e2e"]];
+function treeSVG(g, k){
+  const s = stageOf(g), id = "t" + (TID++), r = rng(k * 31 + 7);
+  const W = 180, H = 200, gx = 90, gy = 186;
+  let o = `<svg class="tree" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" overflow="visible">` + defsFor(id, GREEN);
+  o += `<ellipse cx="${gx + 8}" cy="${gy + 3}" rx="${g === null || g < 80 ? 22 : 48}" ry="6" fill="#163a12" opacity=".28"/>`;
+  o += `<ellipse cx="${gx}" cy="${gy}" rx="26" ry="6" fill="#6b4a2e"/><ellipse cx="${gx}" cy="${gy - 1}" rx="21" ry="4" fill="#8a6440"/>`;
+  if(s === SEED){
+    o += `<ellipse cx="${gx}" cy="${gy - 3}" rx="7" ry="5" fill="#7a4a1f"/><g class="bend" style="transform-origin:${gx}px ${gy - 6}px;--a:6deg;--t:2.2s"><path d="M${gx},${gy - 6} q1,-8 0,-12" stroke="#4c9a3a" stroke-width="2" fill="none"/><path d="M${gx},${gy - 16} q-8,-4 -10,2 q6,2 10,-2z M${gx},${gy - 16} q8,-5 10,1 q-6,3 -10,-1z" fill="#7ccf5a"/></g>`;
+  } else if(g < 75){
+    o += `<g class="bend droop" style="transform-origin:${gx}px ${gy}px;--a:3deg;--t:3s"><path d="M${gx},${gy - 2} q-4,-26 2,-48" stroke="#6b4a2e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      ${[[-1, 22], [1, 30], [-1, 38], [1, 44]].map(([d, h]) => `<path d="M${gx + 1},${gy - h} q${d * 14},2 ${d * 18},12 q${-d * 12},-2 ${-d * 18},-12z" fill="${["#c4a95a", "#b39445", "#a8893b"][Math.floor(r() * 3)]}" stroke="#7a6230" stroke-width="1"/>`).join("")}</g>
+      <g transform="translate(${gx + 6},${gy - 118})"><g class="bob2"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#7d8796"/><ellipse cx="-12" cy="-5" rx="15" ry="11" fill="#8e98a7"/><ellipse cx="10" cy="-7" rx="14" ry="10" fill="#9aa4b2"/>
+      ${[-16, -6, 4, 14].map((x, i) => `<line class="drop" style="animation-delay:${i * .18}s" x1="${x}" y1="12" x2="${x - 2}" y2="20" stroke="#6cc3ff" stroke-width="2" stroke-linecap="round"/>`).join("")}</g></g>`;
+  } else {
+    const depth = g < 80 ? 3 : g < 85 ? 4 : 5, len = g < 80 ? 30 : g < 85 ? 34 : g < 90 ? 37 : 39, leaf = g < 80 ? 13 : g < 85 ? 15 : 17;
+    o += branch(id, gx, gy - 2, len, -1.5708 + (r() - .5) * .08, depth, depth * 2.6, r, { max: depth, leaf, flowers: g >= 90 && g < 95, fruits: g >= 95 });
+    // falling leaves or petals
+    const fall = g >= 90 && g < 95 ? "#ffc8dc" : "#7ccf5a";
+    for(let i = 0; i < (g >= 85 ? 3 : 1); i++) o += `<ellipse class="fall" style="animation-delay:${(r() * 6).toFixed(2)}s;animation-duration:${(5 + r() * 3).toFixed(1)}s" cx="${(gx - 40 + r() * 80).toFixed(0)}" cy="${(gy - 120 + r() * 30).toFixed(0)}" rx="3" ry="1.8" fill="${fall}"/>`;
+    if(g >= 95) o += `<g class="twinkle" style="animation-delay:.3s"><path d="M18,40 l2,5 l5,2 l-5,2 l-2,5 l-2,-5 l-5,-2 l5,-2z" fill="#fff6c2"/></g><g class="twinkle" style="animation-delay:1.1s"><path d="M128,26 l1.6,4 l4,1.6 l-4,1.6 l-1.6,4 l-1.6,-4 l-4,-1.6 l4,-1.6z" fill="#fff6c2"/></g>
+      <g class="fly"><g class="flap"><path d="M0,0 q-7,-8 -10,-1 q4,4 10,1z" fill="#ffb703"/><path d="M0,0 q7,-8 10,-1 q-4,4 -10,1z" fill="#ff8fb8"/></g></g>`;
+  }
+  // grass tufts in front
+  for(let i = 0; i < 8; i++){ const x = gx - 26 + r() * 52; o += `<path class="blade" style="transform-origin:${x.toFixed(0)}px ${gy + 2}px;animation-delay:-${(r() * 2).toFixed(2)}s" d="M${x.toFixed(0)},${gy + 2} q-1,-6 ${(r() * 4 - 2).toFixed(1)},-10" stroke="${r() < .5 ? "#3f8f3a" : "#62b14e"}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`; }
+  return o + `</svg>`;
+}
+
+/* ---------- views ---------- */
+let G = null;
+function show(v){ $("v-home").classList.toggle("hidden", v !== "home"); $("v-garden").classList.toggle("hidden", v !== "garden"); $("tabFind").classList.toggle("on", v === "home"); }
+$("tabFind").onclick = () => { history.replaceState(null, "", location.pathname); show("home"); };
+async function open(code){
+  code = (code || "").trim().toLowerCase(); if(!code){ $("err").textContent = "Please type the class code."; return; }
+  $("err").textContent = ""; $("goBtn").disabled = true;
+  try { G = await rpc("voyage_public", { p_class: code }); history.replaceState(null, "", location.pathname + "?class=" + encodeURIComponent(G.class));
+    $("gTitle").textContent = G.title; $("subtitle").textContent = G.title + (G.teacher ? " · " + G.teacher : "");
+    $("gInfo").textContent = (G.teacher ? "Teacher: " + G.teacher + " · " : "") + G.ships.length + " trees" + (G.updated_at ? " · Last update: " + new Date(G.updated_at).toLocaleString() : "");
+    show("garden"); draw(); } catch(e){ $("err").textContent = e.message; show("home"); }
+  $("goBtn").disabled = false; }
+$("goBtn").onclick = () => open($("code").value); $("code").onkeydown = e => { if(e.key === "Enter") open($("code").value); };
+$("sort").onchange = draw; $("find").oninput = draw;
+function draw(){
+  const tot = G.totals || {}, q = $("find").value.trim().toLowerCase();
+  let list = G.ships.map((s, i) => ({ ...s, i, g: grade(s, tot) }));
+  if($("sort").value === "grade") list.sort((a, b) => (b.g ?? -1) - (a.g ?? -1));
+  $("plots").innerHTML = list.map((s, k) => `<div class="plot ${q && treeName(s.ship_name).toLowerCase().includes(q) ? "found" : ""}" data-i="${s.i}">${treeSVG(s.g, k)}<div class="nm" title="${esc(treeName(s.ship_name))}">${esc(treeName(s.ship_name))}</div></div>`).join("")
+    || `<p style="text-align:center;font-weight:800;color:#1f4d2c;grid-column:1/-1">No trees yet. The teacher will plant them soon. 🌱</p>`;
+  $("plots").querySelectorAll(".plot").forEach(p => p.onclick = () => card(G.ships[+p.dataset.i]));
+  const gs = G.ships.map(s => grade(s, tot)).filter(g => g !== null), avg = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
+  $("stats").innerHTML = `<span class="chip">🌳 Growing: ${gs.length}</span><span class="chip">📈 Class average: ${fmt(avg)}</span><span class="chip">🍊 Fruit trees (95+): ${gs.filter(g => g >= 95).length}</span><span class="chip">💧 Need watering: ${gs.filter(g => g < 75).length}</span>`;
+  const f = $("plots").querySelector(".found"); if(q && f) f.scrollIntoView({ block: "center", behavior: "smooth" });
+  // clouds
+  if(!$("sky").children.length){
+    const W = $("garden").clientWidth; let hills = "", r = rng(3);
+    let tl = ""; for(let x = -10; x < W + 20; x += 14 + r() * 10){ const h = 14 + r() * 16; tl += `<ellipse cx="${x}" cy="${170 - h * .3}" rx="${9 + r() * 7}" ry="${h}" fill="${r() < .5 ? "#2f6b34" : "#3a7a3c"}"/>`; }
+    hills = `<path d="M0,150 Q${W * .15},96 ${W * .32},132 T${W * .62},120 T${W},128 L${W},182 L0,182z" fill="#7fa9c2" opacity=".55"/><path d="M0,166 Q${W * .25},128 ${W * .5},152 T${W},146 L${W},182 L0,182z" fill="#5d9a5a" opacity=".8"/>${tl}`;
+    $("sky").innerHTML = `<svg style="position:absolute;left:0;top:0" width="${W}" height="182"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#fff3b0"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="${W - 90}" cy="46" r="90" fill="url(#sunG)"/><circle cx="${W - 90}" cy="46" r="24" fill="#fffbe6"/>${hills}</svg>`
+      + [0, 1, 2].map(k => `<svg class="bird" style="top:${30 + k * 22}px;animation-duration:${18 + k * 6}s;animation-delay:-${k * 7}s" width="26" height="12" viewBox="0 0 26 12"><path d="M1,8 q6,-8 12,0 q6,-8 12,0" stroke="#2d3a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`).join("")
+      + [0, 1, 2, 3].map(k => `<svg class="cloud" style="top:${10 + k * 22}px;animation-duration:${55 + k * 14}s;animation-delay:-${k * 13}s;opacity:.92" width="150" height="60" viewBox="0 0 150 60"><defs><linearGradient id="cg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9f2"/></linearGradient></defs><g fill="url(#cg${k})"><ellipse cx="75" cy="38" rx="56" ry="17"/><ellipse cx="48" cy="32" rx="26" ry="18"/><ellipse cx="96" cy="26" rx="30" ry="21"/><ellipse cx="72" cy="22" rx="20" ry="16"/></g></svg>`).join("");
+  }
+}
+function card(s){
+  const tot = G.totals || {}, g = grade(s, tot), st = stageOf(g), next = g === null ? null : STAGES.slice().reverse().find(x => x.min > g);
+  const scored = AREAS.filter(([k]) => pctOf(s, k, tot) !== null), weak = scored.length ? scored.reduce((a, b) => pctOf(s, a[0], tot) <= pctOf(s, b[0], tot) ? a : b) : null;
+  let tip;
+  if(g === null) tip = "This seed is waiting to sprout. It grows when the first scores come in.";
+  else if(g < 75) tip = `💧 This tree needs watering. Give more care to <b>${weak[1].toLowerCase()}</b>, and talk to your teacher. It needs ${fmt(75 - g)} more points to become a healthy sapling.`;
+  else if(next) tip = `🌱 ${fmt(next.min - g)} more points to become a <b>${next.name.toLowerCase()}</b>. Best area to water: <b>${weak[1].toLowerCase()}</b>.`;
+  else tip = "🍊 A golden fruit tree! Keep it healthy until graduation!";
+  $("mcard").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted">Tree card</div><h2 style="margin:2px 0">${st.emoji} ${esc(treeName(s.ship_name))}</h2>
+      <span class="chip" style="background:${st.color};color:#fff">${st.name}</span></div><div style="text-align:right"><div class="big">${fmt(g)}</div><div class="muted">overall</div></div></div>
+    <div style="text-align:center">${treeSVG(g, 0)}</div>
+    ${AREAS.map(([k, l]) => { const v = pctOf(s, k, tot), c = v === null ? SEED : stageOf(v); return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${c.color}"></i></div><b style="text-align:right;white-space:nowrap">${v === null ? "–" : (+s[k]) + "/" + (+tot[k])}</b></div>`; }).join("")}
+    <p style="background:#f1f8ee;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p><div style="text-align:right"><button onclick="document.getElementById('modal').classList.add('hidden')">Close</button></div>`;
+  $("modal").classList.remove("hidden"); }
+$("modal").onclick = e => { if(e.target.id === "modal") $("modal").classList.add("hidden"); };
+const qs = new URLSearchParams(location.search); if(qs.get("class")){ $("code").value = qs.get("class"); open(qs.get("class")); } else show("home");
+</script>
+</body>
+</html>
