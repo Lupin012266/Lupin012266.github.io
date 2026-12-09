@@ -67,6 +67,9 @@
   .src .pc { font-weight:900; font-size:17px; }
   #pop { position:absolute; z-index:40; background:#1b2a4a; color:#fff; border-radius:10px; padding:8px; box-shadow:0 6px 20px rgba(0,0,0,.3); font-size:14px; max-width:320px; }
   #pop a { color:#ffd166; font-weight:700; }
+  .ai0 { background:#8a97a8; } .ai1 { background:#d9a400; } .ai2 { background:#7c3aed; }
+  .aiw { text-decoration: underline dotted #7c3aed 2px; text-underline-offset:3px; background:rgba(124,58,237,.08); }
+  .sig { display:flex; gap:8px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:14px; } .sig:last-child { border:none; }
   .hidden { display:none !important; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:12px; }
   .modal { position:fixed; inset:0; background:rgba(10,20,40,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:50; }
@@ -86,7 +89,7 @@
 <main>
   <section id="setup">
     <div class="card note">
-      <b>How it works:</b> KopyaCheck compares each paper with <b>the sources you add</b> and with <b>the other papers</b> in the list, so it also catches students who copied from each other. It does not search the whole internet or a paper database like big paid checkers. To check the internet, open a report and tap any sentence, then click <b>Search this sentence on Google</b>. Your files stay on this computer; nothing is uploaded.
+      <b>How it works:</b> KopyaCheck compares each paper with <b>the sources you add</b> and with <b>the other papers</b> in the list, so it also catches students who copied from each other. It does not search the whole internet or a paper database like big paid checkers. It also shows <b>AI writing signals</b>: clues that a paper may have been written by AI, never proof. To check the internet, open a report and tap any sentence, then click <b>Search this sentence on Google</b>. Your files stay on this computer; nothing is uploaded.
     </div>
     <div class="cols">
       <div class="card">
@@ -132,7 +135,7 @@
       <div class="scale"><span class="s0">0%</span><span class="s1">1–24%</span><span class="s2">25–49%</span><span class="s3">50–74%</span><span class="s4">75–100%</span></div>
     </div>
     <p class="muted" style="margin:4px 0 8px">Click a paper to open its similarity report. A high score is not proof of cheating: always read the highlighted parts yourself.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Paper</th><th>Words</th><th>Similarity</th><th>Top match</th><th></th></tr></thead><tbody id="resBody"></tbody></table></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Paper</th><th>Words</th><th>Similarity</th><th>Top match</th><th>AI writing signals</th><th></th></tr></thead><tbody id="resBody"></tbody></table></div>
   </section>
 
   <section id="reportWrap" class="hidden">
@@ -150,6 +153,7 @@
           <div class="muted" style="text-align:center" id="rInfo"></div>
         </div>
         <div class="card"><h2 style="font-size:18px">Match overview</h2><div id="srcList"></div></div>
+        <div class="card"><h2 style="font-size:18px">🤖 AI writing signals</h2><div id="aiBox"></div></div>
       </div>
     </div>
   </section>
@@ -270,6 +274,34 @@ function checkPaper(p, others){
   const matched = owner.reduce((a, o) => a + (o >= 0), 0);
   return { paper: p, ws, ex, owner, srcs, matched, pct: matched / total * 100, words: ws.length, counted };
 }
+/* ---------- AI writing signals: clues only, never proof ---------- */
+const AI_WORDS = ["delve","delves","delving","tapestry","multifaceted","pivotal","foster","fosters","fostering","underscore","underscores","underscoring","realm","intricate","intricacies","nuanced","holistic","robust","seamless","seamlessly","leverage","leveraging","embark","testament","showcase","showcases","showcasing","paramount","transformative","ever-evolving","invaluable","meticulous","meticulously","commendable","bolster","bolsters","navigate","navigating","landscape","synergy","furthermore","moreover","additionally","notably","crucial","vital","enhance","enhances","enhancing","comprehensive","profound","resonate","resonates","elevate","harness","unwavering","encompasses","noteworthy","indelible","vibrant"];
+const AI_PHRASES = ["it is important to note","it's important to note","it is worth noting","in today's fast-paced world","in today's world","in today's digital age","plays a vital role","plays a crucial role","play a vital role","play a crucial role","in conclusion","in summary","overall,","a testament to","serves as a","not only","but also","stands as","in the realm of","a wide range of","a deeper understanding","ever-changing","at the end of the day","let's dive","dive into","as an ai","i hope this helps","rich tapestry","navigate the complexities","shed light on","pave the way","in essence"];
+const STARTERS = /^(furthermore|moreover|additionally|in addition|overall|ultimately|in conclusion|notably|consequently|however|therefore|thus|in summary|firstly|secondly|lastly|finally)\b/i;
+function aiSignals(text){
+  const body = text.split(/^[ \t]*(references|bibliography|works cited|sanggunian)[ \t]*:?[ \t]*$/im)[0];
+  const ws = (body.match(WORD) || []).map(w => w.toLowerCase()), n = ws.length;
+  if(n < 120) return { level: -1, label: "Too short", sigs: [], n };
+  const sents = (body.match(/[^.!?\n]+[.!?]+/g) || []).map(x => x.trim()).filter(x => (x.match(WORD) || []).length >= 3);
+  const lens = sents.map(x => (x.match(WORD) || []).length), mean = lens.reduce((a, b) => a + b, 0) / Math.max(1, lens.length);
+  const cv = lens.length ? Math.sqrt(lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length) / mean : 1;
+  const set = new Set(AI_WORDS), wordHits = ws.filter(w => set.has(w)).length, low = body.toLowerCase();
+  const phraseHits = AI_PHRASES.reduce((a, p) => a + low.split(p).length - 1, 0);
+  const starters = sents.filter(x => STARTERS.test(x)).length;
+  const paras = body.split(/\n\s*\n|\n/).map(x => (x.match(WORD) || []).length).filter(x => x >= 15);
+  const pm = paras.reduce((a, b) => a + b, 0) / Math.max(1, paras.length), pcv = paras.length ? Math.sqrt(paras.reduce((a, b) => a + (b - pm) ** 2, 0) / paras.length) / pm : 1;
+  const dashes = (body.match(/—/g) || []).length, per = x => x / n * 300;
+  const sigs = []; let pts = 0;
+  const add = (p, t) => { pts += p; sigs.push(t); };
+  if(per(wordHits) >= 4) add(per(wordHits) >= 8 ? 2 : 1, `Uses many words that AI likes (${wordHits}), such as "delve", "foster", "crucial" or "furthermore".`);
+  if(per(phraseHits) >= 1.5) add(per(phraseHits) >= 3 ? 2 : 1, `Uses common AI phrases (${phraseHits}), such as "it is important to note" or "plays a vital role".`);
+  if(sents.length >= 8 && cv < .38) add(cv < .3 ? 2 : 1, "The sentences are almost all the same length. People usually mix short and long sentences.");
+  if(sents.length >= 6 && starters / sents.length > .18) add(1, `Many sentences start with linking words like "Moreover" or "Furthermore" (${starters} of ${sents.length}).`);
+  if(paras.length >= 4 && pcv < .15) add(1, "The paragraphs are very even in length, like a template.");
+  if(per(dashes) >= 2) add(1, `Uses many long dashes (—), which AI often uses (${dashes}).`);
+  const level = pts >= 4 ? 2 : pts >= 2 ? 1 : 0;
+  return { level, label: ["Few signals", "Some signals", "Many signals"][level], sigs, n };
+}
 const band = p => p < .5 ? 0 : p < 25 ? 1 : p < 50 ? 2 : p < 75 ? 3 : 4;
 const pctTxt = p => (p > 0 && p < 1 ? "<1" : Math.round(p)) + "%";
 $("run").onclick = async () => {
@@ -277,17 +309,33 @@ $("run").onclick = async () => {
   DOCS.paper.concat(DOCS.source).forEach(d => { delete d._sh; delete d._ws; });
   RESULTS = DOCS.paper.map(p => { const others = DOCS.source.map(s => ({ ...s, kind: "source" })).concat(DOCS.paper.filter(q => q !== p).map(q => ({ ...q, kind: "paper" })));
     others.forEach(o => { const orig = DOCS[o.kind].find(d => d.id === o.id); o._ws = orig._ws || (orig._ws = words(orig.text)); o._sh = orig._sh || (orig._sh = shingles(o._ws)); });
-    return checkPaper(p, others); });
+    const res = checkPaper(p, others); res.ai = aiSignals(p.text); return res; });
   $("resBody").innerHTML = RESULTS.map((r, i) => { const top = r.srcs[0];
     return `<tr><td><b>📄 ${esc(r.paper.name)}</b></td><td>${r.words}</td><td><span class="score s${band(r.pct)}">${pctTxt(r.pct)}</span></td>
-      <td class="muted">${top ? `${top.doc.kind === "paper" ? "📄 Student paper: " : "📚 "}${esc(top.doc.name)} (${pctTxt(top.pct)})` : "No matches"}</td><td><button data-open="${i}">Open report</button></td></tr>`; }).join("");
+      <td class="muted">${top ? `${top.doc.kind === "paper" ? "📄 Student paper: " : "📚 "}${esc(top.doc.name)} (${pctTxt(top.pct)})` : "No matches"}</td><td><span class="score ai${Math.max(0, r.ai.level)}" style="font-size:13px">${r.ai.label}</span></td><td><button data-open="${i}">Open report</button></td></tr>`; }).join("");
   document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openReport(+b.dataset.open));
   $("results").classList.remove("hidden"); $("runMsg").textContent = `Done! ${RESULTS.length} paper(s) checked.`; $("run").disabled = false;
   $("results").scrollIntoView({ behavior: "smooth" });
 };
 
 /* ---------- the report ---------- */
-let CUR = null, FOCUS = -1;
+let CUR = null, FOCUS = -1, SHOWAI = false;
+function drawAI(){
+  const a = CUR.ai;
+  $("aiBox").innerHTML = a.level < 0 ? `<p class="muted">This paper is too short to judge (it needs at least 120 words).</p>` :
+    `<div style="text-align:center;margin:4px 0 8px"><span class="score ai${a.level}" style="font-size:16px;padding:7px 16px">${a.label}</span></div>
+    ${a.sigs.length ? a.sigs.map(t => `<div class="sig"><span>•</span><span>${esc(t)}</span></div>`).join("") : `<p class="muted" style="margin:0">No strong AI writing signals were found.</p>`}
+    <label class="noprint" style="display:flex;gap:7px;align-items:center;margin:10px 0 6px;font-size:14px;cursor:pointer"><input type="checkbox" id="aiShow" ${SHOWAI ? "checked" : ""}> Show AI-style words in the paper</label>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0;background:#f6f1ff;border-radius:8px;padding:8px 10px">⚠️ These are only clues, not proof. Some students really write this way, and AI text can be edited to hide these clues. Never accuse a student because of this alone. Talk to the student and ask them to explain their work in their own words.</p>`;
+  const cb = $("aiShow"); if(cb) cb.onchange = () => { SHOWAI = cb.checked; drawPaper(); };
+}
+function markAIWords(){
+  const pats = AI_PHRASES.filter(p => /\w$/.test(p)).concat(AI_WORDS).sort((a, b) => b.length - a.length).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]"));
+  const re = new RegExp("\\b(" + pats.join("|") + ")\\b", "gi");
+  const walker = document.createTreeWalker($("paper"), NodeFilter.SHOW_TEXT), nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(t => { if(t.parentElement.closest("sup")) return; re.lastIndex = 0; if(!re.test(t.data)) return; re.lastIndex = 0;
+    const span = document.createElement("span"); let h = "", last = 0, m; while((m = re.exec(t.data))){ h += esc(t.data.slice(last, m.index)) + `<span class="aiw" title="AI-style word">${esc(m[0])}</span>`; last = m.index + m[0].length; } span.innerHTML = h + esc(t.data.slice(last)); t.replaceWith(...span.childNodes); });
+}
 function openReport(i){
   CUR = RESULTS[i]; FOCUS = -1;
   $("setup").classList.add("hidden"); $("results").classList.add("hidden"); $("reportWrap").classList.remove("hidden");
@@ -295,7 +343,7 @@ function openReport(i){
   $("ring").style.background = `conic-gradient(${["#3b82c4","#2a9d55","#d9a400","#e07a1f","#d64545"][band(CUR.pct)]} ${CUR.pct * 3.6}deg, #e8eef6 0)`;
   $("rScore").style.color = ["#3b82c4","#2a9d55","#a37b00","#c4630f","#d64545"][band(CUR.pct)];
   $("rInfo").innerHTML = `${CUR.words} words · ${CUR.matched} matching words<br>${CUR.srcs.length} source${CUR.srcs.length === 1 ? "" : "s"} found`;
-  drawPaper(); drawSources(); window.scrollTo({ top: 0 });
+  SHOWAI = false; drawPaper(); drawSources(); drawAI(); window.scrollTo({ top: 0 });
 }
 function drawSources(){
   $("srcList").innerHTML = CUR.srcs.map((s, r) => `<div class="src ${FOCUS === r ? "on" : ""}" data-r="${r}"><span class="num" style="background:${s.color}">${r + 1}</span>
@@ -325,7 +373,7 @@ function drawPaper(){
     pos = b; i = j;
   }
   plain(pos, text.length); if(inSent) out += `</span>`;
-  $("paper").innerHTML = out;
+  $("paper").innerHTML = out; if(SHOWAI) markAIWords();
   $("paper").querySelectorAll("mark").forEach(m => m.onclick = e => { e.stopPropagation(); FOCUS = +m.dataset.r; drawPaper(); drawSources(); });
   $("paper").querySelectorAll(".sent").forEach(el => el.onclick = e => { const s = sents[+el.dataset.s], q = text.slice(s[0], s[1]).replace(/\s+/g, " ").trim().slice(0, 240);
     const pop = $("pop"); pop.innerHTML = `<a href="https://www.google.com/search?q=${encodeURIComponent('"' + q + '"')}" target="_blank" rel="noopener">🔎 Search this sentence on Google</a>`;
