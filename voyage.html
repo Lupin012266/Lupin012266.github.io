@@ -50,7 +50,7 @@
   .modal .card { max-width:440px; width:100%; margin:0; max-height:92vh; overflow:auto; }
   .bar { height:12px; background:#e7eef6; border-radius:8px; overflow:hidden; }
   .bar > i { display:block; height:100%; border-radius:8px; }
-  .area { display:grid; grid-template-columns: 130px 1fr 44px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
+  .area { display:grid; grid-template-columns: 130px 1fr 62px; gap:8px; align-items:center; margin:7px 0; font-size:14px; }
   .big { font-size:40px; font-weight:800; color:var(--navy); line-height:1; }
   /* teacher table */
   .tablewrap { overflow:auto; border:1px solid #dbe5ef; border-radius:12px; }
@@ -64,7 +64,7 @@
   .tabs button { background:rgba(255,255,255,.14); color:#fff; }
   .tabs button.on { background:var(--gold); color:var(--navy); }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
-  @media (max-width:600px){ .area { grid-template-columns: 105px 1fr 40px; } .card { padding:14px; } }
+  @media (max-width:600px){ .area { grid-template-columns: 100px 1fr 58px; } .card { padding:14px; } }
 </style>
 </head>
 <body>
@@ -142,14 +142,14 @@
 
     <div class="card">
       <h2>Students and scores</h2>
-      <p class="muted">Type each score as a percentage from 0 to 100. Leave a box blank if there is no score yet. The <b>real name</b> is seen only by you; students see only the <b>ship name</b>.</p>
+      <p class="muted">Type the <b>actual scores</b>. First type the <b>total possible score</b> of each area in the yellow <b>TOTAL</b> row (for example, quizzes 20). Then type each student's score (for example, 11). The page computes the percentage for you. Leave a box blank if there is no score yet. The <b>real name</b> is seen only by you; students see only the <b>ship name</b>.</p>
       <div class="row" style="margin-bottom:10px">
         <button class="ghost" id="tAdd">➕ Add a student</button>
         <button class="ghost" id="tNames">🎲 Give ship names to empty ones</button>
         <button class="ghost" id="tPasteBtn">📋 Paste from Excel</button>
       </div>
       <div id="pasteBox" class="hidden" style="margin-bottom:10px">
-        <p class="muted">Copy these columns from Excel, in this order, then paste below: <b>Real name · Ship name · Oral · Quiz · Exam · Assignment · Performance · Attendance</b>. A row with the same ship name (or real name) as an existing student updates that student.</p>
+        <p class="muted">Copy these columns from Excel, in this order, then paste below: <b>Real name · Ship name · Oral · Quiz · Exam · Assignment · Performance · Attendance</b> (actual scores, like 11; type the totals in the yellow TOTAL row). A row with the same ship name (or real name) as an existing student updates that student.</p>
         <textarea id="pasteArea" rows="6" style="width:100%"></textarea>
         <div class="row" style="margin-top:8px"><button id="pasteDo">Add pasted rows</button><span class="muted" id="pasteMsg"></span></div>
       </div>
@@ -235,9 +235,12 @@ async function rpc(fn, body){
   return j;
 }
 const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
-function grade(f){
-  const prog = ["oral","quiz","assignment"].map(k => num(f[k])).filter(v => v !== null);
-  const parts = [[num(f.exam),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[num(f.performance),25],[num(f.attendance),10]].filter(p => p[0] !== null);
+// percentage for one area = actual score / total possible score x 100
+function pctOf(f, k, tot){ const v = num(f[k]), t = num(tot && tot[k]); return (v === null || !t) ? null : Math.min(100, v / t * 100); }
+function grade(f, tot){
+  const P = k => pctOf(f, k, tot);
+  const prog = ["oral","quiz","assignment"].map(P).filter(v => v !== null);
+  const parts = [[P("exam"),35],[prog.length ? prog.reduce((a,b)=>a+b,0)/prog.length : null,30],[P("performance"),25],[P("attendance"),10]].filter(p => p[0] !== null);
   if(!parts.length) return null;
   const w = parts.reduce((a,p)=>a+p[1],0);
   return parts.reduce((a,p)=>a+p[0]*p[1],0)/w;
@@ -311,7 +314,7 @@ function drawSea(){
   const x0 = PORT + 26, x1 = W - ISLE - 14;
   const xOf = g => g === null ? PORT - 18 : x0 + Math.max(0, Math.min(1, (g - 60) / 40)) * (x1 - x0);
   const q = $("findShip").value.trim().toLowerCase();
-  let ships = VOY.ships.map((s, i) => ({...s, i, g: grade(s)}));
+  let ships = VOY.ships.map((s, i) => ({...s, i, g: grade(s, VOY.totals)}));
   if($("sortBy").value === "grade") ships.sort((a,b) => (b.g ?? -1) - (a.g ?? -1));
   const n = Math.max(ships.length, 3);
   const H = TOP + n * LANE + 26;
@@ -363,7 +366,7 @@ function drawSea(){
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = o;
   svg.querySelectorAll(".ship").forEach(el => el.onclick = () => shipCard(VOY.ships[+el.dataset.i]));
   // stats
-  const gs = VOY.ships.map(grade).filter(g => g !== null);
+  const gs = VOY.ships.map(s => grade(s, VOY.totals)).filter(g => g !== null);
   const avg = gs.length ? gs.reduce((a,b)=>a+b,0)/gs.length : null;
   $("stats").innerHTML = `<span class="chip">⛵ Ships sailing: ${gs.length}</span><span class="chip">🌊 Fleet average: ${fmt(avg)}</span>
     <span class="chip">⛈️ In the storm: ${gs.filter(g=>g<75).length}</span><span class="chip">🏝️ Near the island (90+): ${gs.filter(g=>g>=90).length}</span>`;
@@ -371,10 +374,10 @@ function drawSea(){
 }
 
 function shipCard(s){
-  const g = grade(s), r = rankOf(g);
+  const tot = VOY.totals || {}; const g = grade(s, tot), r = rankOf(g);
   const next = g === null ? null : RANKS.slice().reverse().find(x => x.min > g);
-  const scored = AREAS.filter(([k]) => num(s[k]) !== null);
-  const weak = scored.length ? scored.reduce((a,b) => num(s[a[0]]) <= num(s[b[0]]) ? a : b) : null;
+  const scored = AREAS.filter(([k]) => pctOf(s, k, tot) !== null);
+  const weak = scored.length ? scored.reduce((a,b) => pctOf(s, a[0], tot) <= pctOf(s, b[0], tot) ? a : b) : null;
   let tip;
   if(g === null) tip = "This ship is still in port. It sets sail when the first scores come in.";
   else if(g < 75) tip = `⛈️ This ship is in a storm. Repair it by working on <b>${weak[1].toLowerCase()}</b>, and talk to your teacher. You need ${fmt(75-g)} more points to pass the storm.`;
@@ -388,8 +391,8 @@ function shipCard(s){
     <div class="bar" style="height:16px"><i style="width:${g===null?0:Math.max(0,Math.min(100,(g-60)/40*100))}%;background:linear-gradient(90deg,#1d6fa5,${r.color})"></i></div>
     <div class="row muted" style="justify-content:space-between;font-size:12px"><span>Home port</span><span>Graduation Island</span></div>
     <h3>Ship's condition</h3>
-    ${AREAS.map(([k,l]) => { const v = num(s[k]); const cr = v === null ? NORANK : rankOf(v);
-      return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${cr.color}"></i></div><b style="text-align:right">${v ?? "–"}</b></div>`; }).join("")}
+    ${AREAS.map(([k,l]) => { const v = pctOf(s, k, tot); const cr = v === null ? NORANK : rankOf(v);
+      return `<div class="area"><span>${l}</span><div class="bar"><i style="width:${v ?? 0}%;background:${cr.color}"></i></div><b style="text-align:right;white-space:nowrap">${v === null ? "–" : (+s[k]) + "/" + (+tot[k])}</b></div>`; }).join("")}
     <p style="background:#f1f6fb;border-radius:10px;padding:10px 12px;margin:14px 0">${tip}</p>
     <div style="text-align:right"><button onclick="closeModal()">Close</button></div>`;
   $("modal").classList.remove("hidden");
@@ -398,13 +401,13 @@ function closeModal(){ $("modal").classList.add("hidden"); }
 $("modal").onclick = e => { if(e.target.id === "modal") closeModal(); };
 
 /* ---------- teacher ---------- */
-let T = null, TPASS = "", ROWS = [];
+let T = null, TPASS = "", ROWS = [], TOT = {};
 async function tLogin(code, pass, quiet){
   $("tErr").textContent = ""; $("tLogin").disabled = true;
   try {
     T = await rpc("voyage_teacher", {p_class: code.trim().toLowerCase(), p_password: pass});
     TPASS = pass; store.set("voyage_t", JSON.stringify({c: T.class, p: pass}));
-    ROWS = T.ships.map(s => ({...s}));
+    ROWS = T.ships.map(s => ({...s})); TOT = {...(T.totals || {})};
     $("loginCard").classList.add("hidden"); $("tPanel").classList.remove("hidden");
     $("tTitle").textContent = T.title; $("tSub").textContent = "Class code: " + T.class + (T.teacher ? " · " + T.teacher : "");
     $("sTitle").value = T.title; $("sTeacher").value = T.teacher || "";
@@ -423,19 +426,28 @@ $("tCopy").onclick = async () => {
   catch(e){ $("tCopyMsg").textContent = "Send this link to your students: " + link; }
 };
 const COLS = ["oral","quiz","exam","assignment","performance","attendance"];
+const over = (s, k) => num(s[k]) !== null && num(TOT[k]) !== null && num(s[k]) > num(TOT[k]);
 function renderRows(){
-  $("tBody").innerHTML = ROWS.map((s, i) => `<tr>
+  $("tBody").innerHTML = `<tr style="background:#fff6d6"><td></td><td colspan="2" style="font-weight:700;color:#0b2545;padding:6px 8px">⭐ TOTAL possible score<div class="muted" style="font-weight:400;font-size:12px">Same for the whole class, e.g. 20 if the quizzes add up to 20 points</div></td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-tot="${k}" value="${TOT[k] ?? ""}" style="border-color:#f4b400;font-weight:700" placeholder="Total"></td>`).join("")}<td></td><td></td></tr>` + ROWS.map((s, i) => `<tr>
     <td style="text-align:center;color:#5b6b82">${i+1}</td>
     <td><input data-i="${i}" data-k="real_name" value="${esc(s.real_name)}" placeholder="Real name"></td>
     <td><input data-i="${i}" data-k="ship_name" value="${esc(s.ship_name)}" placeholder="Ship name" maxlength="40"></td>
-    ${COLS.map(k => `<td><input class="n" type="number" min="0" max="100" step="any" data-i="${i}" data-k="${k}" value="${s[k] ?? ""}"></td>`).join("")}
-    <td class="g" id="g${i}" style="color:${rankOf(grade(s)).color}">${fmt(grade(s))}</td>
+    ${COLS.map(k => `<td><input class="n" type="number" min="0" step="any" data-i="${i}" data-k="${k}" value="${s[k] ?? ""}"${over(s, k) ? ' style="border-color:#d64545;background:#fdecec"' : ""}></td>`).join("")}
+    <td class="g" id="g${i}" style="color:${rankOf(grade(s, TOT)).color}">${fmt(grade(s, TOT))}</td>
     <td><button class="red" data-del="${i}" title="Remove">✕</button></td></tr>`).join("")
-    || `<tr><td colspan="11" style="text-align:center;padding:18px" class="muted">No students yet. Click "Add a student" or "Paste from Excel".</td></tr>`;
-  $("tBody").querySelectorAll("input").forEach(inp => inp.oninput = () => {
+    + (ROWS.length ? "" : `<tr><td colspan="11" style="text-align:center;padding:18px" class="muted">No students yet. Click "Add a student" or "Paste from Excel".</td></tr>`);
+  $("tBody").querySelectorAll("[data-tot]").forEach(inp => inp.oninput = () => {
+    const k = inp.dataset.tot; TOT[k] = inp.value === "" ? null : +inp.value;
+    ROWS.forEach((s, i) => { const g = grade(s, TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+      const c = $("tBody").querySelector(`[data-i="${i}"][data-k="${k}"]`); c.style.borderColor = over(s, k) ? "#d64545" : ""; c.style.background = over(s, k) ? "#fdecec" : ""; });
+    $("tSaveMsg").textContent = "";
+  });
+  $("tBody").querySelectorAll("input[data-i]").forEach(inp => inp.oninput = () => {
     const i = +inp.dataset.i, k = inp.dataset.k;
     ROWS[i][k] = COLS.includes(k) ? (inp.value === "" ? null : +inp.value) : inp.value;
-    const g = grade(ROWS[i]); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+    const g = grade(ROWS[i], TOT); $("g"+i).textContent = fmt(g); $("g"+i).style.color = rankOf(g).color;
+    if(COLS.includes(k)){ inp.style.borderColor = over(ROWS[i], k) ? "#d64545" : ""; inp.style.background = over(ROWS[i], k) ? "#fdecec" : ""; }
     $("tSaveMsg").textContent = "";
   });
   $("tBody").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -463,7 +475,7 @@ $("pasteDo").onclick = () => {
   lines.forEach(c => {
     const real = (c[0]||"").trim(), ship = (c[1]||"").trim();
     if(/^real/i.test(real) && /ship/i.test(ship)) return; // header row
-    const sc = {}; COLS.forEach((k, j) => { const v = (c[j+2]||"").trim().replace("%",""); sc[k] = v === "" || isNaN(+v) ? null : Math.max(0, Math.min(100, +v)); });
+    const sc = {}; COLS.forEach((k, j) => { const v = (c[j+2]||"").trim(); sc[k] = v === "" || isNaN(+v) ? null : Math.max(0, +v); });
     let s = ship ? ROWS.find(r => (r.ship_name||"").trim().toLowerCase() === ship.toLowerCase()) : null;
     if(!s && real) s = ROWS.find(r => (r.real_name||"").trim().toLowerCase() === real.toLowerCase());
     if(s){ if(real) s.real_name = real; if(ship) s.ship_name = ship; COLS.forEach(k => { if(sc[k] !== null) s[k] = sc[k]; }); upd++; }
@@ -475,14 +487,18 @@ $("tSave").onclick = async () => {
   $("tSaveMsg").textContent = ""; $("tSaveErr").textContent = "";
   const bad = ROWS.findIndex(s => !(s.ship_name||"").trim());
   if(bad >= 0){ $("tSaveErr").textContent = `Row ${bad+1} has no ship name. Type one, or click "Give ship names to empty ones".`; return; }
-  const outside = ROWS.findIndex(s => COLS.some(k => s[k] !== null && s[k] !== undefined && (s[k] < 0 || s[k] > 100)));
-  if(outside >= 0){ $("tSaveErr").textContent = `Row ${outside+1} has a score outside 0 to 100.`; return; }
+  const NAMES = {oral:"Oral", quiz:"Quiz", exam:"Exam", assignment:"Assignment", performance:"Performance", attendance:"Attendance"};
+  const noTot = COLS.find(k => !num(TOT[k]) && ROWS.some(s => num(s[k]) !== null));
+  if(noTot){ $("tSaveErr").textContent = `${NAMES[noTot]}: please type the total possible score first, in the yellow TOTAL row.`; return; }
+  for(const k of COLS){ const i = ROWS.findIndex(s => over(s, k));
+    if(i >= 0){ $("tSaveErr").textContent = `Row ${i+1} (${ROWS[i].real_name || ROWS[i].ship_name}): the ${NAMES[k].toLowerCase()} score ${ROWS[i][k]} is more than the total ${TOT[k]}.`; return; } }
   $("tSave").disabled = true; $("tSave").textContent = "Saving…";
   try {
     await rpc("voyage_save_all", {p_class: T.class, p_password: TPASS, p_ships: ROWS.map(s => ({id: s.id || "", real_name: s.real_name || "", ship_name: s.ship_name.trim(),
-      ...Object.fromEntries(COLS.map(k => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])]))}))});
+      ...Object.fromEntries(COLS.map(k => [k, s[k] === null || s[k] === undefined ? "" : String(s[k])]))})),
+      p_totals: Object.fromEntries(COLS.map(k => [k, num(TOT[k]) === null ? "" : String(TOT[k])]))});
     const fresh = await rpc("voyage_teacher", {p_class: T.class, p_password: TPASS});
-    T = fresh; ROWS = T.ships.map(s => ({...s})); renderRows();
+    T = fresh; ROWS = T.ships.map(s => ({...s})); TOT = {...(T.totals || {})}; renderRows();
     $("tSaveMsg").textContent = "✅ Saved! Students can see the new voyage now.";
   } catch(e){ $("tSaveErr").textContent = e.message; }
   $("tSave").disabled = false; $("tSave").textContent = "💾 Save all changes";
